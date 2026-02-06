@@ -1,0 +1,97 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Secrets / Env
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Local tooling caches (generic)
+.cache/
+tmp/
+temp/
+
+# Node / 前端构建
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.turbo/
+coverage/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+*.egg-info/
+dist/
+build/
+wheels/
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Python 后端特定
+alembic/versions/*.pyc
+instance/
+.mypy_cache/
+dmypy.json
+
+# React Native / Mobile
+*.keystore
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+ios/Pods/
+android/.gradle/
+android/app/build/
+android/build/
+*.apk
+*.aab
+*.ipa
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+
+# IDE
+.vscode/settings.json
+.vscode/launch.json
+
+# Misc
+*.bak
+*.backup
+*.old
