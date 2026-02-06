@@ -19,7 +19,6 @@
 #### Design Host Files
 | Artifact类型 | 宿主文件 | 说明 |
 |-------------|---------|------|
-| **VS** | `design/vertical_slice_core.md` | VS索引文件 |
 | **VS** | `design/vertical_slice_auth.md` | 认证授权VS |
 | **VS** | `design/vertical_slice_cust.md` | 客户管理VS |
 | **VS** | `design/vertical_slice_prod.md` | 产品目录VS |
