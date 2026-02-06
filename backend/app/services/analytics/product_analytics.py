@@ -144,8 +144,8 @@ class ProductAnalytics:
                 OrderStatus.DELIVERED.value,
                 OrderStatus.COMPLETED.value
             ])
-        )).group_by(func.date_trunc('week', Order.created_at))
-        .order_by(func.date_trunc('week', Order.created_at))
+        )).group_by(func.date_trunc('week', Order.created_at)
+        ).order_by(func.date_trunc('week', Order.created_at))
         
         result = await self.db.execute(query)
         
