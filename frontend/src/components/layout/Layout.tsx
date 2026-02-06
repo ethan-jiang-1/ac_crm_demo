@@ -167,7 +167,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <span style={{ color: '#4caf50' }}>✅ WS01 认证授权</span><br/>
               <span style={{ color: '#4caf50' }}>✅ WS02 客户管理</span><br/>
               <span style={{ color: '#4caf50' }}>✅ WS03 产品管理</span><br/>
-              <span style={{ color: '#9e9e9e' }}>⏳ WS04 报价管理</span><br/>
+              <span style={{ color: '#4caf50' }}>✅ WS04 报价管理</span><br/>
               <span style={{ color: '#9e9e9e' }}>⏳ WS05 订单管理</span><br/>
               <span style={{ color: '#9e9e9e' }}>⏳ WS06 数据分析</span>
             </div>
