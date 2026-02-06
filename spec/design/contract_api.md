@@ -1,9 +1,11 @@
 ---
-artifact_id: CONTRACT-API-001
-status: INITIAL_DRAFT
+id: CONTRACT-API-001
+sn: API
+source_us: US-AUTH-001
+related_us: US-CUST-001, US-QUOT-001, US-SALE-001, US-FIN-001
 ---
 
-# 接口契约设计 (API Contract)
+# 接口契约设计 (Interface Contract Design)
 
 > 📝 **文档状态**: INITIAL_DRAFT  
 > **主 Artifact**: CONTRACT-API-001

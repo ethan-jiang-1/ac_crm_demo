@@ -1,9 +1,11 @@
 ---
-artifact_id: DM-ENTITY-001
-status: INITIAL_DRAFT
+id: DM-ENTITY-001
+sn: CORE
+source_us: US-CUST-001
+related_us: US-PROD-001, US-QUOT-001, US-SALE-001, US-FIN-001
 ---
 
-# 数据模型设计 (Data Model)
+# 数据模型设计 (Data Model Design)
 
 > 📝 **文档状态**: INITIAL_DRAFT  
 > **主 Artifact**: DM-ENTITY-001

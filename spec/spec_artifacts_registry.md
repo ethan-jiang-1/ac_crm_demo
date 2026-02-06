@@ -16,7 +16,25 @@
 - `AC` — Acceptance Criteria — L1+
 - `NFR` — Non-Functional Requirements — L1+
 
-### Stage 2: DESIGN
+#### Design Host Files
+| Artifact类型 | 宿主文件 | 说明 |
+|-------------|---------|------|
+| **VS** | `design/vertical_slice_core.md` | VS索引文件 |
+| **VS** | `design/vertical_slice_auth.md` | 认证授权VS |
+| **VS** | `design/vertical_slice_cust.md` | 客户管理VS |
+| **VS** | `design/vertical_slice_prod.md` | 产品目录VS |
+| **VS** | `design/vertical_slice_quot.md` | 报价收费VS |
+| **VS** | `design/vertical_slice_sale.md` | 销售流程VS |
+| **VS** | `design/vertical_slice_risk.md` | 风控预警VS |
+| **VS** | `design/vertical_slice_fin.md` | 财务应收VS |
+| **VS** | `design/vertical_slice_rept.md` | 报表分析VS |
+| **VS** | `design/vertical_slice_mobile.md` | 移动端VS |
+| **SD** | `design/system_design_architecture.md` | 系统架构设计 |
+| **DM** | `design/data_model_core.md` | 数据模型设计 |
+| **UID** | `design/ui_design_guidelines.md` | UI设计规范 |
+| **CONTRACT** | `design/contract_api.md` | 接口契约设计 |
+
+## Stage 2: DESIGN
 - `VS` — Vertical Slice — L1+
 - `SD` — System Design — L1+
 - `DM` — Data Model — L1+
@@ -62,7 +80,7 @@
 ## 当前最大序号（按PREFIX）
 
 **REQUIREMENTS**: US=017, AC=035, NFR=003
-**DESIGN**: VS=007, SD=004, DM=008, UID=001, CONTRACT=001
+**DESIGN**: VS=009, SD=001, DM=009, UID=001, CONTRACT=007
 **VERIFICATION**: STRUCT=001, AICTXT=001, GOAL=003, SC=003
 
 ---
@@ -162,13 +180,15 @@
 - SD-ARCH-002: design/system_design_architecture.md, 技术栈详情
 - SD-ARCH-003: design/system_design_architecture.md, 外部集成
 - SD-ARCH-004: design/system_design_architecture.md, 安全设计
-- VS-AUTH-001: design/vertical_slice_core.md, 认证授权垂直切片
-- VS-CUST-001: design/vertical_slice_core.md, 客户管理垂直切片
-- VS-SALE-001: design/vertical_slice_core.md, 销售漏斗垂直切片
-- VS-QUOT-001: design/vertical_slice_core.md, 报价收费垂直切片
-- VS-FIN-001: design/vertical_slice_core.md, 财务应收垂直切片
-- VS-RISK-001: design/vertical_slice_core.md, 风控预警垂直切片
-- VS-AI-001: design/vertical_slice_core.md, AI服务垂直切片
+- VS-AUTH-001: design/vertical_slice_auth.md, 认证授权垂直切片
+- VS-CUST-001: design/vertical_slice_cust.md, 客户管理垂直切片
+- VS-PROD-001: design/vertical_slice_prod.md, 产品目录垂直切片
+- VS-QUOT-001: design/vertical_slice_quot.md, 报价收费垂直切片
+- VS-SALE-001: design/vertical_slice_sale.md, 销售流程垂直切片
+- VS-RISK-001: design/vertical_slice_risk.md, 风控预警垂直切片
+- VS-FIN-001: design/vertical_slice_fin.md, 财务应收垂直切片
+- VS-REPT-001: design/vertical_slice_rept.md, 报表分析垂直切片
+- VS-MOBILE-001: design/vertical_slice_mobile.md, 移动端专项垂直切片
 - DM-ENTITY-001: design/data_model_core.md, 核心实体关系
 - DM-TABLE-001: design/data_model_core.md, 用户表
 - DM-TABLE-002: design/data_model_core.md, 客户表
@@ -204,4 +224,4 @@
 
 ---
 
-*最后更新: 2026-02-05 18:40:00*
+*最后更新: 2026-02-05 19:00:00*

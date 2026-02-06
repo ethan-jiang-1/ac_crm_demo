@@ -1,9 +1,11 @@
 ---
-artifact_id: SD-ARCH-001
-status: INITIAL_DRAFT
+id: SD-ARCH-001
+sn: ARCH
+source_us: US-AUTH-001
+related_us: US-CUST-001, US-SALE-001, US-FIN-001
 ---
 
-# 系统架构设计 (System Design)
+# 系统架构设计 (System Architecture Design)
 
 > 📝 **文档状态**: INITIAL_DRAFT  
 > **主 Artifact**: SD-ARCH-001

@@ -1,9 +1,11 @@
 ---
-artifact_id: UID-FRAME-001
-status: INITIAL_DRAFT
+id: UID-FRAME-001
+sn: FRAME
+source_us: US-AUTH-001
+related_us: US-CUST-001, US-SALE-001, US-MOBILE-001
 ---
 
-# UI设计规范 (UI Design Guidelines)
+# UI设计规范 (User Interface Design)
 
 > 📝 **文档状态**: INITIAL_DRAFT  
 > **主 Artifact**: UID-FRAME-001

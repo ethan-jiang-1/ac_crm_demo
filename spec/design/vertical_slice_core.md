@@ -1,247 +1,31 @@
----
-artifact_id: VS-AUTH-001
-status: INITIAL_DRAFT
----
+# 垂直切片索引 (Vertical Slice Index)
 
-# 垂直切片设计 (Vertical Slice Design)
-
-> 📝 **文档状态**: INITIAL_DRAFT  
-> **主 Artifact**: VS-AUTH-001
+> **说明**: 本文件为垂直切片文档的入口索引，按业务域 (SN) 组织。
 
 ---
 
-## VS-AUTH-001: 认证授权垂直切片
+## 垂直切片文档列表
 
-### 价值主张 (Value Proposition)
-**作为** 销售代表，**我希望** 快速安全地登录系统，**以便** 随时随地访问客户信息。
+| SN | 业务域 | VS文件 | 覆盖US |
+|----|--------|--------|--------|
+| **AUTH** | 认证授权 | [vertical_slice_auth.md](./vertical_slice_auth.md) | US-AUTH-001 |
+| **CUST** | 客户管理 | [vertical_slice_cust.md](./vertical_slice_cust.md) | US-CUST-001, US-CUST-002 |
+| **PROD** | 产品目录 | [vertical_slice_prod.md](./vertical_slice_prod.md) | US-PROD-001 |
+| **QUOT** | 报价收费 | [vertical_slice_quot.md](./vertical_slice_quot.md) | US-QUOT-001, US-QUOT-002 |
+| **SALE** | 销售流程 | [vertical_slice_sale.md](./vertical_slice_sale.md) | US-SALE-001, US-SALE-002, US-SALE-003 |
+| **RISK** | 风控预警 | [vertical_slice_risk.md](./vertical_slice_risk.md) | US-RISK-001, US-RISK-002 |
+| **FIN** | 财务应收 | [vertical_slice_fin.md](./vertical_slice_fin.md) | US-FIN-001, US-FIN-002 |
+| **REPT** | 报表分析 | [vertical_slice_rept.md](./vertical_slice_rept.md) | US-REPT-001, US-REPT-002 |
+| **MOBILE** | 移动端专项 | [vertical_slice_mobile.md](./vertical_slice_mobile.md) | US-MOBILE-001 |
 
-### 设计输入索引
-- **source_us**: US-AUTH-001
-- **related_us**: US-MOBILE-001
-
-### 入口点 (Entry Points)
-| 入口 | 类型 | 说明 |
-|------|------|------|
-| /api/v1/auth/login | API | 账号密码登录 |
-| /api/v1/auth/sms-login | API | 短信验证码登录 |
-| /api/v1/auth/wechat-login | API | 微信扫码登录 |
-| /api/v1/auth/refresh | API | Token刷新 |
-
-### 功能分解
-```
-┌─────────────────────────────────────────────────────────┐
-│  前端 (React/RN)                                         │
-│  ├── 登录页面：账号/密码/短信/微信选项                      │
-│  ├── 生物识别：指纹/人脸二次验证                            │
-│  └── Token管理：自动续期、本地存储                          │
-└─────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────┐
-│  BFF/API Gateway                                         │
-│  ├── 统一认证入口                                         │
-│  └── 限流/防暴力破解                                      │
-└─────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────┐
-│  微服务：auth-service                                    │
-│  ├── 用户认证：密码校验/短信校验/微信OAuth                 │
-│  ├── Token生成：JWT (Access + Refresh)                   │
-│  └── 会话管理：Redis存储会话状态                          │
-└─────────────────────────────────────────────────────────┘
-```
-
-### 数据模型
-- **User**: id, phone, password_hash, wechat_openid, role, status
-- **Session**: user_id, access_token, refresh_token, expires_at
+**合计**: 9个 Vertical Slices，覆盖 17个 User Stories
 
 ---
 
-## VS-CUST-001: 客户管理垂直切片
+## 设计阶段确认
 
-### 价值主张
-**作为** 销售代表，**我希望** 在一个页面查看客户完整信息，**以便** 全面了解客户背景。
-
-### 设计输入索引
-- **source_us**: US-CUST-001, US-CUST-002
-
-### 入口点
-| 入口 | 类型 | 说明 |
-|------|------|------|
-| /customers | Web | 客户列表页 |
-| /customers/:id | Web/Mobile | 客户详情页（360°视图） |
-| /api/v1/customers | API | 客户CRUD接口 |
-
-### 功能分解
-```
-前端：
-├── 客户列表：筛选、排序、分页
-├── 客户详情：基本信息/跟进记录/商机/订单/回款 Tab
-├── 跟进录入：语音转文字、照片上传
-└── 客户分级：AI评分展示
-
-后端 (cust-service)：
-├── 客户档案管理
-├── 跟进记录管理
-├── 客户分级计算（调用AI服务）
-└── 数据权限控制（行级隔离）
-```
+设计看起来可以吗？如果可以，我们可以继续进行验证阶段。
 
 ---
 
-## VS-SALE-001: 销售漏斗垂直切片
-
-### 价值主张
-**作为** 销售代表，**我希望** 管理商机全流程，**以便** 系统化管理销售机会。
-
-### 设计输入索引
-- **source_us**: US-SALE-001, US-SALE-002, US-SALE-003
-
-### 入口点
-| 入口 | 类型 | 说明 |
-|------|------|------|
-| /opportunities | Web/Mobile | 商机管理页 |
-| /dashboard | Web | 销售仪表盘 |
-| /api/v1/opportunities | API | 商机接口 |
-
-### 功能分解
-```
-前端：
-├── 商机列表：按阶段筛选
-├── 漏斗视图：可视化各阶段分布
-├── 商机详情：推进记录、预计成交
-└── AI预测：业绩预测展示
-
-后端 (sale-service)：
-├── 商机CRUD
-├── 阶段推进工作流
-├── 漏斗分析统计
-└── 业绩预测计算（调用AI服务）
-```
-
----
-
-## VS-QUOT-001: 报价收费垂直切片
-
-### 价值主张
-**作为** 销售代表，**我希望** 快速生成专业报价单，**以便** 现场响应客户需求。
-
-### 设计输入索引
-- **source_us**: US-QUOT-001, US-QUOT-002
-
-### 入口点
-| 入口 | 类型 | 说明 |
-|------|------|------|
-| /quotations/new | Web/Mobile | 新建报价 |
-| /quotations/:id | Web | 报价详情 |
-| /api/v1/quotations | API | 报价接口 |
-
-### 功能分解
-```
-前端：
-├── 产品选择器：多品类、多版本
-├── 收费模型配置：一次性/订阅/用量/混合
-├── 价格计算器：实时计算、折扣
-└── 报价单生成：PDF导出、在线分享
-
-后端 (quot-service)：
-├── 产品目录查询
-├── 收费模型引擎
-├── 报价单管理
-└── 审批工作流集成
-```
-
----
-
-## VS-FIN-001: 财务应收垂直切片
-
-### 价值主张
-**作为** 财务人员，**我希望** 掌握应收应付全景，**以便** 管理现金流。
-
-### 设计输入索引
-- **source_us**: US-FIN-001, US-FIN-002
-
-### 入口点
-| 入口 | 类型 | 说明 |
-|------|------|------|
-| /finance/receivables | Web | 应收账款 |
-| /finance/payables | Web | 应付账款 |
-| /api/v1/finance | API | 财务接口 |
-
-### 功能分解
-```
-前端：
-├── 应收总览：按客户/销售/时间维度
-├── 账龄分析：30/60/90/180天分布
-├── 回款计划：到期提醒
-└── 催收任务：分配跟踪
-
-后端 (fin-service)：
-├── 合同财务管理
-├── 应收账款计算
-├── 回款记录管理
-└── 催收工作流
-```
-
----
-
-## VS-RISK-001: 风控预警垂直切片
-
-### 价值主张
-**作为** 管理层，**我希望** 接收AI风险预警，**以便** 提前干预降低损失。
-
-### 设计输入索引
-- **source_us**: US-RISK-001, US-RISK-002
-
-### 入口点
-| 入口 | 类型 | 说明 |
-|------|------|------|
-| /risk/alerts | Web | 风险预警中心 |
-| /api/v1/risk | API | 风险接口 |
-
-### 功能分解
-```
-前端：
-├── 风险仪表盘：高中低风险分布
-├── 预警列表：待处理预警
-├── 客户健康度：评分与趋势
-└── 预警设置：阈值配置
-
-后端 (risk-service)：
-├── 风险指标计算
-├── 预警规则引擎
-├── AI风险评分（调用AI服务）
-└── 预警通知推送
-```
-
----
-
-## VS-AI-001: AI服务垂直切片
-
-### 价值主张
-**作为** 系统，**我希望** 集成外部AI能力，**以便** 提供智能分析和预测。
-
-### 设计输入索引
-- **related_us**: US-CUST-002, US-SALE-002, US-RISK-001
-
-### 入口点
-| 入口 | 类型 | 说明 |
-|------|------|------|
-| /api/v1/ai/score | API | 客户评分 |
-| /api/v1/ai/forecast | API | 业绩预测 |
-| /api/v1/ai/risk | API | 风险分析 |
-
-### 功能分解
-```
-ai-service：
-├── 客户价值评分：RFM模型 + 行为分析
-├── 销售预测：漏斗转化 + 历史趋势
-├── 风险预警：逾期模式 + 异常检测
-├── Kimi集成：智能对话、内容生成
-└── ChatBI集成：业务数据解读
-```
-
----
-
-*最后更新: 2026-02-05 01:25:00*
+*最后更新: 2026-02-05 19:00:00*
