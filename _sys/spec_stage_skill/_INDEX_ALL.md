@@ -50,6 +50,7 @@
 | execspec-constraints-generator | 生成ExecSpecMasterConstraints权威约束文件，定义命名规范、目录结构、质量门禁 | `execspec_compile/execspec-constraints-generator/SKILL.md` |
 | goal-subplan-dependency-graph | 生成GOAL/SubPlan依赖DAG和关键路径分析，并执行SubPlan划分 | `execspec_compile/goal-subplan-dependency-graph/SKILL.md` |
 | tdd-round-planning | 规划Red/Green/Refactor Round节奏，估算Round数量和执行时间 | `execspec_compile/tdd-round-planning/SKILL.md` |
+| spec-readiness-audit | 编译前 spec/ 质量门禁（Fail-Closed） | `execspec_compile/spec-readiness-audit/SKILL.md` |
 | integration-window-planner | 规划集成窗口位置和验证策略（基于依赖/约束） | `execspec_compile/integration-window-planner/SKILL.md` |
 | risk-buffer-calculator | 计算每Phase风险缓冲百分比，基于复杂度、依赖和未知因素 | `execspec_compile/risk-buffer-calculator/SKILL.md` |
 | progress-tracking | 进度监控和Dashboard同步 | `execspec_compile/progress-tracking/SKILL.md` |
@@ -71,12 +72,14 @@
 | pr-code-review | 代码审查 | `execspec_fulfill/pr-code-review/SKILL.md` |
 | code-refactoring | 重构指导 | `execspec_fulfill/code-refactoring/SKILL.md` |
 | execspec-dashboard-ssot-guard | 执行期 SSOT 纪律检查与守护 | `execspec_fulfill/execspec-dashboard-ssot-guard/SKILL.md` |
+| execspec-execution-readiness-audit | 执行前就绪审计（Fail-Closed） | `execspec_fulfill/execspec-execution-readiness-audit/SKILL.md` |
 
 ## 通用 (common/) 🌟 优先推荐
 
 | Skill | 用途 | 路径 |
 |-------|------|------|
 | markdown-document-quality-check | 文档质量检查 | `common/markdown-document-quality-check/SKILL.md` |
+| ssot-consistency-audit | SSOT一致性审计（registry ↔ files ↔ dashboard） | `common/ssot-consistency-audit/SKILL.md` |
 
 ## 特殊 (special/) ⚠️ 需显式命令加载（见 `_AUTO_SKILL_LOADER.md`）
 

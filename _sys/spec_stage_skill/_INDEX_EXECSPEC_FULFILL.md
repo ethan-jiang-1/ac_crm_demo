@@ -12,6 +12,7 @@
 | code-refactoring | 重构指导 | `execspec_fulfill/code-refactoring/SKILL.md` |
 | execspec-dashboard-ssot-guard | 执行期 SSOT 纪律检查与守护 | `execspec_fulfill/execspec-dashboard-ssot-guard/SKILL.md` |
 | traceability-backfill | 追溯标记补漏（仅补缺失） | `execspec_fulfill/traceability-backfill/SKILL.md` |
+| execspec-execution-readiness-audit | 执行前就绪审计（Fail-Closed） | `execspec_fulfill/execspec-execution-readiness-audit/SKILL.md` |
 
 ## 通用 Skill（common/）
 

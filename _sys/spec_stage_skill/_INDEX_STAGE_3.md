@@ -32,6 +32,7 @@
 |-------|------|--------|------|
 | **goal-traceability-validator** | 验证GOAL source_vs追溯链 | **P1** | `verification/goal-traceability-validator/SKILL.md` |
 | **registry-consistency-check** | 审计artifact注册一致性 | **P1** | `verification/registry-consistency-check/SKILL.md` |
+| **ssot-consistency-audit** | SSOT一致性审计（registry ↔ files ↔ dashboard） | **P1** | `common/ssot-consistency-audit/SKILL.md` |
 
 #### Task S5-5: CONSTRAINT 验收前
 
@@ -46,6 +47,7 @@
 | Skill | 用途 | 路径 |
 |-------|------|------|
 | markdown-document-quality-check | 文档质量检查 | `common/markdown-document-quality-check/SKILL.md` |
+| ssot-consistency-audit | SSOT一致性审计（registry ↔ files ↔ dashboard） | `common/ssot-consistency-audit/SKILL.md` |
 
 ---
 

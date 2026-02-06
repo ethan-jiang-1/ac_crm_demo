@@ -10,6 +10,7 @@
 - **Session 3+ 等级中立**：执行只吃 spec/constraints/AICTXT 的真实内容；L1/L2/L3 仅用于 Session 1/2 生成 spec，进入 Session 3 后即“读掉等级差异”，不得以等级驱动门禁或裁剪。
 - SubPlan/Round 不可跳过/合并/裁剪；要改范围只能回 Session 3 重编译或 HITL 授权 + Dashboard 留痕。
 - `spec/spec_variables.md` 只作路径锚点使用（如 `SPEC_PRJ_ROOT_DIR`）；其余元数据不得驱动分叉或裁剪。
+ - **执行前推荐**：运行 `///execspec-execution-readiness-audit`（Fail-Closed），未通过禁止开始/恢复执行。
 
 ### § 0.1 单一状态源（SSOT）
 - **执行侧状态 SSOT**：`_exec_specs/_current/master/ExecSpecMasterDashboard.md` 的 `## Progress Snapshot`

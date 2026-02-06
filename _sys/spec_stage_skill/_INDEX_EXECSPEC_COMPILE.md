@@ -10,6 +10,7 @@
 | execspec-constraints-generator | 生成ExecSpecMasterConstraints权威约束文件，定义命名规范、目录结构、质量门禁 | `execspec_compile/execspec-constraints-generator/SKILL.md` |
 | goal-subplan-dependency-graph | 生成GOAL/SubPlan依赖DAG和关键路径分析，并执行SubPlan划分 | `execspec_compile/goal-subplan-dependency-graph/SKILL.md` |
 | tdd-round-planning | 规划Red/Green/Refactor Round节奏，估算Round数量和执行时间 | `execspec_compile/tdd-round-planning/SKILL.md` |
+| spec-readiness-audit | 编译前 spec/ 质量门禁（Fail-Closed） | `execspec_compile/spec-readiness-audit/SKILL.md` |
 | integration-window-planner | 规划集成窗口位置和验证策略（基于依赖/约束） | `execspec_compile/integration-window-planner/SKILL.md` |
 | parallel-slice-drift-guard | 并发 slice 下共享决策一致性护栏（依赖/目录/惯例漂移预检） | `execspec_compile/parallel-slice-drift-guard/SKILL.md` |
 | risk-buffer-calculator | 计算每Phase风险缓冲百分比，基于复杂度、依赖和未知因素 | `execspec_compile/risk-buffer-calculator/SKILL.md` |

@@ -15,6 +15,7 @@
 | execspec-constraints-generator | 权威约束文件生成 | `execspec-constraints-generator/SKILL.md` |
 | goal-subplan-dependency-graph | GOAL依赖DAG和关键路径 | `goal-subplan-dependency-graph/SKILL.md` |
 | tdd-round-planning | Round节奏和时间估算 | `tdd-round-planning/SKILL.md` |
+| spec-readiness-audit | 编译前 spec/ 质量门禁（Fail-Closed） | `spec-readiness-audit/SKILL.md` |
 
 ## Tier 2: P1 优先级（增强特性）
 

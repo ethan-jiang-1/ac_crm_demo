@@ -20,6 +20,7 @@
 | Skill | 用途 | 路径 |
 |-------|------|------|
 | markdown-document-quality-check | 文档质量检查 | `common/markdown-document-quality-check/SKILL.md` |
+| ssot-consistency-audit | SSOT一致性审计（registry ↔ files ↔ dashboard） | `common/ssot-consistency-audit/SKILL.md` |
 
 ---
 🤖 **触发方式**: 见 `_AUTO_SKILL_LOADER.md`（显式命令 + 语义匹配）
