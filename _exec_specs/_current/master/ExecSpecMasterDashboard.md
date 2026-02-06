@@ -119,6 +119,9 @@ Evidence: Git commit 2898791; Blocker: N/A; Next: Post-Compile Inspect
 ### Post-Compile Inspect — Status: PASS ✅
 Evidence: 7/7 Gates passed (2026-02-06); Blocker: N/A; Next: Proceed to Session 4 (Start SubPlan_00_INFRASTRUCTURE)
 
+### WS00_INFRASTRUCTURE — Status: in_progress
+Evidence: DRY=NO_EXISTING; Blocker: N/A; Next: Round 1 - Toolchain readiness
+
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
 - 2026-02-06 — Step 8 completed: 12 SubPlans generated（Evidence: _exec_specs/_current/_subplans_*）

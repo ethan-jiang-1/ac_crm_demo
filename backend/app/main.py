@@ -1,0 +1,38 @@
+"""FastAPI application entry point."""
+# TRACE: STRUCT-001, AICTXT-001
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import settings
+
+app = FastAPI(
+    title="CRM API",
+    description="Intelligent CRM Management System API",
+    version="0.1.0",
+    debug=settings.DEBUG,
+)
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"] if settings.DEBUG else ["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health", tags=["Health"])
+async def health_check():
+    """Health check endpoint."""
+    return {
+        "status": "healthy",
+        "version": "0.1.0",
+        "environment": settings.ENV,
+    }
+
+
+@app.get("/", tags=["Root"])
+async def root():
+    """Root endpoint."""
+    return {"message": "CRM API", "docs": "/docs"}
