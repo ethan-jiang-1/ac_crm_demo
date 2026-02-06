@@ -1,5 +1,7 @@
 ---
-artifact_id: SC-AUTH-001
+id: SC-AUTH-001
+sn: AUTH
+slice_id: VS-AUTH-001
 primary_us: US-AUTH-001
 source_us:
   - US-AUTH-001

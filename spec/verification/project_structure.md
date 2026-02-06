@@ -1,6 +1,6 @@
 ---
-artifact_id: STRUCT-001
-status: INITIAL_DRAFT
+id: STRUCT-001
+sn: CORE
 ---
 
 # 项目结构与TDD策略 ⚡ TDD主场核心

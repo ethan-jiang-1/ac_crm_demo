@@ -1,12 +1,12 @@
 ---
-artifact_id: GOAL-CUST-001
-status: INITIAL_DRAFT
-sc_ref: SC-CUST-001
+id: GOAL-CUST-001
+sn: CUST
+slice_id: VS-CUST-001
 primary_us: US-CUST-001
 source_us:
   - US-CUST-001
   - US-CUST-002
-entry_type: WEB_APP
+sc_ref: SC-CUST-001
 ---
 
 # GOAL-CUST-001: 实现客户管理系统

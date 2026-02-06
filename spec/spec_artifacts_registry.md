@@ -81,7 +81,7 @@
 
 **REQUIREMENTS**: US=017, AC=035, NFR=003
 **DESIGN**: VS=009, SD=001, DM=009, UID=001, CONTRACT=007
-**VERIFICATION**: STRUCT=001, AICTXT=001, GOAL=003, SC=003
+**VERIFICATION**: STRUCT=001, AICTXT=001, GOAL=009, SC=009
 
 ---
 
@@ -212,16 +212,43 @@
 - CONTRACT-API-006: design/contract_api.md, AI接口
 - CONTRACT-COMMON-001: design/contract_api.md, 通用规范
 
+### Verification Host Files
+| Artifact类型 | 宿主文件 | 说明 |
+|-------------|---------|------|
+| **STRUCT** | `verification/project_structure.md` | 项目结构与TDD策略 |
+| **AICTXT** | `verification/aictxt.md` | AI上下文规格 |
+| **GOAL/SC** | `verification/VS-AUTH-001/` | 认证授权切片 |
+| **GOAL/SC** | `verification/VS-CUST-001/` | 客户管理切片 |
+| **GOAL/SC** | `verification/VS-PROD-001/` | 产品目录切片 |
+| **GOAL/SC** | `verification/VS-QUOT-001/` | 报价收费切片 |
+| **GOAL/SC** | `verification/VS-SALE-001/` | 销售流程切片 |
+| **GOAL/SC** | `verification/VS-RISK-001/` | 风控预警切片 |
+| **GOAL/SC** | `verification/VS-FIN-001/` | 财务应收切片 |
+| **GOAL/SC** | `verification/VS-REPT-001/` | 报表分析切片 |
+| **GOAL/SC** | `verification/VS-MOBILE-001/` | 移动端切片 |
+
 ## Stage 3: VERIFICATION
 - STRUCT-001: verification/project_structure.md, 项目结构与TDD策略
 - AICTXT-001: verification/aictxt.md, AI上下文规格
 - GOAL-AUTH-001: verification/VS-AUTH-001/goal.md, 实现用户认证系统
 - GOAL-CUST-001: verification/VS-CUST-001/goal.md, 实现客户管理系统
+- GOAL-PROD-001: verification/VS-PROD-001/goal.md, 实现产品目录管理
+- GOAL-QUOT-001: verification/VS-QUOT-001/goal.md, 实现报价收费系统
 - GOAL-SALE-001: verification/VS-SALE-001/goal.md, 实现销售漏斗系统
+- GOAL-RISK-001: verification/VS-RISK-001/goal.md, 实现风控预警系统
+- GOAL-FIN-001: verification/VS-FIN-001/goal.md, 实现财务应收系统
+- GOAL-REPT-001: verification/VS-REPT-001/goal.md, 实现报表分析系统
+- GOAL-MOBILE-001: verification/VS-MOBILE-001/goal.md, 实现移动端专项功能
 - SC-AUTH-001: verification/VS-AUTH-001/sc.md, 用户认证场景集合
 - SC-CUST-001: verification/VS-CUST-001/sc.md, 客户管理场景集合
+- SC-PROD-001: verification/VS-PROD-001/sc.md, 产品目录场景集合
+- SC-QUOT-001: verification/VS-QUOT-001/sc.md, 报价收费场景集合
 - SC-SALE-001: verification/VS-SALE-001/sc.md, 销售漏斗场景集合
+- SC-RISK-001: verification/VS-RISK-001/sc.md, 风控预警场景集合
+- SC-FIN-001: verification/VS-FIN-001/sc.md, 财务应收场景集合
+- SC-REPT-001: verification/VS-REPT-001/sc.md, 报表分析场景集合
+- SC-MOBILE-001: verification/VS-MOBILE-001/sc.md, 移动端场景集合
 
 ---
 
-*最后更新: 2026-02-05 19:00:00*
+*最后更新: 2026-02-05 19:15:00*

@@ -1,12 +1,12 @@
 ---
-artifact_id: GOAL-AUTH-001
-status: INITIAL_DRAFT
-sc_ref: SC-AUTH-001
+id: GOAL-AUTH-001
+sn: AUTH
+slice_id: VS-AUTH-001
 primary_us: US-AUTH-001
 source_us:
   - US-AUTH-001
   - US-MOBILE-001
-entry_type: MIXED
+sc_ref: SC-AUTH-001
 ---
 
 # GOAL-AUTH-001: 实现用户认证系统

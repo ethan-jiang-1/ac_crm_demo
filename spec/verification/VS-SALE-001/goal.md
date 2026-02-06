@@ -1,13 +1,13 @@
 ---
-artifact_id: GOAL-SALE-001
-status: INITIAL_DRAFT
-sc_ref: SC-SALE-001
+id: GOAL-SALE-001
+sn: SALE
+slice_id: VS-SALE-001
 primary_us: US-SALE-001
 source_us:
   - US-SALE-001
   - US-SALE-002
   - US-SALE-003
-entry_type: WEB_APP
+sc_ref: SC-SALE-001
 ---
 
 # GOAL-SALE-001: 实现销售漏斗管理

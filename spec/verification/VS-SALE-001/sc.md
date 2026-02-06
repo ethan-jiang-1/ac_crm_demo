@@ -1,5 +1,7 @@
 ---
-artifact_id: SC-SALE-001
+id: SC-SALE-001
+sn: SALE
+slice_id: VS-SALE-001
 primary_us: US-SALE-001
 source_us:
   - US-SALE-001

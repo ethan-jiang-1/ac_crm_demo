@@ -1,5 +1,7 @@
 ---
-artifact_id: SC-CUST-001
+id: SC-CUST-001
+sn: CUST
+slice_id: VS-CUST-001
 primary_us: US-CUST-001
 source_us:
   - US-CUST-001

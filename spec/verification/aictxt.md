@@ -1,6 +1,6 @@
 ---
-artifact_id: AICTXT-001
-status: INITIAL_DRAFT
+id: AICTXT-001
+sn: CORE
 ---
 
 # AI Context (AI上下文规格) ⚡ TDD主场核心
