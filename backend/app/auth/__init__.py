@@ -1,0 +1,5 @@
+"""Authentication module.
+
+TRACE: GOAL-AUTH-001, US-AUTH-001, SC-AUTH-001
+SUBPLAN: VS-AUTH-001
+"""

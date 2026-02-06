@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.auth import routes as auth_routes
 
 app = FastAPI(
     title="CRM API",
@@ -36,3 +37,7 @@ async def health_check():
 async def root():
     """Root endpoint."""
     return {"message": "CRM API", "docs": "/docs"}
+
+
+# Register routers
+app.include_router(auth_routes.router)
