@@ -133,18 +133,22 @@ Evidence:
   - Traceability: STRUCT-001, AICTXT-001
 Blocker: N/A; Next: WS01_AUTH (VS-AUTH-001)
 
-### WS01_AUTH (VS-AUTH-001) — Status: in_progress
+### WS01_AUTH (VS-AUTH-001) — Status: completed ✅
 Evidence: 
-  - Round 1 (RED): Git commit ca2de29
-  - Tests: 12 written, 8 failed as expected
-  - Files: auth/{models,service,routes}.py
+  - Rounds 1-4: Git commits ca2de29 -> fa55a4b
+  - Tests: 20/20 passed (100%)
+  - Coverage: 73%
+  - Features:
+    * SMS验证码登录 (5分钟过期, 60秒冷却, 5次锁定)
+    * JWT Token (Access 15分钟, Refresh 7天)
+    * Token自动刷新
+    * RBAC权限控制 (角色+权限检查)
+    * 微信OAuth占位
+    * 审计日志
+    * 安全加固 (XSS防护, 输入验证)
+  - AC覆盖: AC-AUTH-001~004
   - Traceability: GOAL-AUTH-001, US-AUTH-001, SC-AUTH-001
-Evidence: 
-  - Round 2 (GREEN): Git commit 2c59e6b
-  - Tests: 12/12 passed
-  - Coverage: 87%
-  - Features: SMS登录, JWT Token, 频率限制
-Blocker: N/A; Next: Round 3+4 - 微信登录、RBAC、安全加固 [IN PROGRESS]
+Blocker: N/A; Next: WS02_CUST (客户管理模块)
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
