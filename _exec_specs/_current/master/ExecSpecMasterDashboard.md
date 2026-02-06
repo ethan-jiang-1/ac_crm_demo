@@ -128,7 +128,12 @@ Evidence:
 Blocker: N/A; Next: WS01_AUTH (VS-AUTH-001)
 
 ### WS01_AUTH (VS-AUTH-001) — Status: in_progress
-Evidence: DRY=NO_EXISTING; Blocker: N/A; Next: Round 1 - RED (基础结构与测试失败)
+Evidence: 
+  - Round 1 (RED): Git commit ca2de29
+  - Tests: 12 written, 8 failed as expected
+  - Files: auth/{models,service,routes}.py
+  - Traceability: GOAL-AUTH-001, US-AUTH-001, SC-AUTH-001
+Blocker: N/A; Next: Round 2 - GREEN (实现短信登录、JWT Token)
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
