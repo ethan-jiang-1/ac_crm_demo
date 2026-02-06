@@ -228,6 +228,100 @@ INSERT INTO quote_templates (id, name, code, description, title_template, terms_
 ('template-003', '服务咨询报价', 'STD_SERVICE', '咨询服务报价模板', '服务报价单', '付款方式：项目启动支付50%，中期支付30%，验收支付20%。', 30, 6.0, TRUE, '服务')
 ON CONFLICT (code) DO NOTHING;
 
+-- ==========================================
+-- Order Module (WS05)
+-- ==========================================
+
+CREATE TABLE IF NOT EXISTS orders (
+    id VARCHAR(36) PRIMARY KEY,
+    order_number VARCHAR(50) UNIQUE NOT NULL,
+    customer_id VARCHAR(36) NOT NULL REFERENCES customers(id),
+    customer_name VARCHAR(100),
+    customer_contact VARCHAR(50),
+    customer_phone VARCHAR(20),
+    customer_email VARCHAR(100),
+    sales_id VARCHAR(36),
+    sales_name VARCHAR(50),
+    quote_id VARCHAR(36) REFERENCES quotes(id),
+    title VARCHAR(200),
+    description TEXT,
+    terms TEXT,
+    delivery_address TEXT,
+    expected_delivery_date TIMESTAMP,
+    subtotal FLOAT DEFAULT 0.0,
+    discount_amount FLOAT DEFAULT 0.0,
+    tax_rate FLOAT DEFAULT 0.0,
+    tax_amount FLOAT DEFAULT 0.0,
+    shipping_amount FLOAT DEFAULT 0.0,
+    total_amount FLOAT DEFAULT 0.0,
+    currency VARCHAR(3) DEFAULT 'CNY',
+    payment_status VARCHAR(20) DEFAULT 'pending',
+    paid_amount FLOAT DEFAULT 0.0,
+    remaining_amount FLOAT DEFAULT 0.0,
+    status VARCHAR(20) DEFAULT 'draft',
+    contract_number VARCHAR(50),
+    contract_signed_at TIMESTAMP,
+    contract_file_url VARCHAR(500),
+    shipped_at TIMESTAMP,
+    delivered_at TIMESTAMP,
+    tracking_number VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by VARCHAR(36),
+    updated_by VARCHAR(36)
+);
+
+CREATE INDEX idx_order_status ON orders(status);
+CREATE INDEX idx_order_sales ON orders(sales_id);
+CREATE INDEX idx_order_customer ON orders(customer_id);
+CREATE INDEX idx_order_payment_status ON orders(payment_status);
+CREATE INDEX idx_order_created ON orders(created_at);
+
+CREATE TABLE IF NOT EXISTS order_items (
+    id VARCHAR(36) PRIMARY KEY,
+    order_id VARCHAR(36) NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    product_id VARCHAR(36) REFERENCES products(id),
+    name VARCHAR(200) NOT NULL,
+    description TEXT,
+    quantity FLOAT DEFAULT 1.0,
+    unit VARCHAR(20) DEFAULT '个',
+    unit_price FLOAT DEFAULT 0.0,
+    discount_percent FLOAT DEFAULT 0.0,
+    discount_amount FLOAT DEFAULT 0.0,
+    subtotal FLOAT DEFAULT 0.0,
+    total FLOAT DEFAULT 0.0,
+    delivered_quantity FLOAT DEFAULT 0.0,
+    sort_order INTEGER DEFAULT 0,
+    product_snapshot TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_order_items_order ON order_items(order_id);
+
+CREATE TABLE IF NOT EXISTS payments (
+    id VARCHAR(36) PRIMARY KEY,
+    order_id VARCHAR(36) NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    payment_number VARCHAR(50) UNIQUE,
+    amount FLOAT DEFAULT 0.0,
+    method VARCHAR(20),
+    status VARCHAR(20) DEFAULT 'pending',
+    is_deposit BOOLEAN DEFAULT FALSE,
+    is_final BOOLEAN DEFAULT FALSE,
+    scheduled_date TIMESTAMP,
+    paid_at TIMESTAMP,
+    transaction_id VARCHAR(100),
+    bank_account VARCHAR(100),
+    bank_name VARCHAR(100),
+    payer_name VARCHAR(100),
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by VARCHAR(36)
+);
+
+CREATE INDEX idx_payment_status ON payments(status);
+CREATE INDEX idx_payment_order ON payments(order_id);
+CREATE INDEX idx_payment_scheduled ON payments(scheduled_date);
+
 -- Grant permissions
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO crm_user;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO crm_user;

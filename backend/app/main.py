@@ -9,6 +9,7 @@ from app.api import routes as api_routes
 from app.api.v1 import customer as customer_routes
 from app.api.v1 import product as product_routes
 from app.api.v1 import quoting as quoting_routes
+from app.api.v1 import order as order_routes
 
 app = FastAPI(
     title="CRM API",
@@ -49,3 +50,4 @@ app.include_router(api_routes.router)
 app.include_router(customer_routes.router)
 app.include_router(product_routes.router)
 app.include_router(quoting_routes.router)
+app.include_router(order_routes.router)
