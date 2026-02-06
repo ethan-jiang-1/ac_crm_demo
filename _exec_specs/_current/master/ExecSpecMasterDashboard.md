@@ -139,7 +139,12 @@ Evidence:
   - Tests: 12 written, 8 failed as expected
   - Files: auth/{models,service,routes}.py
   - Traceability: GOAL-AUTH-001, US-AUTH-001, SC-AUTH-001
-Blocker: N/A; Next: Round 2 - GREEN (实现短信登录、JWT Token) [IN PROGRESS]
+Evidence: 
+  - Round 2 (GREEN): Git commit 2c59e6b
+  - Tests: 12/12 passed
+  - Coverage: 87%
+  - Features: SMS登录, JWT Token, 频率限制
+Blocker: N/A; Next: Round 3 - 微信登录与 RBAC
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
