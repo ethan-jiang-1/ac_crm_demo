@@ -9,12 +9,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.auth.security import get_current_user, require_role
+from app.auth.dependencies import get_current_user, require_role
 from app.auth.models import UserRole
 from app.services.order_service import OrderService
 from app.models.order.models import OrderStatus, PaymentStatus, PaymentMethod
 
-router = APIRouter(prefix="/orders", tags=["订单管理"])
+router = APIRouter(prefix="/api/v1/orders", tags=["订单管理"])
 
 
 # ============ Pydantic Schemas ============

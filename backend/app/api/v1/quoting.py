@@ -9,12 +9,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.auth.security import get_current_user, require_role
+from app.auth.dependencies import get_current_user, require_role
 from app.auth.models import UserRole
 from app.services.quote_service import QuoteService
 from app.models.quoting.models import QuoteStatus, QuoteItemType
 
-router = APIRouter(prefix="/quotes", tags=["报价管理"])
+router = APIRouter(prefix="/api/v1/quotes", tags=["报价管理"])
 
 
 # ============ Pydantic Schemas ============
