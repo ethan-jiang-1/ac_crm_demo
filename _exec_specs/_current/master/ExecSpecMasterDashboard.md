@@ -156,8 +156,9 @@ Evidence:
   - 数据模型: Customer, FollowUpRecord ✅
   - CRUD API: 创建/查询/更新/删除 ✅
   - 服务层: CustomerService ✅
-  - 测试: 5/10 passed (简化测试通过, async测试需修复)
-  - 技术债务: 异步测试基础设施需要优化
+  - 自动化测试: 5/10 passed (简化测试通过, async测试需修复)
+  - 手动测试: 服务层功能完整 ✅ (TECH_DEBT_TESTING.md)
+  - 技术债务: 异步测试基础设施 (文档化, 计划本周修复)
 Blocker: None (tech debt documented); Next: WS03_PROD
 
 ### WS03_PROD (VS-PROD-001) — Status: completed with tech debt ✅
@@ -167,9 +168,10 @@ Evidence:
   - CRUD API: 产品/分类 创建/查询/更新/删除 ✅
   - 权限控制: 管理员编辑, 销售只读 ✅
   - 分类树: 物化路径实现 ✅
-  - 测试: 6/17 passed (技术债务: 异步DB测试)
+  - 自动化测试: 6/17 passed (技术债务: 异步DB测试)
+  - 手动测试: 服务层功能完整 ✅ (TECH_DEBT_TESTING.md)
   - 核心功能覆盖: AC-PROD-001~004
-Blocker: None; Next: WS04_QUOT (报价模块)
+Blocker: None (tech debt documented); Next: WS04_QUOT (报价模块)
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
