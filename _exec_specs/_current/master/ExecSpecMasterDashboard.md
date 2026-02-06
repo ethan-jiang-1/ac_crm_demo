@@ -119,8 +119,16 @@ Evidence: Git commit 2898791; Blocker: N/A; Next: Post-Compile Inspect
 ### Post-Compile Inspect — Status: PASS ✅
 Evidence: 7/7 Gates passed (2026-02-06); Blocker: N/A; Next: Proceed to Session 4 (Start SubPlan_00_INFRASTRUCTURE)
 
-### WS00_INFRASTRUCTURE — Status: in_progress
-Evidence: DRY=NO_EXISTING; Blocker: N/A; Next: Round 1 - Toolchain readiness
+### WS00_INFRASTRUCTURE — Status: completed ✅
+Evidence: 
+  - Git commit: 57b81c5
+  - Backend: pytest 2 passed, 100% coverage
+  - Frontend: vitest 2 passed
+  - Traceability: backend/app/main.py, backend/tests/test_health.py
+Blocker: N/A; Next: WS01_AUTH (VS-AUTH-001)
+
+### WS01_AUTH (VS-AUTH-001) — Status: in_progress
+Evidence: DRY=NO_EXISTING; Blocker: N/A; Next: Round 1 - RED (基础结构与测试失败)
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
