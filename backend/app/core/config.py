@@ -1,11 +1,24 @@
-"""Application configuration."""
-# TRACE: AICTXT-001 Config Contract
+"""Application configuration.
+
+TRACE: AICTXT-001 Config Contract
+SUBPLAN: WS00_INFRASTRUCTURE
+"""
 import os
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """App settings loaded from environment."""
+    
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        case_sensitive=True,
+        extra="ignore"
+    )
+    
+    # Application
+    ENV: str = "dev"
+    DEBUG: bool = True
     
     # Database
     DATABASE_URL: str = "postgresql://localhost/crm_dev"
@@ -20,14 +33,6 @@ class Settings(BaseSettings):
     
     # Logging
     LOG_DIR: str = "logs/dev"
-    
-    # Environment
-    ENV: str = "dev"
-    DEBUG: bool = True
-    
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
 
 
 settings = Settings()
