@@ -21,11 +21,15 @@ auth_service = AuthService()
 )
 async def send_sms_code(request: SMSCodeRequest):
     """Send SMS verification code."""
-    # TODO: Implement in Round 2
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented yet"
-    )
+    result = await auth_service.send_sms_code(request)
+    
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=result
+        )
+    
+    return result
 
 
 @router.post(
@@ -37,11 +41,17 @@ async def send_sms_code(request: SMSCodeRequest):
 )
 async def verify_sms_code(data: SMSCodeVerify):
     """Verify SMS code and login."""
-    # TODO: Implement in Round 2
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented yet"
-    )
+    try:
+        tokens = await auth_service.verify_sms_code(data)
+        return tokens
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={
+                "error_code": "INVALID_SMS_CODE",
+                "message": str(e)
+            }
+        )
 
 
 @router.post(
@@ -51,13 +61,26 @@ async def verify_sms_code(data: SMSCodeVerify):
     summary="刷新访问令牌",
     description="使用刷新令牌获取新的访问令牌"
 )
-async def refresh_token(refresh_token: str):
+async def refresh_token_endpoint(request: dict):
     """Refresh access token."""
-    # TODO: Implement in Round 2
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented yet"
-    )
+    refresh_token = request.get("refresh_token")
+    if not refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"message": "refresh_token is required"}
+        )
+    
+    try:
+        tokens = await auth_service.refresh_token(refresh_token)
+        return tokens
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={
+                "error_code": "INVALID_REFRESH_TOKEN",
+                "message": str(e)
+            }
+        )
 
 
 @router.post(
@@ -68,8 +91,41 @@ async def refresh_token(refresh_token: str):
 )
 async def logout():
     """Logout user."""
-    # TODO: Implement in Round 2
+    # TODO: Implement token blacklisting in Round 3
+    return {"status": "success", "message": "已登出"}
+
+
+# WeChat OAuth routes (Round 3)
+@router.get(
+    "/login/wechat/qr",
+    status_code=status.HTTP_200_OK,
+    summary="获取微信登录二维码",
+    description="生成微信 OAuth 登录二维码"
+)
+async def wechat_qr():
+    """Get WeChat login QR code."""
+    # TODO: Implement in Round 3
+    return {
+        "qr_url": "https://example.com/mock-qr-code",
+        "state": "mock_state"
+    }
+
+
+@router.post(
+    "/login/wechat/callback",
+    status_code=status.HTTP_200_OK,
+    summary="微信登录回调",
+    description="处理微信 OAuth 回调"
+)
+async def wechat_callback(request: dict):
+    """Handle WeChat OAuth callback."""
+    # TODO: Implement in Round 3
+    # For now, return 403 to indicate user not bound
+    from fastapi import HTTPException
     raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented yet"
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail={
+            "error_code": "WECHAT_NOT_BOUND",
+            "message": "账号未绑定，请联系管理员"
+        }
     )

@@ -106,7 +106,9 @@ class TestSMSLogin:
         
         assert response.status_code == 401
         data = response.json()
-        assert data.get("error_code") == "INVALID_SMS_CODE"
+        # FastAPI wraps error in detail
+        error_detail = data.get("detail", data)
+        assert error_detail.get("error_code") == "INVALID_SMS_CODE"
     
     def test_verify_sms_code_expired(self):
         """Test verifying with expired SMS code.
