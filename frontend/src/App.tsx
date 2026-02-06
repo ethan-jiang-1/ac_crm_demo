@@ -1,17 +1,46 @@
-import { useState } from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Layout from './components/layout/Layout';
+import Home from './pages/dashboard/Home';
+import Login from './pages/auth/Login';
+import CustomerList from './pages/customers/CustomerList';
+import ProductList from './pages/products/ProductList';
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <div style={{ padding: '20px' }}>
-      <h1>CRM 管理系统</h1>
-      <p>基础设施搭建完成</p>
-      <button onClick={() => setCount(c => c + 1)}>
-        Count: {count}
-      </button>
-    </div>
-  )
+// Protected route component
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
 }
 
-export default App
+function App() {
+  return (
+    <BrowserRouter>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route 
+            path="/customers" 
+            element={
+              <ProtectedRoute>
+                <CustomerList />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/products" 
+            element={
+              <ProtectedRoute>
+                <ProductList />
+              </ProtectedRoute>
+            } 
+          />
+        </Routes>
+      </Layout>
+    </BrowserRouter>
+  );
+}
+
+export default App;
