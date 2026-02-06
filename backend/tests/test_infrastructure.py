@@ -58,7 +58,7 @@ class TestRedis:
             import redis.asyncio as redis
             from app.core.config import settings
             
-            r = redis.from_url(settings.REDIS_URL)
+            r = redis.from_url(settings.REDIS_URL, decode_responses=True)
             await r.set("test_key", "test_value", ex=60)
             value = await r.get("test_key")
             assert value == "test_value"
