@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Home from './pages/dashboard/Home';
+import Progress from './pages/progress/Progress';
 import Login from './pages/auth/Login';
 import CustomerList from './pages/customers/CustomerList';
 import ProductList from './pages/products/ProductList';
@@ -20,7 +21,16 @@ function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/progress" element={<Progress />} />
           <Route path="/login" element={<Login />} />
+          <Route 
+            path="/dashboard" 
+            element={
+              <ProtectedRoute>
+                <Home />
+              </ProtectedRoute>
+            } 
+          />
           <Route 
             path="/customers" 
             element={

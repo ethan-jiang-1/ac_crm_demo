@@ -3,13 +3,11 @@ import { Link, useLocation } from 'react-router-dom';
 export default function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const isLoggedIn = !!localStorage.getItem('token');
-
-  const menuItems = [
-    { path: '/', label: '🏠 首页', show: true },
-    { path: '/login', label: '🔐 登录 (WS01)', show: !isLoggedIn },
-    { path: '/customers', label: '👥 客户 (WS02)', show: isLoggedIn },
-    { path: '/products', label: '📦 产品 (WS03)', show: isLoggedIn },
-  ];
+  const isDevMode = localStorage.getItem('devMode') === 'true';
+  
+  // 获取用户信息
+  const userInfoStr = localStorage.getItem('userInfo');
+  const userInfo = userInfoStr ? JSON.parse(userInfoStr) : null;
 
   const handleLogout = () => {
     localStorage.clear();
@@ -27,8 +25,28 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         justifyContent: 'space-between',
         alignItems: 'center'
       }}>
-        <div style={{ fontSize: 20, fontWeight: 'bold' }}>CRM 管理系统</div>
-        <div>
+        <div style={{ fontSize: 20, fontWeight: 'bold' }}>
+          <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
+            CRM 管理系统
+          </Link>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          {isLoggedIn && userInfo && (
+            <span style={{ fontSize: 14 }}>
+              👤 {userInfo.name}
+              {isDevMode && (
+                <span style={{ 
+                  marginLeft: 8, 
+                  padding: '2px 6px', 
+                  background: '#ff9800', 
+                  borderRadius: 4,
+                  fontSize: 10,
+                }}>
+                  DEV
+                </span>
+              )}
+            </span>
+          )}
           {isLoggedIn ? (
             <button 
               onClick={handleLogout}
@@ -59,32 +77,85 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           borderRight: '1px solid #ddd',
           padding: '20px 0'
         }}>
-          {menuItems.filter(item => item.show).map((item) => (
+          {/* 公开页面 - 不需要登录 */}
+          <Link
+            to="/progress"
+            style={{
+              display: 'block',
+              padding: '12px 20px',
+              color: location.pathname === '/progress' ? '#1976d2' : '#333',
+              background: location.pathname === '/progress' ? '#e3f2fd' : 'transparent',
+              textDecoration: 'none',
+              fontWeight: location.pathname === '/progress' ? 'bold' : 'normal',
+              borderLeft: location.pathname === '/progress' ? '3px solid #1976d2' : '3px solid transparent'
+            }}
+          >
+            📊 项目进度
+          </Link>
+
+          {!isLoggedIn && (
             <Link
-              key={item.path}
-              to={item.path}
+              to="/login"
               style={{
                 display: 'block',
                 padding: '12px 20px',
-                color: location.pathname === item.path ? '#1976d2' : '#333',
-                background: location.pathname === item.path ? '#e3f2fd' : 'transparent',
+                color: location.pathname === '/login' ? '#1976d2' : '#333',
+                background: location.pathname === '/login' ? '#e3f2fd' : 'transparent',
                 textDecoration: 'none',
-                fontWeight: location.pathname === item.path ? 'bold' : 'normal',
-                borderLeft: location.pathname === item.path ? '3px solid #1976d2' : '3px solid transparent'
+                fontWeight: location.pathname === '/login' ? 'bold' : 'normal',
+                borderLeft: location.pathname === '/login' ? '3px solid #1976d2' : '3px solid transparent'
               }}
             >
-              {item.label}
+              🔐 登录
             </Link>
-          ))}
+          )}
 
+          {/* 需要登录的页面 */}
+          {isLoggedIn && (
+            <>
+              <Link
+                to="/customers"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname === '/customers' ? '#1976d2' : '#333',
+                  background: location.pathname === '/customers' ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname === '/customers' ? 'bold' : 'normal',
+                  borderLeft: location.pathname === '/customers' ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                👥 客户管理
+              </Link>
+              <Link
+                to="/products"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname === '/products' ? '#1976d2' : '#333',
+                  background: location.pathname === '/products' ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname === '/products' ? 'bold' : 'normal',
+                  borderLeft: location.pathname === '/products' ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                📦 产品管理
+              </Link>
+            </>
+          )}
+
+          {/* 模块完成状态 */}
           <div style={{ marginTop: 40, padding: '0 20px' }}>
             <div style={{ fontSize: 12, color: '#666', marginBottom: 10 }}>
-              <strong>已完成功能:</strong>
+              <strong>功能模块:</strong>
             </div>
-            <div style={{ fontSize: 12, color: '#4caf50' }}>
-              ✅ WS01 认证授权<br/>
-              ✅ WS02 客户管理<br/>
-              ✅ WS03 产品管理<br/>
+            <div style={{ fontSize: 12, lineHeight: '1.8' }}>
+              <span style={{ color: '#4caf50' }}>✅ WS01 认证授权</span><br/>
+              <span style={{ color: '#4caf50' }}>✅ WS02 客户管理</span><br/>
+              <span style={{ color: '#4caf50' }}>✅ WS03 产品管理</span><br/>
+              <span style={{ color: '#9e9e9e' }}>⏳ WS04 报价管理</span><br/>
+              <span style={{ color: '#9e9e9e' }}>⏳ WS05 订单管理</span><br/>
+              <span style={{ color: '#9e9e9e' }}>⏳ WS06 数据分析</span>
             </div>
           </div>
         </nav>
@@ -103,7 +174,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         textAlign: 'center',
         fontSize: 12 
       }}>
-        CRM 管理系统 | 迭代展示版本 | 后端 API: http://localhost:8000
+        CRM 管理系统 | 智能 CRM 解决方案 | 后端 API: http://localhost:8000
       </footer>
     </div>
   );
