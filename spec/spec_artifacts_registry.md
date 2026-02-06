@@ -67,25 +67,52 @@
 
 ---
 
+## Artifact Host Files (文档宿主)
+
+> **说明**: 本区块记录各 artifact 类型的宿主文件路径，用于文档导航和维护。
+
+| Artifact类型 | 宿主文件 | 说明 |
+|-------------|---------|------|
+| **US** | `requirements/user_stories_auth.md` | 认证授权 (1个US) |
+| **US** | `requirements/user_stories_cust.md` | 客户管理 (2个US) |
+| **US** | `requirements/user_stories_prod.md` | 产品目录 (1个US) |
+| **US** | `requirements/user_stories_quot.md` | 报价收费 (2个US) |
+| **US** | `requirements/user_stories_sale.md` | 销售流程 (3个US) |
+| **US** | `requirements/user_stories_risk.md` | 风控预警 (2个US) |
+| **US** | `requirements/user_stories_fin.md` | 财务应收 (2个US) |
+| **US** | `requirements/user_stories_rept.md` | 报表分析 (2个US) |
+| **US** | `requirements/user_stories_mobile.md` | 移动端 (1个US) |
+| **AC** | `requirements/acceptance_criteria_auth.md` | 认证授权AC (4个) |
+| **AC** | `requirements/acceptance_criteria_cust.md` | 客户管理AC (4个) |
+| **AC** | `requirements/acceptance_criteria_quot.md` | 报价收费AC (6个) |
+| **AC** | `requirements/acceptance_criteria_sale.md` | 销售流程AC (5个) |
+| **AC** | `requirements/acceptance_criteria_risk.md` | 风控预警AC (4个) |
+| **AC** | `requirements/acceptance_criteria_fin.md` | 财务应收AC (4个) |
+| **AC** | `requirements/acceptance_criteria_rept.md` | 报表分析AC (5个) |
+| **AC** | `requirements/acceptance_criteria_mobile.md` | 移动端AC (4个) |
+| **NFR** | `requirements/non_functional_requirements.md` | 非功能性需求 (3个) |
+
+---
+
 ## Stage 1: REQUIREMENTS
 
 ### User Stories
-- US-AUTH-001: requirements/user_stories_core.md, 移动端快速登录
-- US-CUST-001: requirements/user_stories_core.md, 客户360°视图
-- US-CUST-002: requirements/user_stories_core.md, 智能客户分级
-- US-PROD-001: requirements/user_stories_core.md, 多品类产品管理
-- US-QUOT-001: requirements/user_stories_core.md, 灵活收费模型配置
-- US-QUOT-002: requirements/user_stories_core.md, 智能报价生成
-- US-SALE-001: requirements/user_stories_core.md, 商机漏斗管理
-- US-SALE-002: requirements/user_stories_core.md, 销售预测与漏斗分析
-- US-SALE-003: requirements/user_stories_core.md, 团队协作与跟进提醒
-- US-RISK-001: requirements/user_stories_core.md, 客户风险预警
-- US-RISK-002: requirements/user_stories_core.md, 应收账款风险管控
-- US-FIN-001: requirements/user_stories_core.md, 应收应付全景视图
-- US-FIN-002: requirements/user_stories_core.md, 智能回款催收
-- US-REPT-001: requirements/user_stories_core.md, 高管经营仪表盘
-- US-REPT-002: requirements/user_stories_core.md, 销售团队业绩分析
-- US-MOBILE-001: requirements/user_stories_core.md, 外勤签到与轨迹
+- US-AUTH-001: requirements/user_stories_auth.md, 移动端快速登录
+- US-CUST-001: requirements/user_stories_cust.md, 客户360°视图
+- US-CUST-002: requirements/user_stories_cust.md, 智能客户分级
+- US-PROD-001: requirements/user_stories_prod.md, 多品类产品管理
+- US-QUOT-001: requirements/user_stories_quot.md, 灵活收费模型配置
+- US-QUOT-002: requirements/user_stories_quot.md, 智能报价生成
+- US-SALE-001: requirements/user_stories_sale.md, 商机漏斗管理
+- US-SALE-002: requirements/user_stories_sale.md, 销售预测与漏斗分析
+- US-SALE-003: requirements/user_stories_sale.md, 团队协作与跟进提醒
+- US-RISK-001: requirements/user_stories_risk.md, 客户风险预警
+- US-RISK-002: requirements/user_stories_risk.md, 应收账款风险管控
+- US-FIN-001: requirements/user_stories_fin.md, 应收应付全景视图
+- US-FIN-002: requirements/user_stories_fin.md, 智能回款催收
+- US-REPT-001: requirements/user_stories_rept.md, 高管经营仪表盘
+- US-REPT-002: requirements/user_stories_rept.md, 销售团队业绩分析
+- US-MOBILE-001: requirements/user_stories_mobile.md, 外勤签到与轨迹
 
 ### Acceptance Criteria
 - AC-AUTH-001: requirements/acceptance_criteria_auth.md, 手机号验证码登录
@@ -177,4 +204,4 @@
 
 ---
 
-*最后更新: 2026-02-05 18:25:00*
+*最后更新: 2026-02-05 18:40:00*
