@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.auth import routes as auth_routes
 from app.api import routes as api_routes
 from app.api.v1 import customer as customer_routes
+from app.api.v1 import product as product_routes
 
 app = FastAPI(
     title="CRM API",
@@ -45,3 +46,4 @@ async def root():
 app.include_router(auth_routes.router)
 app.include_router(api_routes.router)
 app.include_router(customer_routes.router)
+app.include_router(product_routes.router)
