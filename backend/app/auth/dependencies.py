@@ -1,0 +1,111 @@
+"""Authentication dependencies.
+
+TRACE: GOAL-AUTH-001, US-AUTH-001, SC-AUTH-001
+SUBPLAN: VS-AUTH-001
+"""
+from typing import Optional
+
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+from app.auth.models import UserRole
+from app.auth.service import AuthService
+
+security = HTTPBearer()
+auth_service = AuthService()
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+) -> dict:
+    """Get current user from JWT token.
+    
+    Args:
+        credentials: HTTP Authorization header with Bearer token
+        
+    Returns:
+        User payload from token
+        
+    Raises:
+        HTTPException: If token is invalid
+    """
+    token = credentials.credentials
+    
+    try:
+        payload = await auth_service.verify_token(token)
+        return payload
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"error_code": "INVALID_TOKEN", "message": str(e)},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
+def require_permissions(required_permissions: list[str]):
+    """Require specific permissions to access endpoint.
+    
+    Args:
+        required_permissions: List of required permission strings
+        
+    Returns:
+        Dependency function
+    """
+    async def check_permissions(
+        user: dict = Depends(get_current_user)
+    ) -> dict:
+        user_permissions = user.get("permissions", [])
+        user_role = user.get("role", "")
+        
+        # Admin has all permissions
+        if user_role == UserRole.ADMIN.value or "*" in user_permissions:
+            return user
+        
+        # Check if user has any of the required permissions
+        for perm in required_permissions:
+            if perm in user_permissions:
+                return user
+            # Check wildcard permissions (e.g., "customer:*" matches "customer:view")
+            if ":*" in perm:
+                resource = perm.split(":")[0]
+                for user_perm in user_permissions:
+                    if user_perm.startswith(f"{resource}:"):
+                        return user
+        
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "error_code": "INSUFFICIENT_PERMISSIONS",
+                "message": "权限不足，无法访问此资源"
+            }
+        )
+    
+    return check_permissions
+
+
+def require_role(required_roles: list[UserRole]):
+    """Require specific role to access endpoint.
+    
+    Args:
+        required_roles: List of allowed roles
+        
+    Returns:
+        Dependency function
+    """
+    async def check_role(
+        user: dict = Depends(get_current_user)
+    ) -> dict:
+        user_role = user.get("role", "")
+        
+        if user_role in [role.value for role in required_roles]:
+            return user
+        
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "error_code": "INSUFFICIENT_ROLE",
+                "message": "角色权限不足，无法访问此资源"
+            }
+        )
+    
+    return check_role

@@ -19,6 +19,7 @@ from app.auth.models import (
     UserRole
 )
 from app.core.config import settings
+from app.core.security import AuditLogger
 
 # Password hashing (for future use)
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -153,11 +154,13 @@ class AuthService:
         # Check if phone is locked
         is_locked, remaining = self._is_phone_locked(data.phone)
         if is_locked:
+            AuditLogger.log_login_attempt(data.phone, success=False, reason=f"ACCOUNT_LOCKED:{remaining}s")
             raise ValueError(f"账号已锁定，请 {remaining} 秒后重试")
         
         # Verify code exists
         if data.phone not in self._sms_codes:
             self._record_failed_attempt(data.phone)
+            AuditLogger.log_login_attempt(data.phone, success=False, reason="CODE_NOT_FOUND")
             raise ValueError("验证码不存在，请重新获取")
         
         stored_code, sent_time = self._sms_codes[data.phone]
@@ -171,6 +174,7 @@ class AuthService:
         # Verify code
         if data.code != stored_code:
             self._record_failed_attempt(data.phone)
+            AuditLogger.log_login_attempt(data.phone, success=False, reason="INVALID_CODE")
             raise ValueError("验证码错误")
         
         # Clear used code
@@ -178,6 +182,9 @@ class AuthService:
         
         # Clear failed attempts
         self._clear_attempts(data.phone)
+        
+        # Log successful login
+        AuditLogger.log_login_attempt(data.phone, success=True)
         
         # Get or create user
         user = await self._get_or_create_user(data.phone)
@@ -312,3 +319,43 @@ class AuthService:
             
         except JWTError:
             raise ValueError("Invalid or expired token")
+    
+    # WeChat OAuth methods (Round 3)
+    async def get_wechat_qr_url(self) -> dict:
+        """Get WeChat login QR code URL.
+        
+        Returns:
+            Dict with QR URL and state
+        """
+        # Mock implementation - in production, call WeChat API
+        import uuid
+        state = str(uuid.uuid4())
+        
+        # Store state for validation
+        # In production, use Redis with expiration
+        
+        return {
+            "qr_url": f"https://open.weixin.qq.com/connect/qrconnect?appid=MOCK_APPID&redirect_uri=MOCK_URI&state={state}",
+            "state": state
+        }
+    
+    async def wechat_callback(self, code: str, state: str) -> TokenResponse:
+        """Handle WeChat OAuth callback.
+        
+        Args:
+            code: WeChat authorization code
+            state: State parameter for validation
+            
+        Returns:
+            Token response
+            
+        Raises:
+            ValueError: If binding failed or user not found
+        """
+        # Mock implementation - in production:
+        # 1. Exchange code for access_token and openid
+        # 2. Get user info from WeChat
+        # 3. Find or create user in system
+        
+        # For now, simulate "not bound" error
+        raise ValueError("WECHAT_NOT_BOUND")

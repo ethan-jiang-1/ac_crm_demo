@@ -174,16 +174,66 @@ class TestRBAC:
         
         SCENARIO: 权限不足访问 (未登录)
         """
-        # This will be tested when we have protected endpoints
-        pass  # Placeholder
+        response = client.get("/api/v1/me")
+        
+        assert response.status_code == 401  # FastAPI HTTPBearer returns 401 when missing
+    
+    def test_access_protected_resource_with_auth(self):
+        """Test accessing protected resource with valid token.
+        
+        SCENARIO: 正常访问受保护资源
+        """
+        # Login first
+        client.post(
+            "/api/v1/auth/login/sms/send",
+            json={"phone": "13800138005"}
+        )
+        login_response = client.post(
+            "/api/v1/auth/login/sms/verify",
+            json={"phone": "13800138005", "code": "123456"}
+        )
+        
+        tokens = login_response.json()
+        access_token = tokens["access_token"]
+        
+        # Access protected endpoint
+        response = client.get(
+            "/api/v1/me",
+            headers={"Authorization": f"Bearer {access_token}"}
+        )
+        
+        assert response.status_code == 200
+        data = response.json()
+        assert "user_id" in data
+        assert "role" in data
     
     def test_access_admin_resource_as_sales_rep(self):
         """Test sales rep cannot access admin resources.
         
         SCENARIO: 权限不足访问
         """
-        # This will be tested when we have role-based endpoints
-        pass  # Placeholder
+        # Login as sales rep (default role)
+        client.post(
+            "/api/v1/auth/login/sms/send",
+            json={"phone": "13800138006"}
+        )
+        login_response = client.post(
+            "/api/v1/auth/login/sms/verify",
+            json={"phone": "13800138006", "code": "123456"}
+        )
+        
+        tokens = login_response.json()
+        access_token = tokens["access_token"]
+        
+        # Try to access admin endpoint
+        response = client.get(
+            "/api/v1/admin/dashboard",
+            headers={"Authorization": f"Bearer {access_token}"}
+        )
+        
+        assert response.status_code == 403
+        data = response.json()
+        assert data["detail"]["error_code"] == "INSUFFICIENT_ROLE"
 
 
 class TestWeChatLogin:

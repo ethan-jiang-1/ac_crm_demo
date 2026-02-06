@@ -144,7 +144,7 @@ Evidence:
   - Tests: 12/12 passed
   - Coverage: 87%
   - Features: SMS登录, JWT Token, 频率限制
-Blocker: N/A; Next: Round 3 - 微信登录与 RBAC
+Blocker: N/A; Next: Round 3+4 - 微信登录、RBAC、安全加固 [IN PROGRESS]
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）

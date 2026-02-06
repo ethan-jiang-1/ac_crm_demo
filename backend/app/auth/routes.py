@@ -104,11 +104,8 @@ async def logout():
 )
 async def wechat_qr():
     """Get WeChat login QR code."""
-    # TODO: Implement in Round 3
-    return {
-        "qr_url": "https://example.com/mock-qr-code",
-        "state": "mock_state"
-    }
+    result = await auth_service.get_wechat_qr_url()
+    return result
 
 
 @router.post(
@@ -119,13 +116,28 @@ async def wechat_qr():
 )
 async def wechat_callback(request: dict):
     """Handle WeChat OAuth callback."""
-    # TODO: Implement in Round 3
-    # For now, return 403 to indicate user not bound
-    from fastapi import HTTPException
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail={
-            "error_code": "WECHAT_NOT_BOUND",
-            "message": "账号未绑定，请联系管理员"
-        }
-    )
+    code = request.get("code")
+    state = request.get("state")
+    
+    if not code or not state:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"message": "code and state are required"}
+        )
+    
+    try:
+        tokens = await auth_service.wechat_callback(code, state)
+        return tokens
+    except ValueError as e:
+        if str(e) == "WECHAT_NOT_BOUND":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "error_code": "WECHAT_NOT_BOUND",
+                    "message": "账号未绑定，请联系管理员"
+                }
+            )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"message": str(e)}
+        )
