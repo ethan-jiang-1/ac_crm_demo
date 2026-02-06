@@ -68,4 +68,23 @@ export const quoteApi = {
     api.post(`/quotes/templates/${templateId}/create`, data),
 };
 
+// Order API
+export const orderApi = {
+  list: (params?: any) => api.get('/orders', { params }),
+  create: (data: any) => api.post('/orders', data),
+  get: (id: string) => api.get(`/orders/${id}`),
+  update: (id: string, data: any) => api.put(`/orders/${id}`, data),
+  delete: (id: string) => api.delete(`/orders/${id}`),
+  confirm: (id: string) => api.post(`/orders/${id}/confirm`),
+  approve: (id: string) => api.post(`/orders/${id}/approve`),
+  process: (id: string) => api.post(`/orders/${id}/process`),
+  ship: (id: string, data?: any) => api.post(`/orders/${id}/ship`, data),
+  deliver: (id: string) => api.post(`/orders/${id}/deliver`),
+  complete: (id: string) => api.post(`/orders/${id}/complete`),
+  cancel: (id: string, reason?: string) => api.post(`/orders/${id}/cancel`, { reason }),
+  addPayment: (id: string, data: any) => api.post(`/orders/${id}/payments`, data),
+  recordPayment: (paymentId: string, data?: any) => api.post(`/orders/payments/${paymentId}/record`, data),
+  createFromQuote: (quoteId: string, data?: any) => api.post(`/orders/from-quote/${quoteId}`, data),
+};
+
 export default api;
