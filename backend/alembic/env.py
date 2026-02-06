@@ -17,6 +17,12 @@ if config.config_file_name is not None:
 # add your model's MetaData object here
 # target_metadata = mymodel.Base.metadata
 from app.core.database import Base
+
+# Import all models to register them with Base.metadata
+from app.models.customer.models import Customer, FollowUpRecord
+from app.models.product.models import ProductCategory, Product, ProductVersion
+from app.models.quoting.models import Quote, QuoteItem, QuoteTemplate, QuoteApproval
+
 target_metadata = Base.metadata
 
 

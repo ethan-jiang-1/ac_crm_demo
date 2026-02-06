@@ -30,6 +30,7 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.models.customer.models import Customer, FollowUpRecord, CustomerStatus, CustomerTier
 from app.models.product.models import ProductCategory, Product, ProductVersion, ProductStatus, PricingModel
+from app.models.quoting.models import Quote, QuoteItem, QuoteTemplate, QuoteStatus, QuoteItemType
 
 
 # Database URL for async
@@ -53,15 +54,12 @@ class DataSeeder:
         print("🌱 Starting database seeding...")
         
         async with self.async_session() as session:
-            # Clear existing data in separate transaction
-            await self._clear_existing_data(session)
-            
-        async with self.async_session() as session:
             async with session.begin():
                 await self._seed_categories(session)
                 await self._seed_products(session)
                 await self._seed_customers(session)
                 await self._seed_follow_ups(session)
+                await self._seed_quote_templates(session)
                 
         print("✅ Database seeding completed!")
         print(f"   - Categories: {len(self.category_ids)}")
@@ -586,6 +584,57 @@ class DataSeeder:
                 )
                 session.add(follow_up)
                 
+        await session.flush()
+        
+    async def _seed_quote_templates(self, session: AsyncSession):
+        """Seed quote templates."""
+        print("   Seeding quote templates...")
+        
+        templates_data = [
+            {
+                "name": "标准软件报价",
+                "code": "STD_SOFTWARE",
+                "description": "标准软件产品报价模板",
+                "title_template": "软件产品报价单",
+                "terms_template": "付款方式：合同签订后支付50%，验收后支付50%。\n交付周期：30个工作日。",
+                "default_valid_days": 30,
+                "default_tax_rate": 6.0,
+                "category": "软件",
+                "items_template": [
+                    {"name": "软件许可费", "quantity": 1, "unit_price": 10000},
+                    {"name": "实施服务费", "quantity": 1, "unit_price": 5000},
+                ],
+            },
+            {
+                "name": "硬件设备报价",
+                "code": "STD_HARDWARE",
+                "description": "硬件设备报价模板",
+                "title_template": "硬件设备报价单",
+                "terms_template": "付款方式：款到发货。\n保修期：3年质保。",
+                "default_valid_days": 15,
+                "default_tax_rate": 13.0,
+                "category": "硬件",
+            },
+            {
+                "name": "服务咨询报价",
+                "code": "STD_SERVICE",
+                "description": "咨询服务报价模板",
+                "title_template": "服务报价单",
+                "terms_template": "付款方式：项目启动支付50%，中期支付30%，验收支付20%。",
+                "default_valid_days": 30,
+                "default_tax_rate": 6.0,
+                "category": "服务",
+            },
+        ]
+        
+        for data in templates_data:
+            template = QuoteTemplate(
+                id=str(uuid.uuid4()),
+                is_active=True,
+                **data
+            )
+            session.add(template)
+            
         await session.flush()
         
     async def close(self):
