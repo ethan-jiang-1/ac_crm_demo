@@ -7,19 +7,28 @@
 
 ## 用户故事文档列表
 
-| 文档 | 业务域 | US数量 | 需求文档 | 设计文档 | 验证文档 |
-|------|--------|--------|----------|----------|----------|
-| 🔐 **认证授权** | AUTH | 1 | [US](./user_stories_auth.md) | [VS](../design/vertical_slice_auth.md) | [GOAL](../verification/VS-AUTH-001/goal.md) |
-| 👥 **客户管理** | CUST | 2 | [US](./user_stories_cust.md) | [VS](../design/vertical_slice_cust.md) | [GOAL](../verification/VS-CUST-001/goal.md) |
-| 📦 **产品目录** | PROD | 1 | [US](./user_stories_prod.md) | [VS](../design/vertical_slice_prod.md) | [GOAL](../verification/VS-PROD-001/goal.md) |
-| 💰 **报价收费** | QUOT | 2 | [US](./user_stories_quot.md) | [VS](../design/vertical_slice_quot.md) | [GOAL](../verification/VS-QUOT-001/goal.md) |
-| 📈 **销售流程** | SALE | 3 | [US](./user_stories_sale.md) | [VS](../design/vertical_slice_sale.md) | [GOAL](../verification/VS-SALE-001/goal.md) |
-| ⚠️ **风控预警** | RISK | 2 | [US](./user_stories_risk.md) | [VS](../design/vertical_slice_risk.md) | [GOAL](../verification/VS-RISK-001/goal.md) |
-| 💵 **财务应收** | FIN | 2 | [US](./user_stories_fin.md) | [VS](../design/vertical_slice_fin.md) | [GOAL](../verification/VS-FIN-001/goal.md) |
-| 📊 **报表分析** | REPT | 2 | [US](./user_stories_rept.md) | [VS](../design/vertical_slice_rept.md) | [GOAL](../verification/VS-REPT-001/goal.md) |
-| 📱 **移动端专项** | MOBILE | 1 | [US](./user_stories_mobile.md) | [VS](../design/vertical_slice_mobile.md) | [GOAL](../verification/VS-MOBILE-001/goal.md) |
+| 业务域 | SN | US数量 | 文档 |
+|--------|-----|--------|------|
+| 🔐 **认证授权** | AUTH | 1 | [user_stories_auth.md](./user_stories_auth.md) |
+| 👥 **客户管理** | CUST | 2 | [user_stories_cust.md](./user_stories_cust.md) |
+| 📦 **产品目录** | PROD | 1 | [user_stories_prod.md](./user_stories_prod.md) |
+| 💰 **报价收费** | QUOT | 2 | [user_stories_quot.md](./user_stories_quot.md) |
+| 📈 **销售流程** | SALE | 3 | [user_stories_sale.md](./user_stories_sale.md) |
+| ⚠️ **风控预警** | RISK | 2 | [user_stories_risk.md](./user_stories_risk.md) |
+| 💵 **财务应收** | FIN | 2 | [user_stories_fin.md](./user_stories_fin.md) |
+| 📊 **报表分析** | REPT | 2 | [user_stories_rept.md](./user_stories_rept.md) |
+| 📱 **移动端专项** | MOBILE | 1 | [user_stories_mobile.md](./user_stories_mobile.md) |
 
-**合计**: 17个 User Stories
+**合计**: 16个 User Stories
+
+---
+
+## 相关文档
+
+| 类型 | 文档 | 说明 |
+|------|------|------|
+| **AC** | [acceptance_criteria_*.md](./) | 验收标准（Given-When-Then） |
+| **NFR** | [non_functional_requirements.md](./non_functional_requirements.md) | 非功能性需求 |
 
 ---
 
@@ -29,4 +38,4 @@
 
 ---
 
-*最后更新: 2026-02-05 19:25:00*
+*最后更新: 2026-02-05 19:30:00*
