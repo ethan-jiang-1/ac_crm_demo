@@ -150,6 +150,9 @@ Evidence:
   - Traceability: GOAL-AUTH-001, US-AUTH-001, SC-AUTH-001
 Blocker: N/A; Next: WS02_CUST (客户管理模块)
 
+### WS02_CUST (VS-CUST-001) — Status: in_progress
+Evidence: DRY=NO_EXISTING; Blocker: N/A; Next: Round 1 - 数据模型 + 客户CRUD API
+
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
 - 2026-02-06 — Step 8 completed: 12 SubPlans generated（Evidence: _exec_specs/_current/_subplans_*）
