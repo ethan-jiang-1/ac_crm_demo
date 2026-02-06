@@ -1,25 +1,27 @@
 """Test configuration and fixtures.
 
 TRACE: STRUCT-001
+
+NOTE: This file configures pytest-asyncio for proper async DB testing.
 """
 import asyncio
 import pytest
 import pytest_asyncio
-from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
-from app.main import app
 from app.core.database import Base, get_db
-from app.models.customer.models import Customer, FollowUpRecord
+from app.main import app
 
-# Test database URL (using same DB for simplicity)
+# Test database URL
 TEST_DATABASE_URL = "postgresql+asyncpg://crm_user:crm_password@localhost:5432/crm_dev"
 
-# Create test engine
+# Create test engine with proper settings for testing
 test_engine = create_async_engine(
     TEST_DATABASE_URL,
     echo=False,
-    future=True
+    future=True,
+    # Important: disable connection pooling for tests
+    poolclass=None,
 )
 
 # Create test session factory
@@ -32,76 +34,73 @@ TestAsyncSessionLocal = async_sessionmaker(
 )
 
 
-@pytest_asyncio.fixture(scope="session")
+@pytest.fixture(scope="session")
 def event_loop():
     """Create an instance of the default event loop for the test session."""
-    policy = asyncio.get_event_loop_policy()
-    loop = policy.new_event_loop()
+    loop = asyncio.get_event_loop_policy().new_event_loop()
     yield loop
     loop.close()
 
 
-@pytest_asyncio.fixture(scope="session", autouse=True)
-async def setup_test_db():
-    """Set up test database."""
-    async with test_engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    yield
-    # Clean up after tests
-    async with test_engine.begin() as conn:
-        pass  # Keep tables for inspection
-
-
-@pytest_asyncio.fixture
+@pytest_asyncio.fixture(scope="function")
 async def db_session():
-    """Get database session for tests."""
+    """Get database session for tests.
+    
+    This fixture creates a new session for each test and rolls back
+    all changes after the test completes.
+    """
     async with TestAsyncSessionLocal() as session:
-        yield session
-        # Rollback after each test
-        await session.rollback()
+        try:
+            yield session
+        finally:
+            # Rollback any changes made during the test
+            await session.rollback()
+            await session.close()
 
 
 @pytest.fixture
 def client():
     """Get test client."""
+    from fastapi.testclient import TestClient
     return TestClient(app)
 
 
 @pytest_asyncio.fixture
-async def async_client(client):
-    """Async test client wrapper."""
-    return client
-
-
-@pytest_asyncio.fixture
 async def auth_headers(client):
-    """Get authentication headers."""
-    # Login
-    client.post(
+    """Get authentication headers for regular user."""
+    # Send SMS code
+    response = client.post(
         "/api/v1/auth/login/sms/send",
         json={"phone": "13800990000"}
     )
+    
+    # Verify and get tokens
     response = client.post(
         "/api/v1/auth/login/sms/verify",
         json={"phone": "13800990000", "code": "123456"}
     )
+    
+    if response.status_code != 200:
+        raise Exception(f"Failed to login: {response.json()}")
+    
     tokens = response.json()
     return {"Authorization": f"Bearer {tokens['access_token']}"}
 
 
 @pytest_asyncio.fixture
-async def test_customer(db_session, auth_headers):
-    """Create a test customer."""
-    from app.services.customer_service import CustomerService
-    
-    service = CustomerService(db_session)
-    customer = await service.create_customer(
-        data={
-            "name": "测试客户",
-            "contact_name": "联系人",
-            "phone": "13800990001",
-            "industry": "科技",
-        },
-        owner_id="user_test"
+async def admin_headers(client):
+    """Get authentication headers for admin user."""
+    # Note: In real app, we'd create an admin user
+    # For now, we use the same login but tests should mock the role check
+    response = client.post(
+        "/api/v1/auth/login/sms/send",
+        json={"phone": "13800990001"}
     )
-    return customer
+    
+    response = client.post(
+        "/api/v1/auth/login/sms/verify",
+        json={"phone": "13800990001", "code": "123456"}
+    )
+    
+    tokens = response.json()
+    return {"Authorization": f"Bearer {tokens['access_token']}"}
