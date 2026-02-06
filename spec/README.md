@@ -6,11 +6,16 @@
 
 ## 快速导航
 
-| 阶段 | 目录 | 说明 |
-|------|------|------|
-| 需求 | `requirements/` | 用户故事、验收标准、非功能性需求 |
-| 设计 | `design/` | 架构设计、垂直切片、数据模型、API契约 |
-| 验证 | `verification/` | TDD策略、GOAL、Scenario Collection |
+| 阶段 | 目录 | 说明 | 入口文件 |
+|------|------|------|----------|
+| 需求 | [`requirements/`](./requirements/) | 17 US + 35 AC + 3 NFR | [user_stories_core.md](./requirements/user_stories_core.md) |
+| 设计 | [`design/`](./design/) | 9 VS + 架构 + 数据模型 | [vertical_slice_core.md](./design/vertical_slice_core.md) |
+| 验证 | [`verification/`](./verification/) | TDD策略 + 9 GOAL/SC | [project_structure.md](./verification/project_structure.md) |
+
+### 元数据文件
+- [📋 Registry - Artifact ID注册表](./spec_artifacts_registry.md)
+- [📊 Dashboard - 项目进度仪表盘](./spec_dashboard.md)
+- [⚙️ Variables - 核心变量定义](./spec_variables.md)
 
 ---
 
