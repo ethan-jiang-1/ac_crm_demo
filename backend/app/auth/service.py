@@ -5,7 +5,7 @@ SUBPLAN: VS-AUTH-001
 """
 import random
 import string
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from jose import jwt, JWTError
@@ -60,8 +60,8 @@ class AuthService:
         attempt_info = self._login_attempts[phone]
         locked_until = attempt_info.get('locked_until')
         
-        if locked_until and datetime.utcnow() < locked_until:
-            remaining = int((locked_until - datetime.utcnow()).total_seconds())
+        if locked_until and datetime.now(timezone.utc) < locked_until:
+            remaining = int((locked_until - datetime.now(timezone.utc)).total_seconds())
             return True, remaining
         
         return False, None
@@ -75,7 +75,7 @@ class AuthService:
         
         if self._login_attempts[phone]['attempts'] >= self.MAX_LOGIN_ATTEMPTS:
             self._login_attempts[phone]['locked_until'] = (
-                datetime.utcnow() + timedelta(minutes=self.LOCKOUT_MINUTES)
+                datetime.now(timezone.utc) + timedelta(minutes=self.LOCKOUT_MINUTES)
             )
     
     def _clear_attempts(self, phone: str):
@@ -93,7 +93,7 @@ class AuthService:
             return False, 0
         
         _, sent_time = self._sms_codes[phone]
-        elapsed = (datetime.utcnow() - sent_time).total_seconds()
+        elapsed = (datetime.now(timezone.utc) - sent_time).total_seconds()
         
         if elapsed < self.SMS_COOLDOWN_SECONDS:
             remaining = int(self.SMS_COOLDOWN_SECONDS - elapsed)
@@ -126,7 +126,7 @@ class AuthService:
         if settings.ENV == "dev":
             code = "123456"
         
-        self._sms_codes[request.phone] = (code, datetime.utcnow())
+        self._sms_codes[request.phone] = (code, datetime.now(timezone.utc))
         
         # TODO: Integrate with real SMS provider (阿里云/腾讯云)
         # For now, just log it
@@ -163,7 +163,7 @@ class AuthService:
         stored_code, sent_time = self._sms_codes[data.phone]
         
         # Check expiration
-        if datetime.utcnow() > sent_time + timedelta(minutes=self.SMS_CODE_EXPIRE_MINUTES):
+        if datetime.now(timezone.utc) > sent_time + timedelta(minutes=self.SMS_CODE_EXPIRE_MINUTES):
             del self._sms_codes[data.phone]
             self._record_failed_attempt(data.phone)
             raise ValueError("验证码已过期")
@@ -204,7 +204,7 @@ class AuthService:
     
     async def _create_tokens(self, user: User) -> TokenResponse:
         """Create access and refresh tokens."""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         
         # Access token payload
         access_payload = {
