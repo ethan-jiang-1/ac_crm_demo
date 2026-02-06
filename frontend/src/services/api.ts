@@ -50,4 +50,22 @@ export const productApi = {
   getCategoryTree: () => api.get('/products/categories/tree'),
 };
 
+// Quote API
+export const quoteApi = {
+  list: (params?: any) => api.get('/quotes', { params }),
+  create: (data: any) => api.post('/quotes', data),
+  get: (id: string) => api.get(`/quotes/${id}`),
+  update: (id: string, data: any) => api.put(`/quotes/${id}`, data),
+  delete: (id: string) => api.delete(`/quotes/${id}`),
+  submit: (id: string) => api.post(`/quotes/${id}/submit`),
+  approve: (id: string, data?: any) => api.post(`/quotes/${id}/approve`, data),
+  reject: (id: string, data?: any) => api.post(`/quotes/${id}/reject`, data),
+  send: (id: string) => api.post(`/quotes/${id}/send`),
+  accept: (id: string, data?: any) => api.post(`/quotes/${id}/accept`, data),
+  decline: (id: string, data?: any) => api.post(`/quotes/${id}/decline`, data),
+  getTemplates: () => api.get('/quotes/templates/list'),
+  createFromTemplate: (templateId: string, data: any) => 
+    api.post(`/quotes/templates/${templateId}/create`, data),
+};
+
 export default api;

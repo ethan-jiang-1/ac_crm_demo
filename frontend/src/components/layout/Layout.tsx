@@ -141,6 +141,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               >
                 📦 产品管理
               </Link>
+              <Link
+                to="/quotes"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname === '/quotes' ? '#1976d2' : '#333',
+                  background: location.pathname === '/quotes' ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname === '/quotes' ? 'bold' : 'normal',
+                  borderLeft: location.pathname === '/quotes' ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                📄 报价管理 (NEW)
+              </Link>
             </>
           )}
 

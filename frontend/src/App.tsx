@@ -5,6 +5,7 @@ import Progress from './pages/progress/Progress';
 import Login from './pages/auth/Login';
 import CustomerList from './pages/customers/CustomerList';
 import ProductList from './pages/products/ProductList';
+import QuoteList from './pages/quotes/QuoteList';
 
 // Protected route component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -44,6 +45,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProductList />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/quotes" 
+            element={
+              <ProtectedRoute>
+                <QuoteList />
               </ProtectedRoute>
             } 
           />
