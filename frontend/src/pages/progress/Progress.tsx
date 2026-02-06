@@ -109,12 +109,12 @@ const wsData: WSItem[] = [
     name: 'Analytics',
     title: '数据分析',
     icon: <BarChartOutlined />,
-    status: 'pending',
-    progress: 0,
+    status: 'completed',
+    progress: 90,
     description: '销售漏斗、客户分析、产品分析、自定义报表',
     features: ['销售漏斗', '客户分析', '产品分析', '自定义报表', '数据导出'],
-    techStack: ['Pandas', 'Matplotlib', 'ECharts'],
-    notes: '待开发',
+    techStack: ['FastAPI', 'SQLAlchemy', 'CSV/JSON'],
+    notes: '功能完成，前端页面开发中',
   },
 ];
 

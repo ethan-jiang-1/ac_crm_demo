@@ -7,6 +7,7 @@ import CustomerList from './pages/customers/CustomerList';
 import ProductList from './pages/products/ProductList';
 import QuoteList from './pages/quotes/QuoteList';
 import OrderList from './pages/orders/OrderList';
+import AnalyticsDashboard from './pages/analytics/AnalyticsDashboard';
 
 // Protected route component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -62,6 +63,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <OrderList />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/analytics" 
+            element={
+              <ProtectedRoute>
+                <AnalyticsDashboard />
               </ProtectedRoute>
             } 
           />

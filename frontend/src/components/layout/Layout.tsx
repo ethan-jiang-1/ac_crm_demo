@@ -167,7 +167,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   borderLeft: location.pathname === '/orders' ? '3px solid #1976d2' : '3px solid transparent'
                 }}
               >
-                🛒 订单管理 (NEW)
+                🛒 订单管理
+              </Link>
+              <Link
+                to="/analytics"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname === '/analytics' ? '#1976d2' : '#333',
+                  background: location.pathname === '/analytics' ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname === '/analytics' ? 'bold' : 'normal',
+                  borderLeft: location.pathname === '/analytics' ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                📊 数据分析 (NEW)
               </Link>
             </>
           )}
@@ -183,7 +197,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <span style={{ color: '#4caf50' }}>✅ WS03 产品管理</span><br/>
               <span style={{ color: '#4caf50' }}>✅ WS04 报价管理</span><br/>
               <span style={{ color: '#4caf50' }}>✅ WS05 订单管理</span><br/>
-              <span style={{ color: '#9e9e9e' }}>⏳ WS06 数据分析</span>
+              <span style={{ color: '#4caf50' }}>✅ WS06 数据分析</span>
             </div>
           </div>
         </nav>
