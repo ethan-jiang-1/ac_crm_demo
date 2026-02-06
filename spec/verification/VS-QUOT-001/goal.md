@@ -13,7 +13,7 @@ sc_ref: SC-QUOT-001
 
 > 📝 **目标粒度**: L1-STREAMLINED  
 > **对应 SC**: [SC-QUOT-001](./sc.md)  
-> **主 US**: US-QUOT-001
+> **主 US**: [US-QUOT-001](../../requirements/user_stories_quot.md)
 
 ---
 
@@ -29,19 +29,12 @@ sc_ref: SC-QUOT-001
 
 ---
 
-## Source US Snapshot
+## 来源需求
 
-### US-QUOT-001: 灵活收费模型配置
-
-**作为** 财务/管理员，  
-**我希望** 配置多种收费模型（一次性采购、SaaS订阅、按用量计费、混合模式），  
-**以便** 支持不同产品的多样化报价需求。
-
-### US-QUOT-002: 智能报价生成
-
-**作为** 销售代表，  
-**我希望** 选择产品组合后系统自动计算价格并生成专业报价单，  
-**以便** 现场快速响应客户需求，减少人工计算错误。
+| US | 标题 | 链接 |
+|----|------|------|
+| US-QUOT-001 | 灵活收费模型配置 | [查看](../../requirements/user_stories_quot.md) |
+| US-QUOT-002 | 智能报价生成 | [查看](../../requirements/user_stories_quot.md) |
 
 ---
 

@@ -12,7 +12,7 @@ sc_ref: SC-PROD-001
 
 > 📝 **目标粒度**: L1-STREAMLINED  
 > **对应 SC**: [SC-PROD-001](./sc.md)  
-> **主 US**: US-PROD-001
+> **主 US**: [US-PROD-001](../../requirements/user_stories_prod.md)
 
 ---
 
@@ -28,13 +28,11 @@ sc_ref: SC-PROD-001
 
 ---
 
-## Source US Snapshot
+## 来源需求
 
-### US-PROD-001: 多品类产品管理
-
-**作为** 产品经理/管理员，  
-**我希望** 维护软件产品目录（含软件、硬件、服务、定制开发），  
-**以便** 销售团队统一了解和推荐产品。
+| US | 标题 | 链接 |
+|----|------|------|
+| US-PROD-001 | 多品类产品管理 | [查看](../../requirements/user_stories_prod.md) |
 
 ---
 

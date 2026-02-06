@@ -13,7 +13,7 @@ sc_ref: SC-RISK-001
 
 > 📝 **目标粒度**: L1-STREAMLINED  
 > **对应 SC**: [SC-RISK-001](./sc.md)  
-> **主 US**: US-RISK-001
+> **主 US**: [US-RISK-001](../../requirements/user_stories_risk.md)
 
 ---
 
@@ -29,19 +29,12 @@ sc_ref: SC-RISK-001
 
 ---
 
-## Source US Snapshot
+## 来源需求
 
-### US-RISK-001: 客户风险预警
-
-**作为** 销售主管/财务，  
-**我希望** 接收AI预警（客户经营异常、付款延迟、项目交付风险），  
-**以便** 提前干预，降低坏账和客诉风险。
-
-### US-RISK-002: 应收账款风险管控
-
-**作为** 财务人员，  
-**我希望** 查看应收账款账龄分析和逾期预警，  
-**以便** 及时催收，降低回款风险。
+| US | 标题 | 链接 |
+|----|------|------|
+| US-RISK-001 | 客户风险预警 | [查看](../../requirements/user_stories_risk.md) |
+| US-RISK-002 | 应收账款风险管控 | [查看](../../requirements/user_stories_risk.md) |
 
 ---
 

@@ -13,7 +13,7 @@ sc_ref: SC-FIN-001
 
 > 📝 **目标粒度**: L1-STREAMLINED  
 > **对应 SC**: [SC-FIN-001](./sc.md)  
-> **主 US**: US-FIN-001
+> **主 US**: [US-FIN-001](../../requirements/user_stories_fin.md)
 
 ---
 
@@ -29,19 +29,12 @@ sc_ref: SC-FIN-001
 
 ---
 
-## Source US Snapshot
+## 来源需求
 
-### US-FIN-001: 应收应付全景视图
-
-**作为** 财务人员，  
-**我希望** 查看全公司应收应付账款和回款计划，  
-**以便** 准确掌握现金流状况。
-
-### US-FIN-002: 智能回款催收
-
-**作为** 销售代表，  
-**我希望** 系统提醒即将到期和已逾期的应收账款，  
-**以便** 及时催收，保障回款。
+| US | 标题 | 链接 |
+|----|------|------|
+| US-FIN-001 | 应收应付全景视图 | [查看](../../requirements/user_stories_fin.md) |
+| US-FIN-002 | 智能回款催收 | [查看](../../requirements/user_stories_fin.md) |
 
 ---
 

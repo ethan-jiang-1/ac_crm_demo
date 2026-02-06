@@ -13,7 +13,7 @@ sc_ref: SC-REPT-001
 
 > 📝 **目标粒度**: L1-STREAMLINED  
 > **对应 SC**: [SC-REPT-001](./sc.md)  
-> **主 US**: US-REPT-001
+> **主 US**: [US-REPT-001](../../requirements/user_stories_rept.md)
 
 ---
 
@@ -30,19 +30,12 @@ sc_ref: SC-REPT-001
 
 ---
 
-## Source US Snapshot
+## 来源需求
 
-### US-REPT-001: 高管经营仪表盘
-
-**作为** 公司高管，  
-**我希望** 查看业务核心指标和AI洞察，  
-**以便** 了解公司经营健康度，支持战略决策。
-
-### US-REPT-002: 销售团队业绩分析
-
-**作为** 销售总监，  
-**我希望** 分析各区域/团队/个人的业绩和能力画像，  
-**以便** 识别明星销售，优化团队配置。
+| US | 标题 | 链接 |
+|----|------|------|
+| US-REPT-001 | 高管经营仪表盘 | [查看](../../requirements/user_stories_rept.md) |
+| US-REPT-002 | 销售团队业绩分析 | [查看](../../requirements/user_stories_rept.md) |
 
 ---
 

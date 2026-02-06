@@ -12,7 +12,7 @@ sc_ref: SC-MOBILE-001
 
 > 📝 **目标粒度**: L1-STREAMLINED  
 > **对应 SC**: [SC-MOBILE-001](./sc.md)  
-> **主 US**: US-MOBILE-001
+> **主 US**: [US-MOBILE-001](../../requirements/user_stories_mobile.md)
 
 ---
 
@@ -28,13 +28,11 @@ sc_ref: SC-MOBILE-001
 
 ---
 
-## Source US Snapshot
+## 来源需求
 
-### US-MOBILE-001: 外勤签到与轨迹
-
-**作为** 销售代表，  
-**我希望** 在移动端完成客户拜访签到和签退，  
-**以便** 记录外勤轨迹，方便报销和管理。
+| US | 标题 | 链接 |
+|----|------|------|
+| US-MOBILE-001 | 外勤签到与轨迹 | [查看](../../requirements/user_stories_mobile.md) |
 
 ---
 

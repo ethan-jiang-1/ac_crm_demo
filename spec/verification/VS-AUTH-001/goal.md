@@ -11,11 +11,10 @@ sc_ref: SC-AUTH-001
 
 # GOAL-AUTH-001: 实现用户认证系统
 
-> 📝 **文档状态**: INITIAL_DRAFT  
-> **目标粒度**: L1-STREAMLINED  
-> **对应 SC**: [SC-AUTH-001](./sc.md)    
-> **主 US**: US-AUTH-001  
-> **来源 US**: US-AUTH-001, US-MOBILE-001
+> 📝 **目标粒度**: L1-STREAMLINED  
+> **对应 SC**: [SC-AUTH-001](./sc.md)  
+> **主 US**: [US-AUTH-001](../../requirements/user_stories_auth.md)  
+> **相关 US**: [US-MOBILE-001](../../requirements/user_stories_mobile.md)
 
 ---
 
@@ -31,33 +30,12 @@ sc_ref: SC-AUTH-001
 
 ---
 
-## Source US Snapshot
+## 来源需求
 
-> 以下为用户故事原文引用（来自 Requirements Stage，非 SSOT）
-
-### US-AUTH-001: 移动端快速登录
-
-**作为** 销售代表，  
-**我希望** 通过手机验证码/微信扫码快速登录系统，  
-**以便** 随时随地访问客户信息，无需记忆复杂密码。
-
-**验收标准 (AC)**:
-- [ ] 支持手机号+验证码登录
-- [ ] 支持微信扫码登录
-- [ ] 支持生物识别（指纹/人脸）二次验证
-- [ ] 登录状态保持7天，自动续期
-
-### US-MOBILE-001: 外勤签到与轨迹（部分相关）
-
-**作为** 销售代表，  
-**我希望** 在移动端完成客户拜访签到和签退，  
-**以便** 记录外勤轨迹，方便报销和管理。
-
-**验收标准 (AC)**:
-- [ ] GPS签到/签退
-- [ ] 拍照上传（门头照、名片、现场）
-- [ ] 语音转文字录入跟进记录
-- [ ] 离线模式支持
+| US | 标题 | 链接 |
+|----|------|------|
+| US-AUTH-001 | 移动端快速登录 | [查看](../../requirements/user_stories_auth.md) |
+| US-MOBILE-001 | 外勤签到与轨迹 | [查看](../../requirements/user_stories_mobile.md) |
 
 ---
 
