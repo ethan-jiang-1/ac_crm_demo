@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Card, Table, Tag, Button, Space, Badge, Statistic, Row, Col } from 'antd';
+import {
+  Card, Table, Tag, Button, Space, Badge, Statistic, Row, Col,
+  Drawer, Descriptions, Divider, message, Spin
+} from 'antd';
 import { ShoppingOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons';
-import { Link } from 'react-router-dom';
 import { orderApi } from '../../services/api';
 
 const statusColors: Record<string, string> = {
@@ -48,6 +50,9 @@ export default function OrderList() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
+  const [detailVisible, setDetailVisible] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const fetchOrders = async (page = 1, pageSize = 10) => {
     setLoading(true);
@@ -65,6 +70,16 @@ export default function OrderList() {
   useEffect(() => {
     fetchOrders();
   }, []);
+
+  const loadOrderDetail = async (id: string) => {
+    setDetailVisible(true);
+    setDetailLoading(true);
+    try {
+      const res = await orderApi.get(id);
+      setSelectedOrder(res.data.data || res.data);
+    } catch { message.error('加载订单详情失败'); }
+    finally { setDetailLoading(false); }
+  };
 
   const columns = [
     {
@@ -119,9 +134,9 @@ export default function OrderList() {
     {
       title: '操作',
       key: 'action',
-      render: () => (
+      render: (_: any, record: any) => (
         <Space>
-          <Button type="link" icon={<EyeOutlined />} size="small">
+          <Button type="link" icon={<EyeOutlined />} size="small" onClick={() => loadOrderDetail(record.id)}>
             查看
           </Button>
         </Space>
@@ -142,11 +157,9 @@ export default function OrderList() {
           <h1 style={{ margin: 0 }}>🛒 订单管理</h1>
           <p style={{ color: '#666', marginTop: 8 }}>管理客户订单、支付和交付流程</p>
         </div>
-        <Link to="/orders/create">
-          <Button type="primary" icon={<PlusOutlined />}>
-            新建订单
-          </Button>
-        </Link>
+        <Button type="primary" icon={<PlusOutlined />} disabled>
+          新建订单
+        </Button>
       </div>
 
       {/* Statistics */}
@@ -209,6 +222,42 @@ export default function OrderList() {
           onChange={(page) => fetchOrders(page.current, page.pageSize)}
         />
       </Card>
+
+      {/* Detail Drawer */}
+      <Drawer title={selectedOrder?.title || '订单详情'} open={detailVisible} width={600}
+        onClose={() => { setDetailVisible(false); setSelectedOrder(null); }}>
+        <Spin spinning={detailLoading}>
+          {selectedOrder && (
+            <>
+              <Descriptions column={2} bordered size="small">
+                <Descriptions.Item label="订单号" span={2}>{selectedOrder.order_number}</Descriptions.Item>
+                <Descriptions.Item label="客户">{selectedOrder.customer_name}</Descriptions.Item>
+                <Descriptions.Item label="联系人">{selectedOrder.customer_contact}</Descriptions.Item>
+                <Descriptions.Item label="订单状态"><Tag color={statusColors[selectedOrder.status]}>{statusLabels[selectedOrder.status]}</Tag></Descriptions.Item>
+                <Descriptions.Item label="支付状态"><Tag color={paymentStatusColors[selectedOrder.payment_status]}>{paymentStatusLabels[selectedOrder.payment_status]}</Tag></Descriptions.Item>
+                <Descriptions.Item label="总金额"><strong style={{ color: '#1890ff' }}>¥{selectedOrder.total_amount?.toLocaleString()}</strong></Descriptions.Item>
+                <Descriptions.Item label="已付">¥{selectedOrder.paid_amount?.toLocaleString() || 0}</Descriptions.Item>
+                <Descriptions.Item label="待付">¥{selectedOrder.remaining_amount?.toLocaleString() || 0}</Descriptions.Item>
+                <Descriptions.Item label="税率">{selectedOrder.tax_rate}%</Descriptions.Item>
+                <Descriptions.Item label="说明" span={2}>{selectedOrder.description || '-'}</Descriptions.Item>
+              </Descriptions>
+              {selectedOrder.items?.length > 0 && (
+                <>
+                  <Divider />
+                  <h4>订单明细</h4>
+                  <Table dataSource={selectedOrder.items} rowKey="id" size="small" pagination={false}
+                    columns={[
+                      { title: '名称', dataIndex: 'name', key: 'name' },
+                      { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: any) => `${v} ${r.unit || ''}` },
+                      { title: '单价', dataIndex: 'unit_price', key: 'price', render: (v: number) => `¥${v?.toLocaleString()}` },
+                      { title: '小计', dataIndex: 'total', key: 'total', render: (v: number) => `¥${v?.toLocaleString()}` },
+                    ]} />
+                </>
+              )}
+            </>
+          )}
+        </Spin>
+      </Drawer>
     </div>
   );
 }
