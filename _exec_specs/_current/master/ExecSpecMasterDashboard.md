@@ -63,10 +63,10 @@ Policy Actions Table:
 | GOAL-AUTH-001 | `_subplans_slices/VS-AUTH-001/` | completed ✅ | 20/20 tests, 73% coverage |
 | GOAL-CUST-001 | `_subplans_slices/VS-CUST-001/` | completed (tech debt) ✅ | 5/10 tests, async 测试待修 |
 | GOAL-PROD-001 | `_subplans_slices/VS-PROD-001/` | completed (tech debt) ✅ | 6/17 tests, async 测试待修 |
-| GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | in_progress (~45%) | 后端 API+模型完整, 缺前端页面+测试+定价引擎 |
-| GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | in_progress (~35%) | 漏斗分析 API 有, 缺 Opportunity 模型+AI 预测+前端 |
-| GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | in_progress (~65%) | 后端模型+API+服务+测试完整, 缺前端页面 |
-| GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | in_progress (~70%) | 后端模型+API+服务+测试完整, 缺前端页面 |
+| GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | in_progress (~60%) | 前端详情+新建已补, 缺定价引擎/PDF/测试 |
+| GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | in_progress (~45%) | 订单详情已补, 缺 Opportunity+AI |
+| GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed (tech debt) ✅ | 前端 RiskDashboard 已补 |
+| GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed (tech debt) ✅ | 前端 FinanceDashboard 已补 |
 | GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | in_progress (~50%) | 分析 API+基础 Dashboard 有, 缺 AI 洞察+高管仪表盘 |
 | GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | pending | 未开始 |
 
@@ -83,10 +83,10 @@ Policy Actions Table:
 | WS01_AUTH | GOAL-AUTH-001 | US-AUTH-001 | SC-AUTH-001 | ✅ | 无 | - | completed |
 | WS02_CUST | GOAL-CUST-001 | US-CUST-001,002 | SC-CUST-001 | ✅ | async 测试 tech debt | 修复测试基础设施 | completed (tech debt) |
 | WS03_PROD | GOAL-PROD-001 | US-PROD-001 | SC-PROD-001 | ✅ | async 测试 tech debt | 修复测试基础设施 | completed (tech debt) |
-| WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ⚠️ | 缺前端创建/详情页, 定价引擎, PDF, 测试 | 补前端+测试 | in_progress (45%) |
-| WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ⚠️ | 缺 Opportunity 模型, AI 预测, 提醒, 前端看板 | 补模型+前端 | in_progress (35%) |
-| WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ⚠️ | 后端完整, 缺前端风控仪表盘 | 补前端页面 | in_progress (65%) |
-| WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ⚠️ | 后端完整, 缺前端应收/催收页面 | 补前端页面 | in_progress (70%) |
+| WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ⚠️ | 前端详情+新建已补, 仍缺定价引擎/PDF/测试 | 补测试 | in_progress (60%) |
+| WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ⚠️ | 订单详情已补, 缺 Opportunity 模型/AI 预测/提醒 | 补模型+前端 | in_progress (45%) |
+| WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 已补 | 补测试 | completed (tech debt) |
+| WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
 | WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ⚠️ | 基础分析有, 缺 AI 洞察+高管仪表盘+雷达图 | 补 AI+前端 | in_progress (50%) |
 | WS09_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ❌ | 未开始 | - | pending |
 | WS10_INTEGRATION_PHASE1 | N/A | N/A | N/A | ⚠️ | Phase A 完成但未执行集成检查 | 执行集成验证 | skipped |
@@ -197,25 +197,33 @@ Evidence:
   - 缺口: 独立 Opportunity 模型, 阶段历史追踪, AI 预测, 提醒系统, 商机看板前端
 Blocker: None; Next: 评估是否需要独立 Opportunity 模型
 
-### WS06_RISK (VS-RISK-001) — Status: in_progress (~65%)
+### WS06_RISK (VS-RISK-001) — Status: completed (tech debt) ✅
 Evidence:
   - 数据模型: CustomerHealthScore, RiskAlert, RiskRule ✅
   - 服务层: HealthScoreService, AlertService ✅
   - API: 12 endpoints (健康度评分/预警/检测/仪表盘/账龄) ✅
   - 测试: test_risk.py ✅
-  - 前端: ❌ 无风控页面
-  - 缺口: 前端风控仪表盘, 健康度卡片, 账龄图表
-Blocker: None; Next: 补前端页面
+  - 前端: RiskDashboard.tsx ✅ (Git: 0ceb9a5)
+    * KPI 卡片 (活跃预警/高风险/近24h/平均健康分)
+    * 健康度分布 + 预警级别分布
+    * 预警列表 (确认/解决操作)
+    * 风险客户列表 (健康评分进度条)
+    * 运行风险检测按钮
+  - Tech debt: 前端测试缺失
+Blocker: None; Next: 补前端测试
 
-### WS07_FIN (VS-FIN-001) — Status: in_progress (~70%)
+### WS07_FIN (VS-FIN-001) — Status: completed (tech debt) ✅
 Evidence:
   - 数据模型: ReceivableAging, CollectionTask, CollectionReminder ✅
   - 服务层: ReceivableService, CollectionService ✅
   - API: 13 endpoints (应收账龄/客户维度/销售维度/计划vs实际/预测/催收任务/提醒) ✅
   - 测试: test_finance.py ✅
-  - 前端: ❌ 无财务页面
-  - 缺口: 前端应收总览, 回款报表, 催收任务列表
-Blocker: None; Next: 补前端页面
+  - 前端: FinanceDashboard.tsx ✅ (Git: 0ceb9a5)
+    * KPI 卡片 (应收总额/逾期金额/催收任务/回款率)
+    * 账龄分析桶 (按时间段分布)
+    * 催收任务列表 (优先级/状态/到期日)
+  - Tech debt: 前端测试缺失
+Blocker: None; Next: 补前端测试
 
 ### WS08_REPT (VS-REPT-001) — Status: in_progress (~50%)
 Evidence:
