@@ -1,10 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Card, Table, Tag, Button, Badge, Statistic, Row, Col, Avatar } from 'antd';
-import { UserOutlined, PhoneOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { 
+  Card, Table, Tag, Button, Badge, Statistic, Row, Col, Avatar, 
+  Modal, Form, Input, Select, message, Spin, Alert 
+} from 'antd';
+import { UserOutlined, PhoneOutlined, EnvironmentOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { customerApi } from '../../services/api';
+import { diagnostic } from '../../services/diagnostic';
+
+const { Option } = Select;
 
 const statusColors: Record<string, string> = {
-  potential: 'default',
+  lead: 'default',
   following: 'processing',
   quoted: 'warning',
   negotiating: 'blue',
@@ -13,7 +19,7 @@ const statusColors: Record<string, string> = {
 };
 
 const statusLabels: Record<string, string> = {
-  potential: '潜在客户',
+  lead: '潜在客户',
   following: '跟进中',
   quoted: '已报价',
   negotiating: '谈判中',
@@ -31,12 +37,27 @@ const tierColors: Record<string, string> = {
 export default function CustomerList() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [stats, setStats] = useState<{ total: number; byStatus: Record<string, number>; byTier: Record<string, number> }>({ total: 0, byStatus: {}, byTier: {} });
+  const [error, setError] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [form] = Form.useForm();
+  const [submitting, setSubmitting] = useState(false);
+  
+  const [stats, setStats] = useState<{ 
+    total: number; 
+    byStatus: Record<string, number>; 
+    byTier: Record<string, number> 
+  }>({ total: 0, byStatus: {}, byTier: {} });
 
   const loadCustomers = async () => {
     setLoading(true);
+    setError(null);
+    
+    diagnostic.log('CustomerList', 'Loading customers...', 'debug');
+    
     try {
       const res = await customerApi.list();
+      diagnostic.log('CustomerList', `Loaded ${res.data?.items?.length || 0} customers`, 'info');
+      
       const items = res.data.items || [];
       setCustomers(items);
       
@@ -48,8 +69,11 @@ export default function CustomerList() {
         byTier[c.tier] = (byTier[c.tier] || 0) + 1;
       });
       setStats({ total: items.length, byStatus, byTier });
-    } catch (err) {
-      console.error('加载客户失败', err);
+    } catch (err: any) {
+      const errorMsg = err.response?.data?.detail || err.message || '加载失败';
+      setError(errorMsg);
+      diagnostic.log('CustomerList', 'Failed to load customers', 'error', { message: errorMsg });
+      message.error('加载客户失败: ' + errorMsg);
     } finally {
       setLoading(false);
     }
@@ -58,6 +82,25 @@ export default function CustomerList() {
   useEffect(() => {
     loadCustomers();
   }, []);
+
+  const handleCreate = async (values: any) => {
+    setSubmitting(true);
+    diagnostic.log('CustomerList', 'Creating customer...', 'debug', values);
+    
+    try {
+      await customerApi.create(values);
+      message.success('客户创建成功');
+      setIsModalOpen(false);
+      form.resetFields();
+      loadCustomers();
+    } catch (err: any) {
+      const errorMsg = err.response?.data?.detail || err.message || '创建失败';
+      diagnostic.log('CustomerList', 'Failed to create customer', 'error', { message: errorMsg });
+      message.error('创建失败: ' + errorMsg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const columns = [
     {
@@ -87,9 +130,9 @@ export default function CustomerList() {
       key: 'contact',
       render: (name: string, record: any) => (
         <div>
-          <div><UserOutlined /> {name}</div>
+          <div><UserOutlined /> {name || '-'}</div>
           <div style={{ fontSize: 12, color: '#666' }}>
-            <PhoneOutlined /> {record.phone}
+            <PhoneOutlined /> {record.phone || '-'}
           </div>
         </div>
       ),
@@ -99,7 +142,7 @@ export default function CustomerList() {
       dataIndex: 'region',
       key: 'region',
       render: (region: string) => (
-        <span><EnvironmentOutlined /> {region}</span>
+        <span><EnvironmentOutlined /> {region || '-'}</span>
       ),
     },
     {
@@ -107,7 +150,9 @@ export default function CustomerList() {
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => (
-        <Tag color={statusColors[status]}>{statusLabels[status]}</Tag>
+        <Tag color={statusColors[status]}>
+          {statusLabels[status] || status}
+        </Tag>
       ),
     },
     {
@@ -116,7 +161,7 @@ export default function CustomerList() {
       key: 'score',
       render: (score: number) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontWeight: 500 }}>{score}</span>
+          <span style={{ fontWeight: 500 }}>{score || 0}</span>
           <div style={{ 
             width: 60, 
             height: 6, 
@@ -125,7 +170,7 @@ export default function CustomerList() {
             overflow: 'hidden'
           }}>
             <div style={{
-              width: `${score}%`,
+              width: `${score || 0}%`,
               height: '100%',
               background: score >= 80 ? '#52c41a' : score >= 60 ? '#faad14' : '#ff4d4f',
               borderRadius: 3
@@ -146,6 +191,21 @@ export default function CustomerList() {
   return (
     <div style={{ padding: 24 }}>
       <h1 style={{ marginBottom: 24 }}>客户管理</h1>
+
+      {error && (
+        <Alert
+          message="加载错误"
+          description={error}
+          type="error"
+          showIcon
+          style={{ marginBottom: 16 }}
+          action={
+            <Button size="small" onClick={loadCustomers} icon={<ReloadOutlined />}>
+              重试
+            </Button>
+          }
+        />
+      )}
 
       {/* Statistics Cards */}
       <Row gutter={16} style={{ marginBottom: 24 }}>
@@ -205,16 +265,133 @@ export default function CustomerList() {
       {/* Customer Table */}
       <Card 
         title="客户列表" 
-        extra={<Button type="primary">+ 新建客户</Button>}
+        extra={
+          <Button 
+            type="primary" 
+            icon={<PlusOutlined />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            新建客户
+          </Button>
+        }
       >
-        <Table 
-          dataSource={customers}
-          columns={columns}
-          rowKey="id"
-          loading={loading}
-          pagination={{ pageSize: 10 }}
-        />
+        <Spin spinning={loading}>
+          <Table 
+            dataSource={customers}
+            columns={columns}
+            rowKey="id"
+            pagination={{ pageSize: 10 }}
+            locale={{ emptyText: '暂无数据，请添加客户或检查登录状态' }}
+          />
+        </Spin>
       </Card>
+
+      {/* Create Customer Modal */}
+      <Modal
+        title="新建客户"
+        open={isModalOpen}
+        onOk={() => form.submit()}
+        onCancel={() => {
+          setIsModalOpen(false);
+          form.resetFields();
+        }}
+        confirmLoading={submitting}
+        width={600}
+      >
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={handleCreate}
+          style={{ marginTop: 24 }}
+        >
+          <Form.Item
+            name="name"
+            label="客户名称"
+            rules={[{ required: true, message: '请输入客户名称' }]}
+          >
+            <Input placeholder="请输入客户名称" />
+          </Form.Item>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="contact_name"
+                label="联系人"
+                rules={[{ required: true, message: '请输入联系人' }]}
+              >
+                <Input placeholder="联系人姓名" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="phone"
+                label="联系电话"
+                rules={[{ required: true, message: '请输入电话' }]}
+              >
+                <Input placeholder="联系电话" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="status"
+                label="客户状态"
+                initialValue="lead"
+              >
+                <Select>
+                  <Option value="lead">潜在客户</Option>
+                  <Option value="following">跟进中</Option>
+                  <Option value="quoted">已报价</Option>
+                  <Option value="negotiating">谈判中</Option>
+                  <Option value="signed">已签约</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="tier"
+                label="客户等级"
+                initialValue="B"
+              >
+                <Select>
+                  <Option value="S">S级 - 战略客户</Option>
+                  <Option value="A">A级 - 重要客户</Option>
+                  <Option value="B">B级 - 普通客户</Option>
+                  <Option value="C">C级 - 小客户</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="industry"
+                label="行业"
+              >
+                <Input placeholder="如：互联网、金融等" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="region"
+                label="地区"
+              >
+                <Input placeholder="如：华北、华东等" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            name="address"
+            label="详细地址"
+          >
+            <Input.TextArea rows={2} placeholder="详细地址" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 }

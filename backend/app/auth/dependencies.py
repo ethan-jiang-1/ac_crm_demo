@@ -5,22 +5,37 @@ SUBPLAN: VS-AUTH-001
 """
 from typing import Optional
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from app.auth.models import UserRole
 from app.auth.service import AuthService
+from app.core.config import settings
 
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 auth_service = AuthService()
+
+# 开发环境模拟用户
+DEV_USER = {
+    "sub": "dev-user-001",
+    "phone": "13800138000",
+    "role": "admin",
+    "team_id": "team-001",
+    "permissions": ["*"],
+    "name": "开发用户"
+}
 
 
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security)
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
 ) -> dict:
     """Get current user from JWT token.
     
+    在开发环境中设置 SKIP_AUTH=true 可跳过认证。
+    
     Args:
+        request: FastAPI request
         credentials: HTTP Authorization header with Bearer token
         
     Returns:
@@ -29,6 +44,18 @@ async def get_current_user(
     Raises:
         HTTPException: If token is invalid
     """
+    # 开发环境：跳过认证
+    if settings.SKIP_AUTH:
+        return DEV_USER
+    
+    # 生产环境：需要 token
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"error_code": "MISSING_TOKEN", "message": "缺少认证令牌"},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
     token = credentials.credentials
     
     try:

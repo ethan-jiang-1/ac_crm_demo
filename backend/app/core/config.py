@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     
     # Logging
     LOG_DIR: str = "logs/dev"
+    
+    # Development
+    SKIP_AUTH: bool = False  # 设置为 True 可跳过认证（仅开发环境）
 
 
 settings = Settings()

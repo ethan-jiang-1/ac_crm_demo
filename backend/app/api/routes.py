@@ -39,10 +39,4 @@ async def finance_reports():
     return {"message": "Finance reports data"}
 
 
-@router.get(
-    "/customers",
-    dependencies=[Depends(require_permissions(["customer:view"]))]
-)
-async def list_customers():
-    """List customers - available to sales."""
-    return {"message": "Customer list"}
+

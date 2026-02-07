@@ -36,29 +36,44 @@
 ### 1. 启动数据库
 
 ```bash
-make db-start
+docker-compose up -d
 ```
 
 ### 2. 安装依赖
 
 ```bash
-make install
+# 后端
+cd backend && python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
+
+# 前端
+cd frontend && npm install
 ```
 
-### 3. 运行测试
+### 3. 启动服务
 
 ```bash
-make test
+# 开发模式（跳过认证，推荐日常开发使用）
+./start_all.sh --dev
+
+# 正常模式（需要登录）
+./start_all.sh
+
+# 自动端口选择（端口被占用时使用）
+./start_dev.sh
 ```
 
-### 4. 启动服务
+启动后访问：
+- 前端: http://localhost:3001
+- API 文档: http://localhost:8000/docs
+
+### 4. 运行测试
 
 ```bash
-# 终端 1 - 后端
-make backend
+# 后端测试
+cd backend && source venv/bin/activate && python -m pytest tests/ -v
 
-# 终端 2 - 前端
-make frontend
+# 前端测试
+cd frontend && npm run test
 ```
 
 ## 开发规范
