@@ -181,25 +181,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   borderLeft: location.pathname === '/analytics' ? '3px solid #1976d2' : '3px solid transparent'
                 }}
               >
-                📊 数据分析 (NEW)
+                📊 数据分析
               </Link>
             </>
           )}
 
-          {/* 模块完成状态 */}
-          <div style={{ marginTop: 40, padding: '0 20px' }}>
-            <div style={{ fontSize: 12, color: '#666', marginBottom: 10 }}>
-              <strong>功能模块:</strong>
-            </div>
-            <div style={{ fontSize: 12, lineHeight: '1.8' }}>
-              <span style={{ color: '#4caf50' }}>✅ WS01 认证授权</span><br/>
-              <span style={{ color: '#4caf50' }}>✅ WS02 客户管理</span><br/>
-              <span style={{ color: '#4caf50' }}>✅ WS03 产品管理</span><br/>
-              <span style={{ color: '#4caf50' }}>✅ WS04 报价管理</span><br/>
-              <span style={{ color: '#4caf50' }}>✅ WS05 订单管理</span><br/>
-              <span style={{ color: '#4caf50' }}>✅ WS06 数据分析</span>
-            </div>
-          </div>
+
         </nav>
 
         {/* Main Content */}

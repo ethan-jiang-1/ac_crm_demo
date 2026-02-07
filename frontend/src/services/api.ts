@@ -1,6 +1,10 @@
 import axios from 'axios';
+import { diagnostic } from './diagnostic';
 
 const API_BASE = '/api/v1';
+
+// Track request timing
+const requestTimings: Record<string, number> = {};
 
 // Axios instance
 const api = axios.create({
@@ -10,14 +14,97 @@ const api = axios.create({
   },
 });
 
-// Request interceptor to add token
+// Request interceptor - add token and enhanced logging
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  
+  // Generate request ID and track timing
+  const requestId = `req-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+  config.headers['X-Request-ID'] = requestId;
+  requestTimings[requestId] = performance.now();
+  
+  // Log request with full details
+  diagnostic.log('API', `→ ${config.method?.toUpperCase()} ${config.url}`, 'debug', {
+    requestId,
+    request: {
+      method: config.method || 'GET',
+      url: config.url || '',
+      params: config.params,
+      body: config.data,
+      headers: {
+        'Content-Type': String(config.headers['Content-Type'] || 'application/json'),
+        'Accept': String(config.headers['Accept'] || '*/*'),
+        'X-Request-ID': requestId
+      }
+    }
+  });
+  
   return config;
 });
+
+// Response interceptor - enhanced logging with request/response pairing
+api.interceptors.response.use(
+  (response) => {
+    const requestId = response.config.headers?.['X-Request-ID'] as string;
+    const startTime = requestId ? requestTimings[requestId] : 0;
+    const latency = startTime ? Math.round(performance.now() - startTime) : 0;
+    
+    // Clean up timing
+    if (requestId) delete requestTimings[requestId];
+    
+    // Log successful response with full details
+    diagnostic.logResponse(
+      requestId || 'unknown',
+      response.status,
+      response.statusText,
+      response.data,
+      latency
+    );
+    
+    return response;
+  },
+  (error) => {
+    const requestId = error.config?.headers?.['X-Request-ID'] as string;
+    const startTime = requestId ? requestTimings[requestId] : 0;
+    const latency = startTime ? Math.round(performance.now() - startTime) : 0;
+    
+    // Clean up timing
+    if (requestId) delete requestTimings[requestId];
+    
+    // Enhanced error logging
+    const errorDetails = {
+      requestId,
+      latency,
+      config: {
+        method: error.config?.method,
+        url: error.config?.url,
+        params: error.config?.params,
+        data: error.config?.data
+      },
+      response: error.response ? {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data,
+        headers: error.response.headers
+      } : null,
+      error: {
+        name: error.name,
+        message: error.message,
+        code: error.code
+      }
+    };
+    
+    diagnostic.logError(requestId || 'unknown', {
+      ...errorDetails.error,
+      details: errorDetails
+    });
+    
+    return Promise.reject(error);
+  }
+);
 
 // Auth API
 export const authApi = {

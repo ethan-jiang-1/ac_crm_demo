@@ -139,7 +139,7 @@ export default function OrderList() {
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ margin: 0 }}>🛒 订单管理 (WS05)</h1>
+          <h1 style={{ margin: 0 }}>🛒 订单管理</h1>
           <p style={{ color: '#666', marginTop: 8 }}>管理客户订单、支付和交付流程</p>
         </div>
         <Link to="/orders/create">

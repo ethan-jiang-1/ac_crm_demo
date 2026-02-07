@@ -113,7 +113,7 @@ export default function QuoteList() {
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ margin: 0 }}>📄 报价管理 (WS04)</h1>
+          <h1 style={{ margin: 0 }}>📄 报价管理</h1>
           <p style={{ color: '#666', marginTop: 8 }}>创建和管理客户报价单</p>
         </div>
         <Link to="/quotes/create">

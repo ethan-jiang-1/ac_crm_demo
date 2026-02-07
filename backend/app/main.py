@@ -4,6 +4,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+
+# Initialize logging FIRST before any other imports
+from app.core.logging_config import setup_logging
+setup_logging()
+
+from app.middleware.logging import EnhancedLoggingMiddleware
 from app.auth import routes as auth_routes
 from app.api import routes as api_routes
 from app.api.v1 import customer as customer_routes
@@ -11,6 +17,8 @@ from app.api.v1 import product as product_routes
 from app.api.v1 import quoting as quoting_routes
 from app.api.v1 import order as order_routes
 from app.api.v1 import analytics as analytics_routes
+from app.api.v1 import finance as finance_routes
+from app.api.v1 import risk as risk_routes
 
 app = FastAPI(
     title="CRM API",
@@ -18,6 +26,9 @@ app = FastAPI(
     version="0.1.0",
     debug=settings.DEBUG,
 )
+
+# Request logging middleware (must be first)
+app.add_middleware(EnhancedLoggingMiddleware)
 
 # CORS
 app.add_middleware(
@@ -53,3 +64,5 @@ app.include_router(product_routes.router)
 app.include_router(quoting_routes.router)
 app.include_router(order_routes.router)
 app.include_router(analytics_routes.router)
+app.include_router(finance_routes.router)
+app.include_router(risk_routes.router)

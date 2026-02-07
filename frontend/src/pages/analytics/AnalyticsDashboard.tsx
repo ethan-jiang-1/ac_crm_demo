@@ -76,7 +76,7 @@ export default function AnalyticsDashboard() {
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ margin: 0 }}>📊 数据分析 (WS06)</h1>
+          <h1 style={{ margin: 0 }}>📊 数据分析</h1>
           <p style={{ color: '#666', marginTop: 8 }}>销售漏斗、客户分析、产品表现</p>
         </div>
         <Space>

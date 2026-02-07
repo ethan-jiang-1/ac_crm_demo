@@ -1,18 +1,44 @@
 import { useState, useEffect } from 'react';
+import { Card, Table, Tag, Button, Badge, Statistic, Row, Col } from 'antd';
+import { 
+  CheckCircleOutlined, 
+  StopOutlined,
+  TagOutlined,
+  AppstoreOutlined
+} from '@ant-design/icons';
 import { productApi } from '../../services/api';
+
+
+
+const statusLabels: Record<string, string> = {
+  active: '上架',
+  inactive: '下架',
+  draft: '草稿',
+};
+
+const typeIcons: Record<string, string> = {
+  software: '💻',
+  hardware: '🔧',
+  service: '📋',
+};
 
 export default function ProductList() {
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [showCreate, setShowCreate] = useState(false);
-  const [newProduct, setNewProduct] = useState({ name: '', base_price: 0, product_type: 'software' });
+  const [stats, setStats] = useState({ total: 0, active: 0, inactive: 0 });
 
   const loadProducts = async () => {
     setLoading(true);
     try {
       const res = await productApi.list();
-      setProducts(res.data.items || []);
+      const items = res.data.items || [];
+      setProducts(items);
+      setStats({
+        total: items.length,
+        active: items.filter((p: any) => p.status === 'active').length,
+        inactive: items.filter((p: any) => p.status === 'inactive').length,
+      });
     } catch (err) {
       console.error('加载产品失败', err);
     } finally {
@@ -29,146 +55,149 @@ export default function ProductList() {
     }
   };
 
-  const createProduct = async () => {
-    try {
-      await productApi.create({ ...newProduct, status: 'active' });
-      setShowCreate(false);
-      setNewProduct({ name: '', base_price: 0, product_type: 'software' });
-      loadProducts();
-    } catch (err) {
-      alert('创建失败: ' + JSON.stringify(err));
-    }
-  };
-
-  const toggleStatus = async (id: string, currentStatus: string) => {
-    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-    try {
-      await productApi.updateStatus(id, newStatus);
-      loadProducts();
-    } catch (err) {
-      alert('更新状态失败');
-    }
-  };
-
   useEffect(() => {
     loadProducts();
     loadCategories();
   }, []);
 
+  const columns = [
+    {
+      title: '产品',
+      dataIndex: 'name',
+      key: 'name',
+      render: (name: string, record: any) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ fontSize: 24 }}>{typeIcons[record.product_type] || '📦'}</span>
+          <div>
+            <div style={{ fontWeight: 500 }}>{name}</div>
+            <div style={{ fontSize: 12, color: '#999' }}>{record.code}</div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: '类型',
+      dataIndex: 'product_type',
+      key: 'type',
+      render: (type: string) => (
+        <Tag>{type === 'software' ? '软件' : type === 'hardware' ? '硬件' : '服务'}</Tag>
+      ),
+    },
+    {
+      title: '定价模式',
+      dataIndex: 'pricing_model',
+      key: 'pricing',
+      render: (model: string) => {
+        const labels: Record<string, string> = {
+          one_time: '一次性',
+          subscription: '订阅制',
+          usage_based: '按量计费',
+        };
+        return <Tag color="blue">{labels[model] || model}</Tag>;
+      },
+    },
+    {
+      title: '价格',
+      dataIndex: 'base_price',
+      key: 'price',
+      render: (price: number) => (
+        <span style={{ fontWeight: 500, color: '#f5222d' }}>
+          ¥{price?.toLocaleString()}
+        </span>
+      ),
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status: string) => (
+        <Badge 
+          status={status === 'active' ? 'success' : 'default'} 
+          text={statusLabels[status]}
+        />
+      ),
+    },
+    {
+      title: '操作',
+      key: 'action',
+      render: (_: any, record: any) => (
+        <Button type="link" size="small">
+          {record.status === 'active' ? '下架' : '上架'}
+        </Button>
+      ),
+    },
+  ];
+
   return (
-    <div style={{ padding: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <h1>产品管理 (WS03)</h1>
-        <button onClick={() => setShowCreate(true)} style={{ padding: '8px 16px' }}>
-          + 新建产品
-        </button>
-      </div>
+    <div style={{ padding: 24 }}>
+      <h1 style={{ marginBottom: 24 }}>产品管理</h1>
 
-      {categories.length > 0 && (
-        <div style={{ marginBottom: 20 }}>
-          <strong>产品分类:</strong>
-          <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
-            {categories.map((c) => (
-              <span key={c.id} style={{ padding: '4px 12px', background: '#e3f2fd', borderRadius: 4, fontSize: 14 }}>
-                {c.name}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {showCreate && (
-        <div style={{ padding: 20, background: '#f5f5f5', borderRadius: 8, marginBottom: 20 }}>
-          <h3>新建产品</h3>
-          <div style={{ display: 'grid', gap: 10, gridTemplateColumns: '2fr 1fr 1fr', marginBottom: 15 }}>
-            <input
-              placeholder="产品名称"
-              value={newProduct.name}
-              onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
-              style={{ padding: 8 }}
+      {/* Statistics */}
+      <Row gutter={16} style={{ marginBottom: 24 }}>
+        <Col span={6}>
+          <Card>
+            <Statistic 
+              title="产品总数" 
+              value={stats.total}
+              prefix={<AppstoreOutlined />}
             />
-            <input
-              type="number"
-              placeholder="价格"
-              value={newProduct.base_price}
-              onChange={(e) => setNewProduct({ ...newProduct, base_price: Number(e.target.value) })}
-              style={{ padding: 8 }}
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic 
+              title="已上架" 
+              value={stats.active}
+              valueStyle={{ color: '#52c41a' }}
+              prefix={<CheckCircleOutlined />}
             />
-            <select
-              value={newProduct.product_type}
-              onChange={(e) => setNewProduct({ ...newProduct, product_type: e.target.value })}
-              style={{ padding: 8 }}
-            >
-              <option value="software">软件</option>
-              <option value="hardware">硬件</option>
-              <option value="service">服务</option>
-            </select>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={createProduct}>创建</button>
-            <button onClick={() => setShowCreate(false)}>取消</button>
-          </div>
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic 
+              title="已下架" 
+              value={stats.inactive}
+              valueStyle={{ color: '#999' }}
+              prefix={<StopOutlined />}
+            />
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic 
+              title="分类数量" 
+              value={categories.length}
+              prefix={<TagOutlined />}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Categories */}
+      <Card title="产品分类" style={{ marginBottom: 24 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          {categories.map((cat: any) => (
+            <Tag key={cat.id} color="blue" style={{ padding: '4px 12px', fontSize: 14 }}>
+              {cat.name}
+            </Tag>
+          ))}
         </div>
-      )}
+      </Card>
 
-      {loading ? (
-        <p>加载中...</p>
-      ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: '#f5f5f5' }}>
-              <th style={{ padding: 12, textAlign: 'left', borderBottom: '1px solid #ddd' }}>名称</th>
-              <th style={{ padding: 12, textAlign: 'left', borderBottom: '1px solid #ddd' }}>类型</th>
-              <th style={{ padding: 12, textAlign: 'left', borderBottom: '1px solid #ddd' }}>价格</th>
-              <th style={{ padding: 12, textAlign: 'left', borderBottom: '1px solid #ddd' }}>状态</th>
-              <th style={{ padding: 12, textAlign: 'left', borderBottom: '1px solid #ddd' }}>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.length === 0 && (
-              <tr>
-                <td colSpan={5} style={{ padding: 20, textAlign: 'center', color: '#999' }}>
-                  暂无产品数据，请创建第一个产品
-                </td>
-              </tr>
-            )}
-            {products.map((p) => (
-              <tr key={p.id}>
-                <td style={{ padding: 12, borderBottom: '1px solid #eee' }}>{p.name}</td>
-                <td style={{ padding: 12, borderBottom: '1px solid #eee' }}>{p.product_type}</td>
-                <td style={{ padding: 12, borderBottom: '1px solid #eee' }}>¥{p.base_price}</td>
-                <td style={{ padding: 12, borderBottom: '1px solid #eee' }}>
-                  <span style={{
-                    padding: '2px 8px',
-                    borderRadius: 4,
-                    background: p.status === 'active' ? '#4caf50' : '#9e9e9e',
-                    color: 'white',
-                    fontSize: 12
-                  }}>
-                    {p.status === 'active' ? '上架' : '下架'}
-                  </span>
-                </td>
-                <td style={{ padding: 12, borderBottom: '1px solid #eee' }}>
-                  <button onClick={() => toggleStatus(p.id, p.status)}>
-                    {p.status === 'active' ? '下架' : '上架'}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <div style={{ marginTop: 30, padding: 15, background: '#f5f5f5', borderRadius: 4 }}>
-        <strong>功能说明 (WS03):</strong>
-        <ul>
-          <li>产品目录管理 (软件/硬件/服务)</li>
-          <li>多级分类树</li>
-          <li>产品上下架控制</li>
-          <li>版本管理 (预留)</li>
-          <li>定价模型 (一次性/订阅/按量)</li>
-        </ul>
-      </div>
+      {/* Products Table */}
+      <Card
+        title="产品列表"
+        extra={<Button type="primary">+ 新建产品</Button>}
+      >
+        <Table
+          dataSource={products}
+          columns={columns}
+          rowKey="id"
+          loading={loading}
+          pagination={{ pageSize: 10 }}
+        />
+      </Card>
     </div>
   );
 }
