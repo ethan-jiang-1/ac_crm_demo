@@ -95,5 +95,6 @@ docker-compose.override.yml
 *.bak
 *.backup
 *.old
+.pids
 
 .claude/

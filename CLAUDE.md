@@ -17,10 +17,13 @@ docker-compose down               # 停止
 cd backend && python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
 cd frontend && npm install
 
-# 启动服务
-./start_all.sh --dev              # 前后端一起启动，跳过认证 (后端 8000, 前端 3001)
-./start_all.sh                    # 前后端一起启动，需要登录 (后端 8000, 前端 3001)
-./start_dev.sh                    # 前后端一起启动，自动选择空闲端口
+# 启动服务 (自动选择空闲端口，写入 .pids 文件)
+./start_all.sh --dev              # 前后端一起启动，跳过认证 (SKIP_AUTH=true)
+./start_all.sh                    # 前后端一起启动，需要登录
+./start_dev.sh                    # 等同于 ./start_all.sh --dev
+
+# 停止服务 (读 .pids 精确停止，兜底扫描端口范围 8000-8100 / 3000-3100)
+./stop_all.sh
 
 # 手动启动
 cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
