@@ -8,7 +8,7 @@ ac_ref: AC-CUST-001, AC-CUST-002
 slice_id: VS-CUST-001
 """
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, List
 
 from sqlalchemy.ext.asyncio import AsyncSession

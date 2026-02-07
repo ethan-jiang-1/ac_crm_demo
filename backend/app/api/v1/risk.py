@@ -10,7 +10,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.auth.dependencies import get_current_user, require_permissions
-from app.auth.models import User
 from app.core.database import get_db
 from app.services.risk.health_score_service import HealthScoreService
 from app.services.risk.alert_service import AlertService
@@ -90,7 +89,7 @@ class AlertDashboard(BaseModel):
 async def get_customer_health_score(
     customer_id: str,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get health score for a specific customer.
     
@@ -110,7 +109,7 @@ async def get_customer_health_score(
 async def recalculate_health_score(
     customer_id: str,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Recalculate health score for a customer."""
     service = HealthScoreService(db)
@@ -121,7 +120,7 @@ async def recalculate_health_score(
 @router.get("/health-scores", response_model=HealthScoreSummary)
 async def get_health_score_summary(
     db=Depends(get_db),
-    current_user: User = Depends(require_permissions(["risk_view", "admin"])),
+    current_user: dict = Depends(require_permissions(["risk_view", "admin"])),
 ):
     """Get health score summary across all customers."""
     service = HealthScoreService(db)
@@ -133,7 +132,7 @@ async def get_at_risk_customers(
     level: Optional[str] = None,
     limit: int = Query(50, ge=1, le=100),
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get customers at risk."""
     service = HealthScoreService(db)
@@ -146,7 +145,7 @@ async def get_at_risk_customers(
 async def create_alert(
     data: AlertCreate,
     db=Depends(get_db),
-    current_user: User = Depends(require_permissions(["risk_manage", "admin"])),
+    current_user: dict = Depends(require_permissions(["risk_manage", "admin"])),
 ):
     """Create a new risk alert."""
     service = AlertService(db)
@@ -172,15 +171,17 @@ async def get_alerts(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get risk alerts with filters.
     
     AC-RISK-002: 风险信号识别与预警
     """
     # Regular users can only see their assigned alerts
-    if not current_user.has_permission("risk_view") and not current_user.is_admin:
-        assigned_to = current_user.id
+    user_permissions = current_user.get("permissions", [])
+    user_role = current_user.get("role", "")
+    if "risk_view" not in user_permissions and "*" not in user_permissions and user_role != "admin":
+        assigned_to = current_user.get("sub")
     
     service = AlertService(db)
     alerts = await service.get_alerts(
@@ -198,7 +199,7 @@ async def get_alerts(
 async def get_alert(
     alert_id: str,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get a specific alert."""
     service = AlertService(db)
@@ -214,11 +215,11 @@ async def get_alert(
 async def acknowledge_alert(
     alert_id: str,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Acknowledge an alert."""
     service = AlertService(db)
-    alert = await service.acknowledge_alert(alert_id, current_user.id)
+    alert = await service.acknowledge_alert(alert_id, current_user.get("sub"))
     return alert
 
 
@@ -227,7 +228,7 @@ async def resolve_alert(
     alert_id: str,
     data: AlertUpdate,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Resolve an alert."""
     service = AlertService(db)
@@ -238,7 +239,7 @@ async def resolve_alert(
 @router.post("/alerts/run-detection")
 async def run_risk_detection(
     db=Depends(get_db),
-    current_user: User = Depends(require_permissions(["risk_manage", "admin"])),
+    current_user: dict = Depends(require_permissions(["risk_manage", "admin"])),
 ):
     """Run risk detection to generate alerts."""
     service = AlertService(db)
@@ -249,7 +250,7 @@ async def run_risk_detection(
 @router.get("/alerts/dashboard", response_model=AlertDashboard)
 async def get_alert_dashboard(
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get alert dashboard summary."""
     service = AlertService(db)
@@ -260,7 +261,7 @@ async def get_alert_dashboard(
 @router.get("/receivables/aging")
 async def get_receivable_aging_legacy(
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get receivable aging (redirects to finance module)."""
     from app.services.finance.receivable_service import ReceivableService

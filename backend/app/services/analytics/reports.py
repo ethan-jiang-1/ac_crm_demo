@@ -8,6 +8,7 @@ import io
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
 from app.services.analytics.sales_funnel import SalesFunnelAnalytics
 from app.services.analytics.customer_analytics import CustomerAnalytics

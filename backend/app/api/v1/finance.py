@@ -10,7 +10,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.auth.dependencies import get_current_user, require_permissions
-from app.auth.models import User
 from app.core.database import get_db
 from app.services.finance.receivable_service import ReceivableService
 from app.services.finance.collection_service import CollectionService
@@ -85,10 +84,10 @@ async def get_receivable_aging(
     customer_id: Optional[str] = None,
     sales_id: Optional[str] = None,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get accounts receivable aging analysis.
-    
+
     AC-FIN-001: 应收账款多维视图
     """
     service = ReceivableService(db)
@@ -99,7 +98,7 @@ async def get_receivable_aging(
 @router.get("/receivables/by-customer", response_model=List[ReceivableByCustomer])
 async def get_receivables_by_customer(
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get receivables grouped by customer."""
     service = ReceivableService(db)
@@ -109,7 +108,7 @@ async def get_receivables_by_customer(
 @router.get("/receivables/by-sales", response_model=List[dict])
 async def get_receivables_by_sales(
     db=Depends(get_db),
-    current_user: User = Depends(require_permissions(["finance_view", "admin"])),
+    current_user: dict = Depends(require_permissions(["finance_view", "admin"])),
 ):
     """Get receivables grouped by sales representative."""
     service = ReceivableService(db)
@@ -121,7 +120,7 @@ async def get_payment_plan_vs_actual(
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Compare payment plan vs actual payments.
     
@@ -140,7 +139,7 @@ async def get_payment_plan_vs_actual(
 async def get_collection_forecast(
     months: int = Query(3, ge=1, le=12),
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get monthly collection forecast."""
     service = ReceivableService(db)
@@ -152,7 +151,7 @@ async def get_collection_forecast(
 async def create_collection_task(
     data: CollectionTaskCreate,
     db=Depends(get_db),
-    current_user: User = Depends(require_permissions(["finance_manage", "admin"])),
+    current_user: dict = Depends(require_permissions(["finance_manage", "admin"])),
 ):
     """Create a new collection task."""
     service = CollectionService(db)
@@ -174,12 +173,14 @@ async def get_collection_tasks(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get collection tasks with filters."""
     # Regular users can only see their own tasks
-    if not current_user.has_permission("finance_view") and not current_user.is_admin:
-        assigned_to = current_user.id
+    user_permissions = current_user.get("permissions", [])
+    user_role = current_user.get("role", "")
+    if "finance_view" not in user_permissions and "*" not in user_permissions and user_role != "admin":
+        assigned_to = current_user.get("sub")
     
     service = CollectionService(db)
     tasks = await service.get_collection_tasks(
@@ -197,7 +198,7 @@ async def get_collection_tasks(
 async def get_collection_task(
     task_id: str,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get a specific collection task."""
     from sqlalchemy import select
@@ -210,10 +211,13 @@ async def get_collection_task(
         raise HTTPException(status_code=404, detail="Collection task not found")
     
     # Check permission
-    if (task.assigned_to != current_user.id and 
-        task.escalated_to != current_user.id and
-        not current_user.has_permission("finance_view") and
-        not current_user.is_admin):
+    user_permissions = current_user.get("permissions", [])
+    user_role = current_user.get("role", "")
+    user_id = current_user.get("sub")
+    if (task.assigned_to != user_id and
+        task.escalated_to != user_id and
+        "finance_view" not in user_permissions and "*" not in user_permissions and
+        user_role != "admin"):
         raise HTTPException(status_code=403, detail="Permission denied")
     
     return task
@@ -224,7 +228,7 @@ async def update_collection_task(
     task_id: str,
     data: CollectionTaskUpdate,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Update collection task with follow-up information.
     
@@ -241,9 +245,9 @@ async def update_collection_task(
     if not task:
         raise HTTPException(status_code=404, detail="Collection task not found")
     
-    if (task.assigned_to != current_user.id and 
-        not current_user.has_permission("finance_manage") and
-        not current_user.is_admin):
+    if (task.assigned_to != current_user.get("sub") and
+        "finance_manage" not in current_user.get("permissions", []) and "*" not in current_user.get("permissions", []) and
+        current_user.get("role") != "admin"):
         raise HTTPException(status_code=403, detail="Permission denied")
     
     updated = await service.update_collection_task(
@@ -261,7 +265,7 @@ async def update_collection_task(
 @router.post("/collection-tasks/process-reminders")
 async def process_collection_reminders(
     db=Depends(get_db),
-    current_user: User = Depends(require_permissions(["finance_manage", "admin"])),
+    current_user: dict = Depends(require_permissions(["finance_manage", "admin"])),
 ):
     """Process daily collection reminders and escalations.
     
@@ -275,7 +279,7 @@ async def process_collection_reminders(
 @router.get("/collection-tasks/dashboard")
 async def get_collection_dashboard(
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get collection dashboard summary."""
     service = CollectionService(db)
@@ -288,12 +292,12 @@ async def get_my_reminders(
     unread_only: bool = False,
     limit: int = Query(20, ge=1, le=50),
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get current user's collection reminders."""
     service = CollectionService(db)
     reminders = await service.get_user_reminders(
-        user_id=current_user.id,
+        user_id=current_user.get("sub"),
         unread_only=unread_only,
         limit=limit,
     )
@@ -304,7 +308,7 @@ async def get_my_reminders(
 async def mark_reminder_read(
     reminder_id: str,
     db=Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Mark a reminder as read."""
     service = CollectionService(db)

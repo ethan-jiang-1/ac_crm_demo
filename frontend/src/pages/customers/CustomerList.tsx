@@ -10,7 +10,7 @@ import { diagnostic } from '../../services/diagnostic';
 const { Option } = Select;
 
 const statusColors: Record<string, string> = {
-  lead: 'default',
+  potential: 'default',
   following: 'processing',
   quoted: 'warning',
   negotiating: 'blue',
@@ -19,7 +19,7 @@ const statusColors: Record<string, string> = {
 };
 
 const statusLabels: Record<string, string> = {
-  lead: '潜在客户',
+  potential: '潜在客户',
   following: '跟进中',
   quoted: '已报价',
   negotiating: '谈判中',
@@ -338,10 +338,10 @@ export default function CustomerList() {
               <Form.Item
                 name="status"
                 label="客户状态"
-                initialValue="lead"
+                initialValue="potential"
               >
                 <Select>
-                  <Option value="lead">潜在客户</Option>
+                  <Option value="potential">潜在客户</Option>
                   <Option value="following">跟进中</Option>
                   <Option value="quoted">已报价</Option>
                   <Option value="negotiating">谈判中</Option>

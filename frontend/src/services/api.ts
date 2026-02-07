@@ -176,20 +176,20 @@ export const orderApi = {
 
 // Analytics API
 export const analyticsApi = {
-  getDashboard: () => api.get('/api/v1/analytics/dashboard'),
-  getSalesFunnel: (params?: any) => api.get('/api/v1/analytics/sales/funnel', { params }),
-  getSalesPipeline: () => api.get('/api/v1/analytics/sales/pipeline'),
-  getSalesPerformance: (params?: any) => api.get('/api/v1/analytics/sales/performance', { params }),
-  getCustomerDistribution: (params?: any) => api.get('/api/v1/analytics/customers/distribution', { params }),
-  getCustomerValue: (params?: any) => api.get('/api/v1/analytics/customers/value', { params }),
-  getCustomerAcquisition: (params?: any) => api.get('/api/v1/analytics/customers/acquisition', { params }),
-  getRFM: (params?: any) => api.get('/api/v1/analytics/customers/rfm', { params }),
-  getProductPerformance: (params?: any) => api.get('/api/v1/analytics/products/performance', { params }),
-  getProductTrends: (params?: any) => api.get('/api/v1/analytics/products/trends', { params }),
-  getInventoryStatus: () => api.get('/api/v1/analytics/products/inventory'),
-  getSalesReport: (format = 'json', params?: any) => api.get(`/api/v1/analytics/reports/sales?format=${format}`, { params }),
-  getCustomerReport: (format = 'json', params?: any) => api.get(`/api/v1/analytics/reports/customers?format=${format}`, { params }),
-  getProductReport: (format = 'json', params?: any) => api.get(`/api/v1/analytics/reports/products?format=${format}`, { params }),
+  getDashboard: () => api.get('/analytics/dashboard'),
+  getSalesFunnel: (params?: any) => api.get('/analytics/sales/funnel', { params }),
+  getSalesPipeline: () => api.get('/analytics/sales/pipeline'),
+  getSalesPerformance: (params?: any) => api.get('/analytics/sales/performance', { params }),
+  getCustomerDistribution: (params?: any) => api.get('/analytics/customers/distribution', { params }),
+  getCustomerValue: (params?: any) => api.get('/analytics/customers/value', { params }),
+  getCustomerAcquisition: (params?: any) => api.get('/analytics/customers/acquisition', { params }),
+  getRFM: (params?: any) => api.get('/analytics/customers/rfm', { params }),
+  getProductPerformance: (params?: any) => api.get('/analytics/products/performance', { params }),
+  getProductTrends: (params?: any) => api.get('/analytics/products/trends', { params }),
+  getInventoryStatus: () => api.get('/analytics/products/inventory'),
+  getSalesReport: (format = 'json', params?: any) => api.get(`/analytics/reports/sales?format=${format}`, { params }),
+  getCustomerReport: (format = 'json', params?: any) => api.get(`/analytics/reports/customers?format=${format}`, { params }),
+  getProductReport: (format = 'json', params?: any) => api.get(`/analytics/reports/products?format=${format}`, { params }),
 };
 
 export default api;
