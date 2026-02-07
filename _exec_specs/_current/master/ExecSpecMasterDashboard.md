@@ -2,8 +2,9 @@
 
 ## Progress Snapshot（唯一实时更新区）
 
-### Step 6/14 — Status: completed
-Evidence: Dashboard framework generated (2026-02-06); Blocker: N/A; Next: Step 7 - Compile MasterPlan
+### Current Status — Phase B in_progress
+Evidence: Phase A (WS00-WS03) completed; WS04-WS08 partially implemented (backend-heavy, frontend gaps); WS10 INTEGRATION_PHASE1 skipped
+Blocker: N/A; Next: 补齐前端页面 (WS04 QUOT, WS06 RISK, WS07 FIN 优先)
 
 ## Inspection Summary
 - Gate A/B/C: PENDING（Evidence: TBD after Step 14）
@@ -59,36 +60,37 @@ Policy Actions Table:
 ## GOAL_STATUS
 | GOAL | assigned_subplan | Status | Evidence |
 |------|------------------|--------|----------|
-| GOAL-AUTH-001 | `_subplans_slices/VS-AUTH-001/` | pending | PS |
-| GOAL-CUST-001 | `_subplans_slices/VS-CUST-001/` | pending | PS |
-| GOAL-PROD-001 | `_subplans_slices/VS-PROD-001/` | pending | PS |
-| GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | pending | PS |
-| GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | pending | PS |
-| GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | pending | PS |
-| GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | pending | PS |
-| GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | pending | PS |
-| GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | pending | PS |
+| GOAL-AUTH-001 | `_subplans_slices/VS-AUTH-001/` | completed ✅ | 20/20 tests, 73% coverage |
+| GOAL-CUST-001 | `_subplans_slices/VS-CUST-001/` | completed (tech debt) ✅ | 5/10 tests, async 测试待修 |
+| GOAL-PROD-001 | `_subplans_slices/VS-PROD-001/` | completed (tech debt) ✅ | 6/17 tests, async 测试待修 |
+| GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | in_progress (~45%) | 后端 API+模型完整, 缺前端页面+测试+定价引擎 |
+| GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | in_progress (~35%) | 漏斗分析 API 有, 缺 Opportunity 模型+AI 预测+前端 |
+| GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | in_progress (~65%) | 后端模型+API+服务+测试完整, 缺前端页面 |
+| GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | in_progress (~70%) | 后端模型+API+服务+测试完整, 缺前端页面 |
+| GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | in_progress (~50%) | 分析 API+基础 Dashboard 有, 缺 AI 洞察+高管仪表盘 |
+| GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | pending | 未开始 |
 
 ## Verification Assets / Metrics（可选扩展）
-- Tests ready: TBD (Session 4)
-- Coverage trend: Target ≥70% unit test coverage
+- Tests ready: AUTH 20/20, CUST 5/10, PROD 6/17, RISK partial, FIN partial, REPT partial
+- Coverage trend: AUTH 73%, others TBD
 - Evidence pointer: See Progress Snapshot
+- Tech debt: async 测试基础设施需修复 (CUST/PROD)
 
 ## SubPlan Coverage Check
 | SubPlan | GOAL | primary_us | sc_ref | 覆盖状态 | 缺口说明 | 修复动作 | 状态 |
 |---------|------|------------|--------|----------|----------|----------|------|
 | WS00_INFRASTRUCTURE | STRUCT-001, AICTXT-001 | N/A | N/A | ✅ | 无 | - | completed |
-| WS01_AUTH | GOAL-AUTH-001 | US-AUTH-001 | SC-AUTH-001 | ✅ | 无 | - | pending |
-| WS02_CUST | GOAL-CUST-001 | US-CUST-001,002 | SC-CUST-001 | ✅ | 无 | - | pending |
-| WS03_PROD | GOAL-PROD-001 | US-PROD-001 | SC-PROD-001 | ✅ | 无 | - | pending |
-| WS04_INTEGRATION_PHASE1 | N/A | N/A | N/A | ✅ | 无 | - | pending |
-| WS05_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ✅ | 无 | - | pending |
-| WS06_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ✅ | 无 | - | pending |
-| WS07_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 无 | - | pending |
-| WS08_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 无 | - | pending |
-| WS09_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ✅ | 无 | - | pending |
-| WS10_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ✅ | 无 | - | pending |
-| WS11_INTEGRATION_FINAL | N/A | N/A | N/A | ✅ | 无 | - | pending |
+| WS01_AUTH | GOAL-AUTH-001 | US-AUTH-001 | SC-AUTH-001 | ✅ | 无 | - | completed |
+| WS02_CUST | GOAL-CUST-001 | US-CUST-001,002 | SC-CUST-001 | ✅ | async 测试 tech debt | 修复测试基础设施 | completed (tech debt) |
+| WS03_PROD | GOAL-PROD-001 | US-PROD-001 | SC-PROD-001 | ✅ | async 测试 tech debt | 修复测试基础设施 | completed (tech debt) |
+| WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ⚠️ | 缺前端创建/详情页, 定价引擎, PDF, 测试 | 补前端+测试 | in_progress (45%) |
+| WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ⚠️ | 缺 Opportunity 模型, AI 预测, 提醒, 前端看板 | 补模型+前端 | in_progress (35%) |
+| WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ⚠️ | 后端完整, 缺前端风控仪表盘 | 补前端页面 | in_progress (65%) |
+| WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ⚠️ | 后端完整, 缺前端应收/催收页面 | 补前端页面 | in_progress (70%) |
+| WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ⚠️ | 基础分析有, 缺 AI 洞察+高管仪表盘+雷达图 | 补 AI+前端 | in_progress (50%) |
+| WS09_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ❌ | 未开始 | - | pending |
+| WS10_INTEGRATION_PHASE1 | N/A | N/A | N/A | ⚠️ | Phase A 完成但未执行集成检查 | 执行集成验证 | skipped |
+| WS11_INTEGRATION_FINAL | N/A | N/A | N/A | ❌ | 未开始 | - | pending |
 
 ## Inspection Summary
 - Gate A (Planning 工件完整性): ✅ PASS
@@ -105,7 +107,7 @@ Policy Actions Table:
 - TODO/Triage: 无阻塞性缺口
 - HITL: NONE
 
-## Progress Snapshot（唯一实时更新区）
+## Progress Snapshot（详细历史记录）
 
 ### Step 6/14 — Status: completed
 Evidence: Dashboard framework generated (2026-02-06); Blocker: N/A; Next: Step 7 - Compile MasterPlan
@@ -173,7 +175,75 @@ Evidence:
   - 核心功能覆盖: AC-PROD-001~004
 Blocker: None (tech debt documented); Next: WS04_QUOT (报价模块)
 
+### WS04_QUOT (VS-QUOT-001) — Status: in_progress (~45%)
+Evidence:
+  - Git commits: 593f642 (后端), 826f8d6 (前端), 8dfa429 (路由修复)
+  - 数据模型: Quote, QuoteItem, QuoteTemplate, QuoteApproval ✅
+  - CRUD + Workflow API: 14+ endpoints (create/list/detail/submit/approve/reject/send/accept/decline/pdf/share) ✅
+  - 服务层: QuoteService ✅
+  - 前端: QuoteList.tsx 列表页 ⚠️ (新建/查看按钮无功能)
+  - 自动化测试: ❌ 无
+  - 缺口: 定价引擎(pricing_engine.py), PDF 导出实现, 分享链接, 前端创建/详情页, 全部测试
+Blocker: None; Next: 补前端页面 + 测试
+
+### WS05_SALE (VS-SALE-001) — Status: in_progress (~35%)
+Evidence:
+  - Git commits: 944c0f0 (后端订单), 02d98c3 (前端订单)
+  - 注意: 实际实现的是"订单管理"而非完整"销售漏斗"
+  - 订单模型: Order, OrderItem, Payment ✅
+  - 订单 API: CRUD + workflow (confirm→process→ship→deliver→complete) ✅
+  - 漏斗分析: SalesFunnelAnalytics 服务 + API ✅
+  - 前端: OrderList.tsx ⚠️ (按钮无功能), AnalyticsDashboard 有漏斗展示
+  - 缺口: 独立 Opportunity 模型, 阶段历史追踪, AI 预测, 提醒系统, 商机看板前端
+Blocker: None; Next: 评估是否需要独立 Opportunity 模型
+
+### WS06_RISK (VS-RISK-001) — Status: in_progress (~65%)
+Evidence:
+  - 数据模型: CustomerHealthScore, RiskAlert, RiskRule ✅
+  - 服务层: HealthScoreService, AlertService ✅
+  - API: 12 endpoints (健康度评分/预警/检测/仪表盘/账龄) ✅
+  - 测试: test_risk.py ✅
+  - 前端: ❌ 无风控页面
+  - 缺口: 前端风控仪表盘, 健康度卡片, 账龄图表
+Blocker: None; Next: 补前端页面
+
+### WS07_FIN (VS-FIN-001) — Status: in_progress (~70%)
+Evidence:
+  - 数据模型: ReceivableAging, CollectionTask, CollectionReminder ✅
+  - 服务层: ReceivableService, CollectionService ✅
+  - API: 13 endpoints (应收账龄/客户维度/销售维度/计划vs实际/预测/催收任务/提醒) ✅
+  - 测试: test_finance.py ✅
+  - 前端: ❌ 无财务页面
+  - 缺口: 前端应收总览, 回款报表, 催收任务列表
+Blocker: None; Next: 补前端页面
+
+### WS08_REPT (VS-REPT-001) — Status: in_progress (~50%)
+Evidence:
+  - Git commits: c5d2830 (后端), 61f9b4b (前端)
+  - 服务层: ReportService, SalesFunnelAnalytics, CustomerAnalytics, ProductAnalytics ✅
+  - API: 15 endpoints (销售/客户/产品分析 + 报表生成 + CSV 导出) ✅
+  - 前端: AnalyticsDashboard.tsx (基础 KPI + 漏斗表格) ⚠️
+  - 测试: test_analytics.py + test_analytics_extended.py ✅
+  - 缺口: AI 洞察服务, 高管仪表盘, 团队业绩分析, 雷达图, 移动端适配
+Blocker: None; Next: 补 AI 洞察 + 高管仪表盘
+
+### WS10_INTEGRATION_PHASE1 — Status: skipped ⚠️
+Evidence:
+  - Phase A (WS00-WS03) 已完成, 但集成检查点被跳过
+  - 直接进入了 Phase B 功能开发
+  - 需要补做: 端到端验证 (登录→创建客户→查看产品)
+Blocker: None; Next: 补做集成验证或合并到 INTEGRATION_FINAL
+
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
 - 2026-02-06 — Step 8 completed: 12 SubPlans generated（Evidence: _exec_specs/_current/_subplans_*）
 - 2026-02-06 — Step 9-11 completed: Coverage check passed, Dashboard finalized
+- 2026-02-07 — WS04_QUOT 后端实现 (Git: 593f642, 826f8d6) — Dashboard 未同步
+- 2026-02-07 — WS05 订单模块实现 (Git: 944c0f0, 02d98c3) — Dashboard 未同步, WS 编号与 MasterPlan 不一致
+- 2026-02-07 — WS06 分析模块实现 (Git: c5d2830, 61f9b4b) — Dashboard 未同步, 实际对应 WS08_REPT
+- 2026-02-07 — 日志系统+种子数据+诊断 (Git: d7169d2)
+- 2026-02-07 — 路由前缀修复 (Git: 8dfa429)
+- 2026-02-08 — ⚠️ 状态同步: 发现 WS04-WS08 代码已实现但 Dashboard 未更新, 补录实际进度
+- 2026-02-08 — Bug fixes: analyticsApi 双前缀, timezone import, select import, User model dict, status mapping (Git: b0267ee)
+- 2026-02-08 — 启动脚本重写 + 种子数据脚本(seed-前缀) + 客户详情 Drawer + 产品 lazy loading 修复
+- 2026-02-08 — 创建缺失数据库表 (orders, order_items, payments, finance, risk tables)

@@ -9,21 +9,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-# 数据库
-docker-compose up -d              # 启动 PostgreSQL 16 + Redis 7
-docker-compose down               # 停止
+# 数据库：本地安装的 PostgreSQL 16 + Redis 7（不用 Docker）
+# 确认服务在跑：pg_isready && redis-cli ping
 
 # 安装依赖
 cd backend && python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
 cd frontend && npm install
 
-# 启动服务 (自动选择空闲端口，写入 .pids 文件)
+# 启动服务 (自动选择空闲端口，写入 .pids 文件，日志在 logs/ 目录)
+# 后端端口范围 8000-8100，前端端口范围 3000-3100，启动后终端显示实际端口
 ./start_all.sh --dev              # 前后端一起启动，跳过认证 (SKIP_AUTH=true)
 ./start_all.sh                    # 前后端一起启动，需要登录
 ./start_dev.sh                    # 等同于 ./start_all.sh --dev
 
-# 停止服务 (读 .pids 精确停止，兜底扫描端口范围 8000-8100 / 3000-3100)
+# 停止服务 (读 .pids 精确停止，兜底扫描端口范围)
 ./stop_all.sh
+
+# 日志
+# logs/backend_console.log   — 后端 uvicorn 输出
+# logs/frontend_console.log  — 前端 vite 输出
+# logs/api.log               — API 请求日志
+# logs/error.log             — 错误日志
 
 # 手动启动
 cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
@@ -52,7 +58,7 @@ Frontend (React 18 + TypeScript 5.3 + Ant Design 5.12 + Vite 5)
   ↓ HTTP/REST (axios, baseURL=/api/v1, vite proxy /api → backend)
 Backend (FastAPI + Pydantic 2.x + Python 3.11+)
   ↓ SQLAlchemy 2.0 async (asyncpg driver)
-PostgreSQL 16 + Redis 7 (docker-compose)
+PostgreSQL 16 + Redis 7 (本地安装)
 ```
 
 后端分层: `api/v1/ routers` → `services/` (class, 接收 AsyncSession) → `models/` (SQLAlchemy ORM) → `core/` (config, database, security)

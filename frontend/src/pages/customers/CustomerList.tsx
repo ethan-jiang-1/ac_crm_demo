@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { 
-  Card, Table, Tag, Button, Badge, Statistic, Row, Col, Avatar, 
-  Modal, Form, Input, Select, message, Spin, Alert 
+import {
+  Card, Table, Tag, Button, Badge, Statistic, Row, Col, Avatar,
+  Modal, Form, Input, Select, message, Spin, Alert, Drawer, Descriptions, Timeline, Divider
 } from 'antd';
-import { UserOutlined, PhoneOutlined, EnvironmentOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { UserOutlined, PhoneOutlined, EnvironmentOutlined, PlusOutlined, ReloadOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { customerApi } from '../../services/api';
 import { diagnostic } from '../../services/diagnostic';
 
@@ -41,6 +41,9 @@ export default function CustomerList() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
+  const [detailVisible, setDetailVisible] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
   
   const [stats, setStats] = useState<{ 
     total: number; 
@@ -99,6 +102,19 @@ export default function CustomerList() {
       message.error('创建失败: ' + errorMsg);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const loadCustomerDetail = async (id: string) => {
+    setDetailVisible(true);
+    setDetailLoading(true);
+    try {
+      const res = await customerApi.get(id);
+      setSelectedCustomer(res.data.data || res.data);
+    } catch (err: any) {
+      message.error('加载客户详情失败');
+    } finally {
+      setDetailLoading(false);
     }
   };
 
@@ -182,8 +198,8 @@ export default function CustomerList() {
     {
       title: '操作',
       key: 'action',
-      render: () => (
-        <Button type="link" size="small">查看详情</Button>
+      render: (_: any, record: any) => (
+        <Button type="link" size="small" onClick={() => loadCustomerDetail(record.id)}>查看详情</Button>
       ),
     },
   ];
@@ -392,6 +408,56 @@ export default function CustomerList() {
           </Form.Item>
         </Form>
       </Modal>
+
+      {/* Customer Detail Drawer */}
+      <Drawer
+        title={selectedCustomer?.name || '客户详情'}
+        open={detailVisible}
+        onClose={() => { setDetailVisible(false); setSelectedCustomer(null); }}
+        width={560}
+      >
+        <Spin spinning={detailLoading}>
+          {selectedCustomer && (
+            <>
+              <Descriptions column={2} bordered size="small">
+                <Descriptions.Item label="客户名称" span={2}>{selectedCustomer.name}</Descriptions.Item>
+                <Descriptions.Item label="联系人">{selectedCustomer.contact_name || '-'}</Descriptions.Item>
+                <Descriptions.Item label="电话">{selectedCustomer.phone || '-'}</Descriptions.Item>
+                <Descriptions.Item label="邮箱" span={2}>{selectedCustomer.email || '-'}</Descriptions.Item>
+                <Descriptions.Item label="状态">
+                  <Tag color={statusColors[selectedCustomer.status]}>{statusLabels[selectedCustomer.status] || selectedCustomer.status}</Tag>
+                </Descriptions.Item>
+                <Descriptions.Item label="等级">
+                  <Avatar size="small" style={{ background: tierColors[selectedCustomer.tier] || '#999' }}>{selectedCustomer.tier}</Avatar>
+                </Descriptions.Item>
+                <Descriptions.Item label="行业">{selectedCustomer.industry || '-'}</Descriptions.Item>
+                <Descriptions.Item label="地区">{selectedCustomer.region || '-'}</Descriptions.Item>
+                <Descriptions.Item label="评分">{selectedCustomer.score || 0}</Descriptions.Item>
+                <Descriptions.Item label="来源">{selectedCustomer.source || '-'}</Descriptions.Item>
+                <Descriptions.Item label="地址" span={2}>{selectedCustomer.address || '-'}</Descriptions.Item>
+              </Descriptions>
+
+              {selectedCustomer.follow_ups?.length > 0 && (
+                <>
+                  <Divider />
+                  <h4>跟进记录</h4>
+                  <Timeline
+                    items={selectedCustomer.follow_ups.map((f: any) => ({
+                      dot: <ClockCircleOutlined />,
+                      children: (
+                        <div>
+                          <div style={{ fontWeight: 500 }}>{f.follow_up_type || '跟进'} — {f.created_at ? new Date(f.created_at).toLocaleDateString('zh-CN') : ''}</div>
+                          <div style={{ color: '#666', fontSize: 13 }}>{f.content || '-'}</div>
+                        </div>
+                      ),
+                    }))}
+                  />
+                </>
+              )}
+            </>
+          )}
+        </Spin>
+      </Drawer>
     </div>
   );
 }

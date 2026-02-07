@@ -40,18 +40,20 @@
 
 | 意图 | 状态 | 备注 |
 |------|------|------|
-| REQUIREMENTS 推敲 | 🔄 进行中 | 需求文档骨架已建立，待进一步推敲细化 |
-| DESIGN 推敲 | 🔄 进行中 | 架构文档骨架已建立，待进一步推敲细化 |
-| VERIFICATION 推敲 | 🔄 进行中 | TDD策略框架已建立，待进一步推敲细化 |
+| REQUIREMENTS 推敲 | ✅ 已完成 | Stage 1 REFINED (US=16, AC=35, NFR=3) |
+| DESIGN 推敲 | ✅ 已完成 | Stage 2 REFINED (VS=9, SD=1, DM=9) |
+| VERIFICATION 推敲 | ✅ 已完成 | Stage 3 REFINED (STRUCT=1, AICTXT=1, GOAL=9, SC=9) |
 
 > **状态说明**: ⬜ 待开始 → 🔄 进行中 → ✅ 已完成 | 🔒 未就绪（有前置依赖）
 
 ## 里程碑
-- **TBD**: 脚手架搭建完成
-- **TBD**: REQUIREMENTS推敲完成
-- **TBD**: DESIGN推敲完成
-- **TBD**: VERIFICATION推敲完成
+- **2026-02-05**: 脚手架搭建完成
+- **2026-02-05**: REQUIREMENTS推敲完成 (REFINED)
+- **2026-02-05**: DESIGN推敲完成 (REFINED)
+- **2026-02-05**: VERIFICATION推敲完成 (REFINED)
+- **2026-02-06**: ExecSpec 编译完成 (Post-Compile PASS)
+- **2026-02-06~07**: Session 4 执行 — Phase A 完成, Phase B 部分实现
 
 ---
 
-*最后更新: 2026-02-05 19:15:00*
+*最后更新: 2026-02-08 06:30:00*

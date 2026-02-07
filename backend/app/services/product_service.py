@@ -13,6 +13,7 @@ from typing import Optional, List, Tuple
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc, asc
+from sqlalchemy.orm import selectinload
 
 from app.models.product.models import Product, ProductCategory, ProductStatus, PricingModel, ProductVersion
 
@@ -80,7 +81,7 @@ class ProductService:
         SC-PROD-001: 销售查询产品目录
         AC-PROD-003: 上下架控制
         """
-        query = select(Product)
+        query = select(Product).options(selectinload(Product.category))
         count_query = select(Product)
         
         # Default: only show active products

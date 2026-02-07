@@ -33,15 +33,18 @@
 
 - **后端**: FastAPI + Python 3.11+ + SQLAlchemy 2.0 async + Pydantic 2.x
 - **前端**: React 18 + TypeScript 5.3 + Ant Design 5.12 + Vite 5
-- **数据库**: PostgreSQL 16 + Redis 7 (docker-compose)
+- **数据库**: PostgreSQL 16 + Redis 7 (本地安装)
 - **测试**: pytest + pytest-asyncio (后端) / vitest (前端)
 
 ## 快速开始
 
-### 1. 启动数据库
+### 1. 确认数据库
+
+PostgreSQL 和 Redis 为本地安装，确认服务在运行：
 
 ```bash
-docker-compose up -d
+pg_isready                        # PostgreSQL
+redis-cli ping                    # Redis
 ```
 
 ### 2. 安装依赖
@@ -69,18 +72,31 @@ python scripts/seed_complete.py       # 幂等种子数据 (可重复执行)
 ```bash
 # 开发模式 — 跳过认证，推荐日常开发使用
 ./start_all.sh --dev
-# 后端: http://localhost:8000  前端: http://localhost:3001
+# 或
+./start_dev.sh
 
 # 正常模式 — 需要 SMS 登录
 ./start_all.sh
-
-# 自动端口 — 端口被占用时使用
-./start_dev.sh
 
 # 手动启动
 cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
 cd frontend && npm run dev   # 默认 3000，端口占用会自动递增
 ```
+
+端口自动选择：后端 8000-8100，前端 3000-3100，启动后终端会显示实际端口。
+
+```bash
+# 停止所有服务
+./stop_all.sh
+```
+
+### 日志
+
+启动后日志在 `logs/` 目录：
+- `backend_console.log` — 后端 uvicorn 输出
+- `frontend_console.log` — 前端 vite 输出
+- `api.log` — API 请求日志
+- `error.log` — 错误日志
 
 ### 5. 运行测试
 

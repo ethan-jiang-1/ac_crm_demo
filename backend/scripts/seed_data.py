@@ -1,652 +1,427 @@
 #!/usr/bin/env python3
 """
-Database seed script for development environment.
+Seed data script with identifiable seed- prefix IDs.
 
 Usage:
-    cd backend && python scripts/seed_data.py
+    cd backend
+    python scripts/seed_data.py seed    # Insert seed data (idempotent)
+    python scripts/seed_data.py clean   # Remove all seed data
+    python scripts/seed_data.py reset   # Clean then seed
 
-This script creates sample data for testing:
-    - Product categories (tree structure)
-    - Products (various types and pricing models)
-    - Customers (different tiers and statuses)
-    - Follow-up records
+All seed data IDs start with 'seed-' for easy identification and cleanup.
+Customer source='SEED_DATA', descriptions contain [SEED] marker.
 """
 
 import asyncio
 import os
 import sys
-import uuid
-import json
 from datetime import datetime, timedelta
-from decimal import Decimal
 
-# Add backend to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy import select
+from sqlalchemy import text
 
 from app.core.config import settings
-from app.models.customer.models import Customer, FollowUpRecord, CustomerStatus, CustomerTier
-from app.models.product.models import ProductCategory, Product, ProductVersion, ProductStatus, PricingModel
-from app.models.quoting.models import Quote, QuoteItem, QuoteTemplate, QuoteStatus, QuoteItemType
 
-
-# Database URL for async
 DATABASE_URL = settings.DATABASE_URL.replace('postgresql://', 'postgresql+asyncpg://')
+NOW = datetime.utcnow()
 
 
-class DataSeeder:
-    """Database seeder for development data."""
-    
+class Seeder:
     def __init__(self):
         self.engine = create_async_engine(DATABASE_URL, echo=False)
-        self.async_session = sessionmaker(self.engine, class_=AsyncSession, expire_on_commit=False)
-        
-        # Store created IDs for relationships
-        self.category_ids = {}
-        self.product_ids = []
-        self.customer_ids = []
-        
+        self.async_session = sessionmaker(
+            self.engine, class_=AsyncSession, expire_on_commit=False
+        )
+        self.stats = {'created': 0, 'skipped': 0, 'errors': 0}
+
+    def log(self, msg, level="INFO"):
+        ts = datetime.now().strftime("%H:%M:%S")
+        pfx = {"OK": "+", "WARN": "!", "ERR": "X"}.get(level, " ")
+        print(f"[{ts}] [{pfx}] {msg}")
+
+    async def _exists(self, session, table, rid):
+        r = await session.execute(
+            text(f"SELECT 1 FROM {table} WHERE id = :id"), {"id": rid}
+        )
+        return r.scalar() is not None
+
+    async def _add(self, session, model_cls, data):
+        rid = data.get("id")
+        tbl = model_cls.__tablename__
+        if await self._exists(session, tbl, rid):
+            self.stats['skipped'] += 1
+            return None
+        try:
+            obj = model_cls(**data)
+            session.add(obj)
+            await session.flush()
+            self.stats['created'] += 1
+            return obj
+        except Exception as e:
+            self.log(f"Error {tbl} {rid}: {e}", "ERR")
+            self.stats['errors'] += 1
+            return None
+
+    # ── Categories ──────────────────────────────────────────────
+    async def _seed_categories(self, session):
+        from app.models.product.models import ProductCategory
+        self.log("Seeding categories...")
+        cats = [
+            {"id": "seed-cat-001", "name": "软件产品", "code": "SEED_SOFTWARE", "path": "/", "level": 0, "sort_order": 1},
+            {"id": "seed-cat-002", "name": "硬件产品", "code": "SEED_HARDWARE", "path": "/", "level": 0, "sort_order": 2},
+            {"id": "seed-cat-003", "name": "服务产品", "code": "SEED_SERVICE", "path": "/", "level": 0, "sort_order": 3},
+            {"id": "seed-cat-004", "name": "CRM系统", "code": "SEED_CRM", "path": "/SEED_SOFTWARE/", "level": 1, "parent_id": "seed-cat-001", "sort_order": 1},
+            {"id": "seed-cat-005", "name": "ERP系统", "code": "SEED_ERP", "path": "/SEED_SOFTWARE/", "level": 1, "parent_id": "seed-cat-001", "sort_order": 2},
+            {"id": "seed-cat-006", "name": "服务器设备", "code": "SEED_SERVER", "path": "/SEED_HARDWARE/", "level": 1, "parent_id": "seed-cat-002", "sort_order": 1},
+        ]
+        for c in cats:
+            c.update({"is_active": True, "created_at": NOW, "updated_at": NOW})
+            await self._add(session, ProductCategory, c)
+
+    # ── Products ────────────────────────────────────────────────
+    async def _seed_products(self, session):
+        from app.models.product.models import Product
+        self.log("Seeding products...")
+        prods = [
+            {"id": "seed-prod-001", "name": "智能CRM标准版", "code": "SEED-CRM-STD", "category_id": "seed-cat-004",
+             "product_type": "software", "pricing_model": "subscription", "base_price": 2999.0,
+             "description": "[SEED] 适合中小企业的CRM系统", "status": "active", "is_featured": True},
+            {"id": "seed-prod-002", "name": "智能CRM企业版", "code": "SEED-CRM-ENT", "category_id": "seed-cat-004",
+             "product_type": "software", "pricing_model": "subscription", "base_price": 9999.0,
+             "description": "[SEED] 大型企业级CRM解决方案", "status": "active", "is_featured": True},
+            {"id": "seed-prod-003", "name": "云ERP财务模块", "code": "SEED-ERP-FIN", "category_id": "seed-cat-005",
+             "product_type": "software", "pricing_model": "subscription", "base_price": 1999.0,
+             "description": "[SEED] 财务管理模块", "status": "active"},
+            {"id": "seed-prod-004", "name": "云ERP供应链模块", "code": "SEED-ERP-SCM", "category_id": "seed-cat-005",
+             "product_type": "software", "pricing_model": "subscription", "base_price": 3999.0,
+             "description": "[SEED] 供应链管理模块", "status": "active"},
+            {"id": "seed-prod-005", "name": "企业级应用服务器", "code": "SEED-SRV-001", "category_id": "seed-cat-006",
+             "product_type": "hardware", "pricing_model": "one_time", "base_price": 25000.0,
+             "description": "[SEED] 高性能企业级服务器", "status": "active"},
+            {"id": "seed-prod-006", "name": "数据存储服务器", "code": "SEED-SRV-002", "category_id": "seed-cat-006",
+             "product_type": "hardware", "pricing_model": "one_time", "base_price": 35000.0,
+             "description": "[SEED] 大容量存储服务器", "status": "active"},
+            {"id": "seed-prod-007", "name": "数字化转型咨询", "code": "SEED-SVC-CON", "category_id": "seed-cat-003",
+             "product_type": "service", "pricing_model": "one_time", "base_price": 80000.0,
+             "description": "[SEED] 数字化转型战略咨询服务", "status": "active"},
+            {"id": "seed-prod-008", "name": "7x24技术支持", "code": "SEED-SVC-SUP", "category_id": "seed-cat-003",
+             "product_type": "service", "pricing_model": "subscription", "base_price": 5000.0,
+             "description": "[SEED] 全年无休技术支持服务", "status": "draft"},
+        ]
+        for p in prods:
+            p.update({"version": "1.0.0", "currency": "CNY", "created_at": NOW, "updated_at": NOW})
+            await self._add(session, Product, p)
+
+    # ── Customers ───────────────────────────────────────────────
+    async def _seed_customers(self, session):
+        from app.models.customer.models import Customer
+        self.log("Seeding customers...")
+        custs = [
+            {"id": "seed-cust-001", "name": "华为技术有限公司", "contact_name": "张经理", "phone": "13800000001",
+             "email": "zhang@example.com", "industry": "科技/通信", "region": "深圳", "status": "signed",
+             "tier": "S", "score": 95.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-002", "name": "腾讯科技有限公司", "contact_name": "李总监", "phone": "13800000002",
+             "email": "li@example.com", "industry": "互联网", "region": "深圳", "status": "negotiating",
+             "tier": "S", "score": 92.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-003", "name": "字节跳动有限公司", "contact_name": "王经理", "phone": "13800000003",
+             "email": "wang@example.com", "industry": "互联网", "region": "北京", "status": "following",
+             "tier": "A", "score": 85.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-004", "name": "阿里巴巴集团", "contact_name": "赵经理", "phone": "13800000004",
+             "email": "zhao@example.com", "industry": "电商/科技", "region": "杭州", "status": "quoted",
+             "tier": "A", "score": 88.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-005", "name": "京东集团", "contact_name": "刘总监", "phone": "13800000005",
+             "email": "liu@example.com", "industry": "电商/物流", "region": "北京", "status": "negotiating",
+             "tier": "A", "score": 86.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-006", "name": "美团点评", "contact_name": "陈经理", "phone": "13800000006",
+             "email": "chen@example.com", "industry": "互联网/本地生活", "region": "北京", "status": "following",
+             "tier": "B", "score": 72.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-007", "name": "小米科技有限公司", "contact_name": "周经理", "phone": "13800000007",
+             "email": "zhou@example.com", "industry": "科技/消费电子", "region": "北京", "status": "following",
+             "tier": "B", "score": 75.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-008", "name": "网易有限公司", "contact_name": "吴经理", "phone": "13800000008",
+             "email": "wu@example.com", "industry": "互联网/游戏", "region": "杭州", "status": "quoted",
+             "tier": "B", "score": 70.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-009", "name": "知乎", "contact_name": "郑经理", "phone": "13800000009",
+             "email": "zheng@example.com", "industry": "互联网/内容", "region": "北京", "status": "potential",
+             "tier": "C", "score": 55.0, "source": "SEED_DATA"},
+            {"id": "seed-cust-010", "name": "B站（哔哩哔哩）", "contact_name": "钱经理", "phone": "13800000010",
+             "email": "qian@example.com", "industry": "互联网/视频", "region": "上海", "status": "potential",
+             "tier": "C", "score": 58.0, "source": "SEED_DATA"},
+        ]
+        for c in custs:
+            c.update({"created_at": NOW, "updated_at": NOW, "last_contact_at": NOW - timedelta(days=5)})
+            await self._add(session, Customer, c)
+
+    # ── Follow-ups ──────────────────────────────────────────────
+    async def _seed_follow_ups(self, session):
+        from app.models.customer.models import FollowUpRecord
+        self.log("Seeding follow-ups...")
+        types = ["phone", "visit", "email", "wechat"]
+        contents = [
+            "电话沟通产品需求，客户表现出浓厚兴趣",
+            "现场拜访，演示系统功能，客户反馈积极",
+            "邮件发送产品方案和报价，等待客户反馈",
+            "微信跟进，解答客户技术疑问",
+            "电话确认合作意向，准备签约事宜",
+        ]
+        idx = 1
+        for cid_num in range(1, 8):  # first 7 customers get follow-ups
+            cid = f"seed-cust-{cid_num:03d}"
+            for j in range(3):
+                fid = f"seed-foll-{idx:03d}"
+                await self._add(session, FollowUpRecord, {
+                    "id": fid, "customer_id": cid,
+                    "follow_up_type": types[j % 4],
+                    "content": f"[SEED] {contents[j % 5]}",
+                    "sales_id": f"sales-00{1 + (cid_num % 3)}",
+                    "created_at": NOW - timedelta(days=(3 - j) * 7),
+                })
+                idx += 1
+
+    # ── Quote Templates ─────────────────────────────────────────
+    async def _seed_quote_templates(self, session):
+        from app.models.quoting.models import QuoteTemplate
+        self.log("Seeding quote templates...")
+        tmpls = [
+            {"id": "seed-qt-001", "name": "标准软件报价", "code": "SEED_STD_SW",
+             "description": "[SEED] 标准软件产品报价模板", "title_template": "软件产品报价单",
+             "terms_template": "付款方式：合同签订后支付50%，验收后支付50%。\n交付周期：30个工作日。",
+             "default_valid_days": 30, "default_tax_rate": 6.0, "category": "软件", "is_active": True},
+            {"id": "seed-qt-002", "name": "硬件设备报价", "code": "SEED_STD_HW",
+             "description": "[SEED] 硬件设备报价模板", "title_template": "硬件设备报价单",
+             "terms_template": "付款方式：款到发货。\n保修期：3年质保。",
+             "default_valid_days": 15, "default_tax_rate": 13.0, "category": "硬件", "is_active": True},
+        ]
+        for t in tmpls:
+            await self._add(session, QuoteTemplate, t)
+
+    # ── Quotes + Items ──────────────────────────────────────────
+    async def _seed_quotes(self, session):
+        from app.models.quoting.models import Quote, QuoteItem
+        self.log("Seeding quotes...")
+        quotes = [
+            {"id": "seed-quote-001", "quote_number": "SEED-Q-2025-001", "customer_id": "seed-cust-001",
+             "customer_name": "华为技术有限公司", "customer_contact": "张经理", "customer_phone": "13800000001",
+             "title": "CRM企业版采购", "description": "[SEED] CRM企业版年度订阅",
+             "template_id": "seed-qt-001", "status": "accepted",
+             "subtotal": 119988.0, "tax_rate": 6.0, "tax_amount": 7199.28, "total_amount": 127187.28,
+             "valid_until": NOW + timedelta(days=30), "sales_id": "sales-001", "sales_name": "张销售"},
+            {"id": "seed-quote-002", "quote_number": "SEED-Q-2025-002", "customer_id": "seed-cust-002",
+             "customer_name": "腾讯科技有限公司", "customer_contact": "李总监", "customer_phone": "13800000002",
+             "title": "CRM+ERP整体方案", "description": "[SEED] CRM企业版+ERP财务模块",
+             "template_id": "seed-qt-001", "status": "sent",
+             "subtotal": 143976.0, "tax_rate": 6.0, "tax_amount": 8638.56, "total_amount": 152614.56,
+             "valid_until": NOW + timedelta(days=30), "sales_id": "sales-001", "sales_name": "张销售"},
+            {"id": "seed-quote-003", "quote_number": "SEED-Q-2025-003", "customer_id": "seed-cust-004",
+             "customer_name": "阿里巴巴集团", "customer_contact": "赵经理", "customer_phone": "13800000004",
+             "title": "服务器采购", "description": "[SEED] 企业级服务器采购",
+             "template_id": "seed-qt-002", "status": "draft",
+             "subtotal": 75000.0, "tax_rate": 13.0, "tax_amount": 9750.0, "total_amount": 84750.0,
+             "valid_until": NOW + timedelta(days=15), "sales_id": "sales-002", "sales_name": "李销售"},
+            {"id": "seed-quote-004", "quote_number": "SEED-Q-2025-004", "customer_id": "seed-cust-005",
+             "customer_name": "京东集团", "customer_contact": "刘总监", "customer_phone": "13800000005",
+             "title": "数字化转型咨询", "description": "[SEED] 数字化转型咨询服务",
+             "template_id": "seed-qt-001", "status": "sent",
+             "subtotal": 80000.0, "tax_rate": 6.0, "tax_amount": 4800.0, "total_amount": 84800.0,
+             "valid_until": NOW + timedelta(days=30), "sales_id": "sales-001", "sales_name": "张销售"},
+            {"id": "seed-quote-005", "quote_number": "SEED-Q-2025-005", "customer_id": "seed-cust-003",
+             "customer_name": "字节跳动有限公司", "customer_contact": "王经理", "customer_phone": "13800000003",
+             "title": "CRM标准版试用", "description": "[SEED] CRM标准版半年订阅",
+             "template_id": "seed-qt-001", "status": "expired",
+             "subtotal": 17994.0, "tax_rate": 6.0, "tax_amount": 1079.64, "total_amount": 19073.64,
+             "valid_until": NOW - timedelta(days=10), "sales_id": "sales-002", "sales_name": "李销售"},
+        ]
+        for q in quotes:
+            q.update({"currency": "CNY", "version": 1, "created_at": NOW - timedelta(days=20), "updated_at": NOW})
+            await self._add(session, Quote, q)
+
+        # Quote items
+        items = [
+            {"id": "seed-qi-001", "quote_id": "seed-quote-001", "product_id": "seed-prod-002",
+             "name": "智能CRM企业版(年)", "quantity": 12.0, "unit": "月", "unit_price": 9999.0,
+             "subtotal": 119988.0, "total": 119988.0, "sort_order": 1},
+            {"id": "seed-qi-002", "quote_id": "seed-quote-002", "product_id": "seed-prod-002",
+             "name": "智能CRM企业版(年)", "quantity": 12.0, "unit": "月", "unit_price": 9999.0,
+             "subtotal": 119988.0, "total": 119988.0, "sort_order": 1},
+            {"id": "seed-qi-003", "quote_id": "seed-quote-002", "product_id": "seed-prod-003",
+             "name": "云ERP财务模块(年)", "quantity": 12.0, "unit": "月", "unit_price": 1999.0,
+             "subtotal": 23988.0, "total": 23988.0, "sort_order": 2},
+            {"id": "seed-qi-004", "quote_id": "seed-quote-003", "product_id": "seed-prod-005",
+             "name": "企业级应用服务器", "quantity": 2.0, "unit": "台", "unit_price": 25000.0,
+             "subtotal": 50000.0, "total": 50000.0, "sort_order": 1},
+            {"id": "seed-qi-005", "quote_id": "seed-quote-003", "product_id": "seed-prod-006",
+             "name": "数据存储服务器", "quantity": 1.0, "unit": "台", "unit_price": 25000.0,
+             "subtotal": 25000.0, "total": 25000.0, "sort_order": 2},
+            {"id": "seed-qi-006", "quote_id": "seed-quote-004", "product_id": "seed-prod-007",
+             "name": "数字化转型咨询", "quantity": 1.0, "unit": "项", "unit_price": 80000.0,
+             "subtotal": 80000.0, "total": 80000.0, "sort_order": 1},
+            {"id": "seed-qi-007", "quote_id": "seed-quote-005", "product_id": "seed-prod-001",
+             "name": "智能CRM标准版(半年)", "quantity": 6.0, "unit": "月", "unit_price": 2999.0,
+             "subtotal": 17994.0, "total": 17994.0, "sort_order": 1},
+        ]
+        for it in items:
+            it.update({"item_type": "product", "created_at": NOW - timedelta(days=20)})
+            await self._add(session, QuoteItem, it)
+
+    # ── Orders + Items ──────────────────────────────────────────
+    async def _seed_orders(self, session):
+        from app.models.order.models import Order, OrderItem
+        self.log("Seeding orders...")
+        orders = [
+            {"id": "seed-ord-001", "order_number": "SEED-O-2025-001", "customer_id": "seed-cust-001",
+             "customer_name": "华为技术有限公司", "customer_contact": "张经理", "customer_phone": "13800000001",
+             "quote_id": "seed-quote-001", "title": "CRM企业版采购", "description": "[SEED] CRM企业版年度订阅",
+             "status": "completed", "payment_status": "paid",
+             "subtotal": 119988.0, "tax_rate": 6.0, "tax_amount": 7199.28, "total_amount": 127187.28,
+             "paid_amount": 127187.28, "remaining_amount": 0.0,
+             "sales_id": "sales-001", "sales_name": "张销售"},
+            {"id": "seed-ord-002", "order_number": "SEED-O-2025-002", "customer_id": "seed-cust-002",
+             "customer_name": "腾讯科技有限公司", "customer_contact": "李总监", "customer_phone": "13800000002",
+             "title": "CRM标准版采购", "description": "[SEED] CRM标准版年度订阅",
+             "status": "processing", "payment_status": "partial",
+             "subtotal": 35988.0, "tax_rate": 6.0, "tax_amount": 2159.28, "total_amount": 38147.28,
+             "paid_amount": 19000.0, "remaining_amount": 19147.28,
+             "sales_id": "sales-001", "sales_name": "张销售"},
+            {"id": "seed-ord-003", "order_number": "SEED-O-2025-003", "customer_id": "seed-cust-004",
+             "customer_name": "阿里巴巴集团", "customer_contact": "赵经理", "customer_phone": "13800000004",
+             "title": "服务器采购", "description": "[SEED] 企业级服务器采购",
+             "status": "confirmed", "payment_status": "pending",
+             "subtotal": 50000.0, "tax_rate": 13.0, "tax_amount": 6500.0, "total_amount": 56500.0,
+             "paid_amount": 0.0, "remaining_amount": 56500.0,
+             "sales_id": "sales-002", "sales_name": "李销售"},
+            {"id": "seed-ord-004", "order_number": "SEED-O-2025-004", "customer_id": "seed-cust-005",
+             "customer_name": "京东集团", "customer_contact": "刘总监", "customer_phone": "13800000005",
+             "title": "技术支持服务", "description": "[SEED] 7x24技术支持年度服务",
+             "status": "delivered", "payment_status": "paid",
+             "subtotal": 60000.0, "tax_rate": 6.0, "tax_amount": 3600.0, "total_amount": 63600.0,
+             "paid_amount": 63600.0, "remaining_amount": 0.0,
+             "sales_id": "sales-001", "sales_name": "张销售"},
+        ]
+        for o in orders:
+            o.update({"currency": "CNY", "created_at": NOW - timedelta(days=15), "updated_at": NOW})
+            await self._add(session, Order, o)
+
+        # Order items
+        oitems = [
+            {"id": "seed-oi-001", "order_id": "seed-ord-001", "product_id": "seed-prod-002",
+             "name": "智能CRM企业版(年)", "quantity": 12.0, "unit": "月", "unit_price": 9999.0,
+             "subtotal": 119988.0, "total": 119988.0, "delivered_quantity": 12.0, "sort_order": 1},
+            {"id": "seed-oi-002", "order_id": "seed-ord-002", "product_id": "seed-prod-001",
+             "name": "智能CRM标准版(年)", "quantity": 12.0, "unit": "月", "unit_price": 2999.0,
+             "subtotal": 35988.0, "total": 35988.0, "delivered_quantity": 6.0, "sort_order": 1},
+            {"id": "seed-oi-003", "order_id": "seed-ord-003", "product_id": "seed-prod-005",
+             "name": "企业级应用服务器", "quantity": 2.0, "unit": "台", "unit_price": 25000.0,
+             "subtotal": 50000.0, "total": 50000.0, "delivered_quantity": 0.0, "sort_order": 1},
+            {"id": "seed-oi-004", "order_id": "seed-ord-004", "product_id": "seed-prod-008",
+             "name": "7x24技术支持(年)", "quantity": 12.0, "unit": "月", "unit_price": 5000.0,
+             "subtotal": 60000.0, "total": 60000.0, "delivered_quantity": 12.0, "sort_order": 1},
+        ]
+        for oi in oitems:
+            oi.update({"created_at": NOW - timedelta(days=15)})
+            await self._add(session, OrderItem, oi)
+
+    # ── Payments ────────────────────────────────────────────────
+    async def _seed_payments(self, session):
+        from app.models.order.models import Payment
+        self.log("Seeding payments...")
+        pays = [
+            {"id": "seed-pay-001", "order_id": "seed-ord-001", "amount": 63593.64,
+             "method": "bank_transfer", "status": "completed",
+             "paid_at": NOW - timedelta(days=14), "payment_number": "SEED-PAY-001",
+             "notes": "[SEED] 首期付款50%"},
+            {"id": "seed-pay-002", "order_id": "seed-ord-001", "amount": 63593.64,
+             "method": "bank_transfer", "status": "completed",
+             "paid_at": NOW - timedelta(days=3), "payment_number": "SEED-PAY-002",
+             "notes": "[SEED] 尾款50%"},
+            {"id": "seed-pay-003", "order_id": "seed-ord-002", "amount": 19000.0,
+             "method": "bank_transfer", "status": "completed",
+             "paid_at": NOW - timedelta(days=10), "payment_number": "SEED-PAY-003",
+             "notes": "[SEED] 首期付款"},
+        ]
+        for p in pays:
+            p.update({"created_at": p.get("paid_at", NOW)})
+            await self._add(session, Payment, p)
+
+    # ── Main operations ─────────────────────────────────────────
     async def seed(self):
-        """Run all seeders."""
-        print("🌱 Starting database seeding...")
-        
+        self.log("=" * 50)
+        self.log("SEED DATA - Inserting seed- prefixed records")
+        self.log("=" * 50)
         async with self.async_session() as session:
-            async with session.begin():
+            try:
                 await self._seed_categories(session)
                 await self._seed_products(session)
                 await self._seed_customers(session)
                 await self._seed_follow_ups(session)
                 await self._seed_quote_templates(session)
-                
-        print("✅ Database seeding completed!")
-        print(f"   - Categories: {len(self.category_ids)}")
-        print(f"   - Products: {len(self.product_ids)}")
-        print(f"   - Customers: {len(self.customer_ids)}")
-        
-    async def _clear_existing_data(self, session: AsyncSession):
-        """Clear existing data."""
-        print("   Clearing existing data...")
-        
-        async with session.begin():
-            # Delete in order (respect foreign keys)
-            await session.execute(FollowUpRecord.__table__.delete())
-            await session.execute(ProductVersion.__table__.delete())
-            await session.execute(Product.__table__.delete())
-            await session.execute(ProductCategory.__table__.delete())
-            await session.execute(Customer.__table__.delete())
-        
-    async def _seed_categories(self, session: AsyncSession):
-        """Seed product categories with tree structure."""
-        print("   Seeding product categories...")
-        
-        categories_data = [
-            # Level 0 - Root categories
-            {"id": str(uuid.uuid4()), "name": "软件产品", "code": "SOFTWARE", "path": "/", "level": 0, "sort_order": 1},
-            {"id": str(uuid.uuid4()), "name": "硬件产品", "code": "HARDWARE", "path": "/", "level": 0, "sort_order": 2},
-            {"id": str(uuid.uuid4()), "name": "服务产品", "code": "SERVICE", "path": "/", "level": 0, "sort_order": 3},
-            
-            # Level 1 - Software subcategories
-            {"id": str(uuid.uuid4()), "name": "CRM系统", "code": "CRM", "path": None, "level": 1, "parent_code": "SOFTWARE"},
-            {"id": str(uuid.uuid4()), "name": "ERP系统", "code": "ERP", "path": None, "level": 1, "parent_code": "SOFTWARE"},
-            {"id": str(uuid.uuid4()), "name": "数据分析", "code": "ANALYTICS", "path": None, "level": 1, "parent_code": "SOFTWARE"},
-            
-            # Level 1 - Hardware subcategories
-            {"id": str(uuid.uuid4()), "name": "服务器", "code": "SERVER", "path": None, "level": 1, "parent_code": "HARDWARE"},
-            {"id": str(uuid.uuid4()), "name": "网络设备", "code": "NETWORK", "path": None, "level": 1, "parent_code": "HARDWARE"},
-            
-            # Level 1 - Service subcategories
-            {"id": str(uuid.uuid4()), "name": "咨询服务", "code": "CONSULTING", "path": None, "level": 1, "parent_code": "SERVICE"},
-            {"id": str(uuid.uuid4()), "name": "技术支持", "code": "SUPPORT", "path": None, "level": 1, "parent_code": "SERVICE"},
-            {"id": str(uuid.uuid4()), "name": "培训服务", "code": "TRAINING", "path": None, "level": 1, "parent_code": "SERVICE"},
-            
-            # Level 2 - CRM subcategories
-            {"id": str(uuid.uuid4()), "name": "标准版", "code": "CRM_STD", "path": None, "level": 2, "parent_code": "CRM"},
-            {"id": str(uuid.uuid4()), "name": "企业版", "code": "CRM_ENT", "path": None, "level": 2, "parent_code": "CRM"},
-            {"id": str(uuid.uuid4()), "name": "定制开发", "code": "CRM_CUSTOM", "path": None, "level": 2, "parent_code": "CRM"},
+                await self._seed_quotes(session)
+                await self._seed_orders(session)
+                await self._seed_payments(session)
+                await session.commit()
+            except Exception as e:
+                await session.rollback()
+                self.log(f"SEED FAILED: {e}", "ERR")
+                raise
+        self.log("-" * 50)
+        self.log(f"Created: {self.stats['created']}, Skipped: {self.stats['skipped']}, Errors: {self.stats['errors']}")
+        self.log("SEED COMPLETE", "OK")
+
+    async def clean(self):
+        self.log("=" * 50)
+        self.log("CLEAN - Removing all seed- prefixed records")
+        self.log("=" * 50)
+        # Delete in reverse FK order
+        tables = [
+            "payments", "order_items", "orders",
+            "quote_items", "quote_approvals", "quotes", "quote_templates",
+            "follow_up_records",
+            "customers",
+            "products", "product_categories",
         ]
-        
-        # First pass: create root categories
-        for data in categories_data:
-            if data["level"] == 0:
-                category = ProductCategory(
-                    id=data["id"],
-                    name=data["name"],
-                    code=data["code"],
-                    path=data["path"],
-                    level=data["level"],
-                    sort_order=data["sort_order"],
-                    is_active=True,
-                )
-                session.add(category)
-                self.category_ids[data["code"]] = data["id"]
-        
-        await session.flush()
-        
-        # Second pass: create subcategories with correct paths
-        for data in categories_data:
-            if data["level"] > 0:
-                parent_id = self.category_ids.get(data["parent_code"])
-                if parent_id:
-                    # Get parent path
-                    parent = await session.get(ProductCategory, parent_id)
-                    path = parent.get_full_path() if parent else "/"
-                    
-                    category = ProductCategory(
-                        id=data["id"],
-                        name=data["name"],
-                        code=data["code"],
-                        path=path,
-                        level=data["level"],
-                        parent_id=parent_id,
-                        sort_order=data.get("sort_order", 0),
-                        is_active=True,
-                    )
-                    session.add(category)
-                    self.category_ids[data["code"]] = data["id"]
-        
-        await session.flush()
-        
-    async def _seed_products(self, session: AsyncSession):
-        """Seed products."""
-        print("   Seeding products...")
-        
-        products_data = [
-            # CRM Products
-            {
-                "name": "智能CRM标准版",
-                "code": "CRM-STD-001",
-                "category_code": "CRM_STD",
-                "product_type": "software",
-                "pricing_model": PricingModel.SUBSCRIPTION.value,
-                "base_price": 2999.00,
-                "description": "适合中小企业的客户关系管理系统，包含客户管理、跟进记录、销售漏斗等核心功能。",
-                "status": ProductStatus.ACTIVE.value,
-                "is_featured": True,
-            },
-            {
-                "name": "智能CRM企业版",
-                "code": "CRM-ENT-001",
-                "category_code": "CRM_ENT",
-                "product_type": "software",
-                "pricing_model": PricingModel.SUBSCRIPTION.value,
-                "base_price": 9999.00,
-                "description": "大型企业级CRM解决方案，支持多团队、复杂权限、API集成等高级功能。",
-                "status": ProductStatus.ACTIVE.value,
-                "is_featured": True,
-            },
-            {
-                "name": "CRM定制开发服务",
-                "code": "CRM-CUS-001",
-                "category_code": "CRM_CUSTOM",
-                "product_type": "service",
-                "pricing_model": PricingModel.ONE_TIME.value,
-                "base_price": 50000.00,
-                "description": "根据企业需求进行CRM系统定制开发，包含需求分析、系统设计、开发实施、培训上线全流程。",
-                "status": ProductStatus.ACTIVE.value,
-            },
-            
-            # ERP Products
-            {
-                "name": "云ERP财务模块",
-                "code": "ERP-FIN-001",
-                "category_code": "ERP",
-                "product_type": "software",
-                "pricing_model": PricingModel.SUBSCRIPTION.value,
-                "base_price": 1999.00,
-                "description": "财务管理模块，支持总账、应收应付、财务报表等功能。",
-                "status": ProductStatus.ACTIVE.value,
-            },
-            {
-                "name": "云ERP供应链模块",
-                "code": "ERP-SCM-001",
-                "category_code": "ERP",
-                "product_type": "software",
-                "pricing_model": PricingModel.SUBSCRIPTION.value,
-                "base_price": 3999.00,
-                "description": "供应链管理模块，支持采购、库存、销售、物流等全流程管理。",
-                "status": ProductStatus.ACTIVE.value,
-            },
-            
-            # Analytics Products
-            {
-                "name": "商业智能分析平台",
-                "code": "BI-001",
-                "category_code": "ANALYTICS",
-                "product_type": "software",
-                "pricing_model": PricingModel.USAGE_BASED.value,
-                "base_price": 0.50,
-                "description": "基于使用量的数据分析平台，支持多数据源接入、可视化报表、AI预测分析。",
-                "status": ProductStatus.ACTIVE.value,
-                "is_featured": True,
-            },
-            
-            # Hardware Products
-            {
-                "name": "企业级应用服务器",
-                "code": "SRV-001",
-                "category_code": "SERVER",
-                "product_type": "hardware",
-                "pricing_model": PricingModel.ONE_TIME.value,
-                "base_price": 25000.00,
-                "description": "高性能企业级服务器，64核128G内存，适合大型应用部署。",
-                "status": ProductStatus.ACTIVE.value,
-            },
-            {
-                "name": "数据存储服务器",
-                "code": "SRV-002",
-                "category_code": "SERVER",
-                "product_type": "hardware",
-                "pricing_model": PricingModel.ONE_TIME.value,
-                "base_price": 35000.00,
-                "description": "大容量存储服务器，支持RAID10，10TB可用存储空间。",
-                "status": ProductStatus.INACTIVE.value,  # 缺货
-            },
-            
-            # Network Products
-            {
-                "name": "企业级防火墙",
-                "code": "NET-FW-001",
-                "category_code": "NETWORK",
-                "product_type": "hardware",
-                "pricing_model": PricingModel.ONE_TIME.value,
-                "base_price": 15000.00,
-                "description": "下一代防火墙，支持深度包检测、入侵防御、VPN等功能。",
-                "status": ProductStatus.ACTIVE.value,
-            },
-            
-            # Service Products
-            {
-                "name": "数字化转型咨询",
-                "code": "SVC-CON-001",
-                "category_code": "CONSULTING",
-                "product_type": "service",
-                "pricing_model": PricingModel.ONE_TIME.value,
-                "base_price": 80000.00,
-                "description": "为企业提供数字化转型战略规划、流程优化、系统选型等咨询服务。",
-                "status": ProductStatus.ACTIVE.value,
-            },
-            {
-                "name": "7x24技术支持服务",
-                "code": "SVC-SUP-001",
-                "category_code": "SUPPORT",
-                "product_type": "service",
-                "pricing_model": PricingModel.SUBSCRIPTION.value,
-                "base_price": 5000.00,
-                "description": "全年无休技术支持服务，15分钟响应，4小时现场到达。",
-                "status": ProductStatus.ACTIVE.value,
-            },
-            {
-                "name": "CRM系统培训",
-                "code": "SVC-TRN-001",
-                "category_code": "TRAINING",
-                "product_type": "service",
-                "pricing_model": PricingModel.ONE_TIME.value,
-                "base_price": 5000.00,
-                "description": "为期3天的CRM系统使用培训，包含系统操作、最佳实践、常见问题处理。",
-                "status": ProductStatus.ACTIVE.value,
-            },
-        ]
-        
-        for data in products_data:
-            category_id = self.category_ids.get(data.pop("category_code"))
-            
-            product = Product(
-                id=str(uuid.uuid4()),
-                category_id=category_id,
-                version="1.0.0",
-                currency="CNY",
-                display_order=0,
-                **data
-            )
-            session.add(product)
-            self.product_ids.append(product.id)
-            
-        await session.flush()
-        
-    async def _seed_customers(self, session: AsyncSession):
-        """Seed customers."""
-        print("   Seeding customers...")
-        
-        customers_data = [
-            # S-tier customers (Strategic)
-            {
-                "name": "华为技术有限公司",
-                "contact_name": "张经理",
-                "phone": "13800138001",
-                "email": "zhang@huawei.com",
-                "industry": "科技/通信",
-                "scale": "10000+",
-                "annual_revenue": "100亿+",
-                "region": "深圳",
-                "address": "深圳市龙岗区华为总部",
-                "status": CustomerStatus.SIGNED.value,
-                "source": "官网",
-                "score": 95.0,
-                "tier": CustomerTier.S.value,
-                "rfm_recency": 95.0,
-                "rfm_frequency": 90.0,
-                "rfm_monetary": 100.0,
-            },
-            {
-                "name": "腾讯科技（深圳）有限公司",
-                "contact_name": "李总监",
-                "phone": "13800138002",
-                "email": "li@tencent.com",
-                "industry": "互联网",
-                "scale": "10000+",
-                "annual_revenue": "500亿+",
-                "region": "深圳",
-                "address": "深圳市南山区腾讯大厦",
-                "status": CustomerStatus.NEGOTIATING.value,
-                "source": "展会",
-                "score": 92.0,
-                "tier": CustomerTier.S.value,
-                "rfm_recency": 90.0,
-                "rfm_frequency": 85.0,
-                "rfm_monetary": 100.0,
-            },
-            
-            # A-tier customers (Key accounts)
-            {
-                "name": "字节跳动有限公司",
-                "contact_name": "王经理",
-                "phone": "13800138003",
-                "email": "wang@bytedance.com",
-                "industry": "互联网",
-                "scale": "5000-10000",
-                "annual_revenue": "100亿+",
-                "region": "北京",
-                "address": "北京市海淀区中关村",
-                "status": CustomerStatus.FOLLOWING.value,
-                "source": "推荐",
-                "score": 85.0,
-                "tier": CustomerTier.A.value,
-                "rfm_recency": 85.0,
-                "rfm_frequency": 80.0,
-                "rfm_monetary": 90.0,
-            },
-            {
-                "name": "阿里巴巴（中国）有限公司",
-                "contact_name": "赵经理",
-                "phone": "13800138004",
-                "email": "zhao@alibaba.com",
-                "industry": "电商/科技",
-                "scale": "10000+",
-                "annual_revenue": "500亿+",
-                "region": "杭州",
-                "address": "杭州市余杭区阿里总部",
-                "status": CustomerStatus.QUOTED.value,
-                "source": "市场活动",
-                "score": 88.0,
-                "tier": CustomerTier.A.value,
-                "rfm_recency": 88.0,
-                "rfm_frequency": 75.0,
-                "rfm_monetary": 100.0,
-            },
-            {
-                "name": "京东集团",
-                "contact_name": "刘总监",
-                "phone": "13800138005",
-                "email": "liu@jd.com",
-                "industry": "电商/物流",
-                "scale": "10000+",
-                "annual_revenue": "1000亿+",
-                "region": "北京",
-                "address": "北京市大兴区京东总部",
-                "status": CustomerStatus.NEGOTIATING.value,
-                "source": "官网",
-                "score": 86.0,
-                "tier": CustomerTier.A.value,
-            },
-            
-            # B-tier customers (Regular)
-            {
-                "name": "美团点评",
-                "contact_name": "陈经理",
-                "phone": "13800138006",
-                "email": "chen@meituan.com",
-                "industry": "互联网/本地生活",
-                "scale": "5000-10000",
-                "annual_revenue": "100亿+",
-                "region": "北京",
-                "address": "北京市朝阳区美团总部",
-                "status": CustomerStatus.FOLLOWING.value,
-                "source": " cold call",
-                "score": 72.0,
-                "tier": CustomerTier.B.value,
-            },
-            {
-                "name": "滴滴出行科技有限公司",
-                "contact_name": "孙经理",
-                "phone": "13800138007",
-                "email": "sun@didiglobal.com",
-                "industry": "互联网/出行",
-                "scale": "5000-10000",
-                "annual_revenue": "50亿+",
-                "region": "北京",
-                "address": "北京市海淀区滴滴大厦",
-                "status": CustomerStatus.POTENTIAL.value,
-                "source": "展会",
-                "score": 68.0,
-                "tier": CustomerTier.B.value,
-            },
-            {
-                "name": "小米科技有限公司",
-                "contact_name": "周经理",
-                "phone": "13800138008",
-                "email": "zhou@xiaomi.com",
-                "industry": "科技/消费电子",
-                "scale": "10000+",
-                "annual_revenue": "200亿+",
-                "region": "北京",
-                "address": "北京市海淀区小米科技园",
-                "status": CustomerStatus.FOLLOWING.value,
-                "source": "推荐",
-                "score": 75.0,
-                "tier": CustomerTier.B.value,
-            },
-            {
-                "name": "网易（杭州）网络有限公司",
-                "contact_name": "吴经理",
-                "phone": "13800138009",
-                "email": "wu@corp.netease.com",
-                "industry": "互联网/游戏",
-                "scale": "5000-10000",
-                "annual_revenue": "80亿+",
-                "region": "杭州",
-                "address": "杭州市滨江区网易大厦",
-                "status": CustomerStatus.QUOTED.value,
-                "source": "官网",
-                "score": 70.0,
-                "tier": CustomerTier.B.value,
-            },
-            
-            # C-tier customers (Small)
-            {
-                "name": "知乎",
-                "contact_name": "郑经理",
-                "phone": "13800138010",
-                "email": "zheng@zhihu.com",
-                "industry": "互联网/内容",
-                "scale": "500-1000",
-                "annual_revenue": "10亿+",
-                "region": "北京",
-                "address": "北京市海淀区知乎大厦",
-                "status": CustomerStatus.POTENTIAL.value,
-                "source": "市场活动",
-                "score": 55.0,
-                "tier": CustomerTier.C.value,
-            },
-            {
-                "name": "B站（哔哩哔哩）",
-                "contact_name": "钱经理",
-                "phone": "13800138011",
-                "email": "qian@bilibili.com",
-                "industry": "互联网/视频",
-                "scale": "1000-5000",
-                "annual_revenue": "20亿+",
-                "region": "上海",
-                "address": "上海市杨浦区B站总部",
-                "status": CustomerStatus.POTENTIAL.value,
-                "source": "推荐",
-                "score": 58.0,
-                "tier": CustomerTier.C.value,
-            },
-            {
-                "name": "快手科技",
-                "contact_name": "冯经理",
-                "phone": "13800138012",
-                "email": "feng@kuaishou.com",
-                "industry": "互联网/短视频",
-                "scale": "1000-5000",
-                "annual_revenue": "30亿+",
-                "region": "北京",
-                "address": "北京市海淀区快手总部",
-                "status": CustomerStatus.LOST.value,
-                "source": " cold call",
-                "score": 45.0,
-                "tier": CustomerTier.C.value,
-            },
-            {
-                "name": "携程旅行网",
-                "contact_name": "许经理",
-                "phone": "13800138013",
-                "email": "xu@ctrip.com",
-                "industry": "互联网/旅游",
-                "scale": "1000-5000",
-                "annual_revenue": "40亿+",
-                "region": "上海",
-                "address": "上海市长宁区携程总部",
-                "status": CustomerStatus.POTENTIAL.value,
-                "source": "展会",
-                "score": 52.0,
-                "tier": CustomerTier.C.value,
-            },
-            {
-                "name": "拼多多",
-                "contact_name": "何经理",
-                "phone": "13800138014",
-                "email": "he@pinduoduo.com",
-                "industry": "电商",
-                "scale": "5000-10000",
-                "annual_revenue": "100亿+",
-                "region": "上海",
-                "address": "上海市长宁区拼多多总部",
-                "status": CustomerStatus.FOLLOWING.value,
-                "source": "官网",
-                "score": 65.0,
-                "tier": CustomerTier.C.value,
-            },
-        ]
-        
-        for data in customers_data:
-            # Set owner_id for some customers
-            if data["score"] >= 80:
-                data["owner_id"] = "sales-001"  # S/A tier assigned to senior sales
-            elif data["score"] >= 60:
-                data["owner_id"] = "sales-002"  # B tier
-            else:
-                data["owner_id"] = "sales-003"  # C tier
-                
-            customer = Customer(
-                id=str(uuid.uuid4()),
-                last_contact_at=datetime.utcnow() - timedelta(days=int(100 - data.get("rfm_recency", 50))),
-                **data
-            )
-            session.add(customer)
-            self.customer_ids.append(customer.id)
-            
-        await session.flush()
-        
-    async def _seed_follow_ups(self, session: AsyncSession):
-        """Seed follow-up records."""
-        print("   Seeding follow-up records...")
-        
-        follow_up_types = ["phone", "visit", "email", "wechat"]
-        
-        # Add follow-ups for customers
-        for i, customer_id in enumerate(self.customer_ids[:10]):  # Only for first 10 customers
-            num_follow_ups = 3 + (i % 5)  # 3-7 follow-ups per customer
-            
-            for j in range(num_follow_ups):
-                days_ago = (num_follow_ups - j) * 7  # Spread over time
-                
-                follow_up = FollowUpRecord(
-                    id=str(uuid.uuid4()),
-                    customer_id=customer_id,
-                    follow_up_type=follow_up_types[j % 4],
-                    content=f"第{j+1}次跟进：{'电话沟通产品需求，客户表现出浓厚兴趣。' if j % 4 == 0 else '邮件发送产品方案，等待客户反馈。' if j % 4 == 1 else '现场拜访，演示系统功能。' if j % 4 == 2 else '微信跟进，解答客户疑问。'}",
-                    sales_id=f"sales-00{1 + (i % 3)}",
-                    created_at=datetime.utcnow() - timedelta(days=days_ago),
-                )
-                session.add(follow_up)
-                
-        await session.flush()
-        
-    async def _seed_quote_templates(self, session: AsyncSession):
-        """Seed quote templates."""
-        print("   Seeding quote templates...")
-        
-        templates_data = [
-            {
-                "name": "标准软件报价",
-                "code": "STD_SOFTWARE",
-                "description": "标准软件产品报价模板",
-                "title_template": "软件产品报价单",
-                "terms_template": "付款方式：合同签订后支付50%，验收后支付50%。\n交付周期：30个工作日。",
-                "default_valid_days": 30,
-                "default_tax_rate": 6.0,
-                "category": "软件",
-                "items_template": [
-                    {"name": "软件许可费", "quantity": 1, "unit_price": 10000},
-                    {"name": "实施服务费", "quantity": 1, "unit_price": 5000},
-                ],
-            },
-            {
-                "name": "硬件设备报价",
-                "code": "STD_HARDWARE",
-                "description": "硬件设备报价模板",
-                "title_template": "硬件设备报价单",
-                "terms_template": "付款方式：款到发货。\n保修期：3年质保。",
-                "default_valid_days": 15,
-                "default_tax_rate": 13.0,
-                "category": "硬件",
-            },
-            {
-                "name": "服务咨询报价",
-                "code": "STD_SERVICE",
-                "description": "咨询服务报价模板",
-                "title_template": "服务报价单",
-                "terms_template": "付款方式：项目启动支付50%，中期支付30%，验收支付20%。",
-                "default_valid_days": 30,
-                "default_tax_rate": 6.0,
-                "category": "服务",
-            },
-        ]
-        
-        for data in templates_data:
-            template = QuoteTemplate(
-                id=str(uuid.uuid4()),
-                is_active=True,
-                **data
-            )
-            session.add(template)
-            
-        await session.flush()
-        
+        async with self.async_session() as session:
+            try:
+                for tbl in tables:
+                    try:
+                        r = await session.execute(
+                            text(f"DELETE FROM {tbl} WHERE id LIKE 'seed-%'")
+                        )
+                        if r.rowcount > 0:
+                            self.log(f"  {tbl}: deleted {r.rowcount} rows")
+                    except Exception:
+                        pass  # table may not exist
+                await session.commit()
+            except Exception as e:
+                await session.rollback()
+                self.log(f"CLEAN FAILED: {e}", "ERR")
+                raise
+        self.log("CLEAN COMPLETE", "OK")
+
+    async def reset(self):
+        await self.clean()
+        self.stats = {'created': 0, 'skipped': 0, 'errors': 0}
+        await self.seed()
+
     async def close(self):
-        """Close database connection."""
         await self.engine.dispose()
 
 
 async def main():
-    """Main entry point."""
-    seeder = DataSeeder()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "seed"
+    seeder = Seeder()
     try:
-        await seeder.seed()
+        if cmd == "seed":
+            await seeder.seed()
+        elif cmd == "clean":
+            await seeder.clean()
+        elif cmd == "reset":
+            await seeder.reset()
+        else:
+            print(f"Unknown command: {cmd}")
+            print("Usage: python seed_data.py [seed|clean|reset]")
+            sys.exit(1)
     finally:
         await seeder.close()
 
