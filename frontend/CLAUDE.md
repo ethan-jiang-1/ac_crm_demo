@@ -22,7 +22,7 @@ src/
 │   ├── products/ProductList.tsx    # ⚠️ 新建/上下架按钮无功能, 无错误提示
 │   ├── quotes/QuoteList.tsx        # ⚠️ 新建/查看按钮无功能, 有分页
 │   ├── orders/OrderList.tsx        # ⚠️ 新建/查看按钮无功能, 有分页
-│   ├── analytics/AnalyticsDashboard.tsx  # ❌ 所有 API 调用会 404 (double prefix bug)
+│   ├── analytics/AnalyticsDashboard.tsx  # ⚠️ 无错误提示, 无 loading state
 │   └── progress/Progress.tsx       # ✅ 静态展示页, 无 API 调用
 ├── components/
 │   ├── layout/Layout.tsx      # 导航栏, 用户信息, dev 模式标识
@@ -33,16 +33,9 @@ src/
     └── smoke.test.tsx         # 仅 2 个 trivial test (1+1=2)
 ```
 
-## Known Bugs (需修复)
+## Remaining Issues
 
-### 1. Analytics API double prefix (CRITICAL)
-`api.ts` 中 `analyticsApi` 所有路径写了完整的 `/api/v1/analytics/...`，但 axios instance 的 baseURL 已经是 `/api/v1`，导致实际请求变成 `/api/v1/api/v1/analytics/...` → 404。
-
-**修复**: `analyticsApi` 中所有路径去掉 `/api/v1` 前缀，改为 `/analytics/...`。
-
-其他 API 定义（authApi, customerApi, productApi, quoteApi, orderApi）路径正确。
-
-### 2. 非功能按钮
+### 1. 非功能按钮
 以下按钮/链接有 UI 但无实际功能：
 - `CustomerList.tsx` - "查看详情" 无 handler
 - `ProductList.tsx` - "新建产品"、"上架/下架" 无 handler
@@ -51,15 +44,18 @@ src/
 - `OrderList.tsx` - "新建订单" 链接到不存在的 `/orders/create`
 - `OrderList.tsx` - "查看" 无 handler
 
-### 3. 路由保护不一致
+### 2. 路由保护不一致
 `/` (Home) 未受保护但显示 dashboard 数据，`/dashboard` 受保护。应统一。
+
+### 3. 缺失页面
+无 finance/collections、risk alerts、sales pipeline 页面（后端 API 已有）。
 
 ## API Client (api.ts)
 
 Axios instance 配置：
-- `baseURL: '/api/v1'` — 所有请求自动加此前缀
+- `baseURL: '/api/v1'` — 所有请求自动加此前缀，endpoint 路径不要再写 `/api/v1`
 - Request interceptor: 从 localStorage 读 token 加到 Authorization header
-- Response interceptor: 401 时清除 token 跳转登录页
+- Response interceptor: 错误日志记录
 
 API 分组：`authApi`, `customerApi`, `productApi`, `quoteApi`, `orderApi`, `analyticsApi`
 
@@ -82,6 +78,8 @@ API 分组：`authApi`, `customerApi`, `productApi`, `quoteApi`, `orderApi`, `an
 - 常量定义（status 映射、颜色映射）
 - 通用工具函数（日期格式化、金额格式化）
 
-## Vite Proxy
+## Vite Config
 
-`vite.config.ts` 将 `/api` 代理到 `http://localhost:${BACKEND_PORT || 8000}`，支持通过环境变量 `BACKEND_PORT` 配置后端端口。
+- 默认端口 3000，`strictPort: false` 端口占用会自动递增
+- Proxy: `/api` → `http://localhost:${BACKEND_PORT || 8000}`
+- Path alias: `@/` → `src/`

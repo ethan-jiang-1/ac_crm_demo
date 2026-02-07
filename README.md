@@ -8,28 +8,33 @@
 .
 ├── backend/          # FastAPI 后端
 │   ├── app/         # 应用代码
-│   │   ├── api/     # API 路由
-│   │   ├── auth/    # 认证模块
-│   │   ├── core/    # 核心配置 (config, database)
-│   │   ├── models/  # 数据模型
-│   │   └── services/# 业务逻辑
-│   ├── tests/       # 测试
-│   └── alembic/     # 数据库迁移
-├── frontend/        # React 前端
-│   ├── src/         # 源代码
-│   └── src/test/    # 测试
-├── spec/            # 规范文档
-├── _sys/            # 系统文档
-└── _exec_specs/     # 执行规范
+│   │   ├── api/     # API 路由 (v1/)
+│   │   ├── auth/    # 认证模块 (SMS + JWT)
+│   │   ├── core/    # 核心配置 (config, database, security)
+│   │   ├── models/  # SQLAlchemy 数据模型
+│   │   ├── services/# 业务逻辑层
+│   │   └── middleware/ # 请求日志中间件
+│   ├── tests/       # pytest 测试
+│   ├── scripts/     # 建表、种子数据、诊断脚本
+│   └── alembic/     # 数据库迁移 (待生成)
+├── frontend/        # React + TypeScript 前端
+│   └── src/
+│       ├── pages/       # 页面组件
+│       ├── components/  # 通用组件
+│       ├── services/    # API 客户端 (axios)
+│       └── test/        # vitest 测试
+├── spec/            # 规范文档 (ASF 框架)
+├── docker-compose.yml  # PostgreSQL 16 + Redis 7
+├── start_all.sh     # 一键启动 (支持 --dev 跳过认证)
+└── start_dev.sh     # 一键启动 (自动选择端口)
 ```
 
 ## 技术栈
 
-- **后端**: FastAPI + Python 3.11+ + SQLAlchemy 2.0 + Pydantic 2.x
-- **前端**: React 18 + TypeScript 5.x + Ant Design 5.x
-- **数据库**: PostgreSQL 16
-- **缓存**: Redis 7
-- **测试**: pytest (后端) + vitest (前端)
+- **后端**: FastAPI + Python 3.11+ + SQLAlchemy 2.0 async + Pydantic 2.x
+- **前端**: React 18 + TypeScript 5.3 + Ant Design 5.12 + Vite 5
+- **数据库**: PostgreSQL 16 + Redis 7 (docker-compose)
+- **测试**: pytest + pytest-asyncio (后端) / vitest (前端)
 
 ## 快速开始
 
@@ -49,49 +54,54 @@ cd backend && python3 -m venv venv && source venv/bin/activate && pip install -r
 cd frontend && npm install
 ```
 
-### 3. 启动服务
+### 3. 初始化数据 (可选)
 
 ```bash
-# 开发模式（跳过认证，推荐日常开发使用）
-./start_all.sh --dev
-
-# 正常模式（需要登录）
-./start_all.sh
-
-# 自动端口选择（端口被占用时使用）
-./start_dev.sh
+cd backend && source venv/bin/activate
+python scripts/create_tables.py       # 建表
+python scripts/seed_enhanced.py       # 导入种子数据 (最全)
+# 或
+python scripts/seed_complete.py       # 幂等种子数据 (可重复执行)
 ```
 
-启动后访问：
-- 前端: http://localhost:3001
-- API 文档: http://localhost:8000/docs
-
-### 4. 运行测试
+### 4. 启动服务
 
 ```bash
-# 后端测试
+# 开发模式 — 跳过认证，推荐日常开发使用
+./start_all.sh --dev
+# 后端: http://localhost:8000  前端: http://localhost:3001
+
+# 正常模式 — 需要 SMS 登录
+./start_all.sh
+
+# 自动端口 — 端口被占用时使用
+./start_dev.sh
+
+# 手动启动
+cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
+cd frontend && npm run dev   # 默认 3000，端口占用会自动递增
+```
+
+### 5. 运行测试
+
+```bash
+# 后端
 cd backend && source venv/bin/activate && python -m pytest tests/ -v
 
-# 前端测试
+# 前端
 cd frontend && npm run test
 ```
 
-## 开发规范
-
-- **TDD**: 70/20/10 测试金字塔 (单元/集成/E2E)
-- **Traceability**: 所有代码文件需包含 TRACE 注释
-- **Git**: 提交信息需包含 SubPlan 引用
-
 ## 健康检查
 
-- 后端: http://localhost:8000/health
 - API 文档: http://localhost:8000/docs
+- 健康检查: http://localhost:8000/health
+- 系统诊断: `cd backend && python scripts/diagnose_system.py`
 
 ## 文档
 
-- [规范文档](spec/)
-- [执行规范](_exec_specs/_current/)
-- [系统文档](_sys/)
+- [规范文档](spec/) — 需求、设计、验证
+- [执行规范](_exec_specs/_current/) — 实施计划
 
 ---
 
