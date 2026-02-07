@@ -63,7 +63,7 @@ Policy Actions Table:
 | GOAL-AUTH-001 | `_subplans_slices/VS-AUTH-001/` | completed ✅ | 20/20 tests, 73% coverage |
 | GOAL-CUST-001 | `_subplans_slices/VS-CUST-001/` | completed (tech debt) ✅ | 5/10 tests, async 测试待修 |
 | GOAL-PROD-001 | `_subplans_slices/VS-PROD-001/` | completed (tech debt) ✅ | 6/17 tests, async 测试待修 |
-| GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | in_progress (~60%) | 前端详情+新建已补, 缺定价引擎/PDF/测试 |
+| GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | in_progress (~75%) | R2 PricingEngine+R6 Tests 完成, 缺 PDF/分享/版本对比 |
 | GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | in_progress (~45%) | 订单详情已补, 缺 Opportunity+AI |
 | GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed (tech debt) ✅ | 前端 RiskDashboard 已补 |
 | GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed (tech debt) ✅ | 前端 FinanceDashboard 已补 |
@@ -83,7 +83,7 @@ Policy Actions Table:
 | WS01_AUTH | GOAL-AUTH-001 | US-AUTH-001 | SC-AUTH-001 | ✅ | 无 | - | completed |
 | WS02_CUST | GOAL-CUST-001 | US-CUST-001,002 | SC-CUST-001 | ✅ | async 测试 tech debt | 修复测试基础设施 | completed (tech debt) |
 | WS03_PROD | GOAL-PROD-001 | US-PROD-001 | SC-PROD-001 | ✅ | async 测试 tech debt | 修复测试基础设施 | completed (tech debt) |
-| WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ⚠️ | 前端详情+新建已补, 仍缺定价引擎/PDF/测试 | 补测试 | in_progress (60%) |
+| WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ⚠️ | R1-R6完成, 缺PDF/分享/版本对比 | 补AC-QUOT-005,006 | in_progress (75%) |
 | WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ⚠️ | 订单详情已补, 缺 Opportunity 模型/AI 预测/提醒 | 补模型+前端 | in_progress (45%) |
 | WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 已补 | 补测试 | completed (tech debt) |
 | WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
@@ -175,16 +175,25 @@ Evidence:
   - 核心功能覆盖: AC-PROD-001~004
 Blocker: None (tech debt documented); Next: WS04_QUOT (报价模块)
 
-### WS04_QUOT (VS-QUOT-001) — Status: in_progress (~45%)
+### WS04_QUOT (VS-QUOT-001) — Status: in_progress (~75%)
 Evidence:
-  - Git commits: 593f642 (后端), 826f8d6 (前端), 8dfa429 (路由修复)
-  - 数据模型: Quote, QuoteItem, QuoteTemplate, QuoteApproval ✅
-  - CRUD + Workflow API: 14+ endpoints (create/list/detail/submit/approve/reject/send/accept/decline/pdf/share) ✅
-  - 服务层: QuoteService ✅
-  - 前端: QuoteList.tsx 列表页 ⚠️ (新建/查看按钮无功能)
-  - 自动化测试: ❌ 无
-  - 缺口: 定价引擎(pricing_engine.py), PDF 导出实现, 分享链接, 前端创建/详情页, 全部测试
-Blocker: None; Next: 补前端页面 + 测试
+  - Git commits: 593f642 (后端), 826f8d6 (前端), 8dfa429 (路由修复), d5a53a3 (前端Drawer+Modal)
+  - DRY Guard: 完成 — Models/API/Service 已有, PricingEngine+Tests 为 NEW
+  - Round 1 (Models): ✅ Quote, QuoteItem, QuoteTemplate, QuoteApproval
+  - Round 2 (Pricing Engine): ✅ pricing_engine.py
+    * 四种计费模型: one_time/subscription/usage_based/hybrid (AC-QUOT-001~004)
+    * 阶梯定价 (PriceTier), 批量折扣 (DiscountRule), 封顶金额
+    * 混合模式分别计算各组件
+  - Round 3 (Quote Service): ✅ quote_service.py (已有)
+  - Round 4 (API): ✅ quoting.py (已有, 14+ endpoints)
+  - Round 5 (Frontend): ✅ QuoteList.tsx (详情Drawer + 新建Modal)
+  - Round 6 (Tests): ✅ test_pricing_engine.py — 13/13 passed, 97% coverage
+    * AC-QUOT-001: 一次性采购 + 阶梯折扣 ✅
+    * AC-QUOT-002: SaaS订阅 + 用户数分级定价 ✅
+    * AC-QUOT-003: 用量计费 + 封顶 ✅
+    * AC-QUOT-004: 混合模式 + 分别折扣 ✅
+  - 缺口: PDF导出实现(AC-QUOT-005), 分享链接(AC-QUOT-005), 版本对比(AC-QUOT-006)
+Blocker: None; Next: PDF导出 + 分享链接
 
 ### WS05_SALE (VS-SALE-001) — Status: in_progress (~35%)
 Evidence:

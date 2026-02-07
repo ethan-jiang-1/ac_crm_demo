@@ -7,7 +7,7 @@
 | WS01_AUTH | completed | - | - | Git: ca2de29→fa55a4b; 20/20 tests | N/A | PS |
 | WS02_CUST | completed (tech debt) | - | 修复 async 测试 | Git: f57fb8d→d64683b; 5/10 tests | async test infra | PS |
 | WS03_PROD | completed (tech debt) | - | 修复 async 测试 | Git: 6089c79, c66e0f0; 6/17 tests | async test infra | PS |
-| WS04_QUOT | in_progress (60%) | 前端详情+新建已补 | 补测试+定价引擎 | Git: 593f642, 826f8d6, d5a53a3 | N/A | PS |
+| WS04_QUOT | in_progress (75%) | R2 PricingEngine + R6 Tests done | 补 PDF/分享/版本对比 | Git: 593f642→d5a53a3 + 本次 | N/A | PS |
 | WS05_SALE | in_progress (45%) | 订单详情已补 | 评估 Opportunity 模型 | Git: 944c0f0, 02d98c3, d5a53a3 | N/A | PS |
 | WS06_RISK | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
 | WS07_FIN | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
@@ -23,3 +23,4 @@
 - 2026-02-08: WS04_QUOT 前端详情Drawer+新建Modal 补齐 (Git: d5a53a3)
 - 2026-02-08: WS05_SALE 订单详情Drawer 补齐 (Git: d5a53a3)
 - 2026-02-08: WS08_REPT 分析仪表盘增强 — 客户分布+产品表现+错误处理
+- 2026-02-08: WS04_QUOT R2 PricingEngine 实现 (4种计费模型+阶梯定价+折扣) + R6 Tests 13/13 passed 97% cov
