@@ -11,7 +11,7 @@
 | WS05_SALE | in_progress (45%) | 订单详情已补 | 评估 Opportunity 模型 | Git: 944c0f0, 02d98c3, d5a53a3 | N/A | PS |
 | WS06_RISK | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
 | WS07_FIN | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
-| WS08_REPT | in_progress (50%) | 基础分析 | 补 AI 洞察+高管仪表盘 | Git: c5d2830, 61f9b4b | N/A | PS |
+| WS08_REPT | in_progress (65%) | 分析仪表盘增强 | 补 AI 洞察 | Git: c5d2830, 61f9b4b + 本次 | N/A | PS |
 | WS09_MOBILE | pending | - | 待启动 | - | WS01 | PS |
 | WS10_INTEG1 | skipped | - | 补做或合并到 FINAL | Phase A 完成但未验证 | N/A | PS |
 | WS11_INTEG_F | pending | - | 待全部完成 | - | ALL | PS |
@@ -22,3 +22,4 @@
 - 2026-02-08: WS07_FIN 前端 FinanceDashboard 补齐 (Git: 0ceb9a5)
 - 2026-02-08: WS04_QUOT 前端详情Drawer+新建Modal 补齐 (Git: d5a53a3)
 - 2026-02-08: WS05_SALE 订单详情Drawer 补齐 (Git: d5a53a3)
+- 2026-02-08: WS08_REPT 分析仪表盘增强 — 客户分布+产品表现+错误处理
