@@ -183,6 +183,34 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               >
                 📊 数据分析
               </Link>
+              <Link
+                to="/risk"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname === '/risk' ? '#1976d2' : '#333',
+                  background: location.pathname === '/risk' ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname === '/risk' ? 'bold' : 'normal',
+                  borderLeft: location.pathname === '/risk' ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                风险预警
+              </Link>
+              <Link
+                to="/finance"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname === '/finance' ? '#1976d2' : '#333',
+                  background: location.pathname === '/finance' ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname === '/finance' ? 'bold' : 'normal',
+                  borderLeft: location.pathname === '/finance' ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                财务应收
+              </Link>
             </>
           )}
 

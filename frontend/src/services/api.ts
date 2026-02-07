@@ -192,4 +192,35 @@ export const analyticsApi = {
   getProductReport: (format = 'json', params?: any) => api.get(`/analytics/reports/products?format=${format}`, { params }),
 };
 
+// Risk API
+export const riskApi = {
+  getHealthScore: (customerId: string) => api.get(`/risk/health-scores/${customerId}`),
+  recalculate: (customerId: string) => api.post(`/risk/health-scores/${customerId}/recalculate`),
+  getHealthSummary: () => api.get('/risk/health-scores'),
+  getAtRisk: (params?: any) => api.get('/risk/health-scores/at-risk', { params }),
+  getAlerts: (params?: any) => api.get('/risk/alerts', { params }),
+  getAlert: (id: string) => api.get(`/risk/alerts/${id}`),
+  createAlert: (data: any) => api.post('/risk/alerts', data),
+  acknowledgeAlert: (id: string) => api.post(`/risk/alerts/${id}/acknowledge`),
+  resolveAlert: (id: string, data?: any) => api.post(`/risk/alerts/${id}/resolve`, data),
+  runDetection: () => api.post('/risk/alerts/run-detection'),
+  getAlertDashboard: () => api.get('/risk/alerts/dashboard'),
+};
+
+// Finance API
+export const financeApi = {
+  getReceivablesAging: () => api.get('/finance/receivables/aging'),
+  getReceivablesByCustomer: (params?: any) => api.get('/finance/receivables/by-customer', { params }),
+  getReceivablesBySales: (params?: any) => api.get('/finance/receivables/by-sales', { params }),
+  getPlanVsActual: (params?: any) => api.get('/finance/receivables/plan-vs-actual', { params }),
+  getForecast: (params?: any) => api.get('/finance/receivables/forecast', { params }),
+  getCollectionTasks: (params?: any) => api.get('/finance/collection-tasks', { params }),
+  createCollectionTask: (data: any) => api.post('/finance/collection-tasks', data),
+  updateCollectionTask: (id: string, data: any) => api.patch(`/finance/collection-tasks/${id}`, data),
+  processReminders: () => api.post('/finance/collection-tasks/process-reminders'),
+  getCollectionDashboard: () => api.get('/finance/collection-tasks/dashboard'),
+  getReminders: (params?: any) => api.get('/finance/reminders', { params }),
+  markReminderRead: (id: string) => api.post(`/finance/reminders/${id}/read`),
+};
+
 export default api;

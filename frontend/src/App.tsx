@@ -8,6 +8,8 @@ import ProductList from './pages/products/ProductList';
 import QuoteList from './pages/quotes/QuoteList';
 import OrderList from './pages/orders/OrderList';
 import AnalyticsDashboard from './pages/analytics/AnalyticsDashboard';
+import RiskDashboard from './pages/risk/RiskDashboard';
+import FinanceDashboard from './pages/finance/FinanceDashboard';
 
 // Protected route component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -66,13 +68,29 @@ function App() {
               </ProtectedRoute>
             } 
           />
-          <Route 
-            path="/analytics" 
+          <Route
+            path="/analytics"
             element={
               <ProtectedRoute>
                 <AnalyticsDashboard />
               </ProtectedRoute>
-            } 
+            }
+          />
+          <Route
+            path="/risk"
+            element={
+              <ProtectedRoute>
+                <RiskDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/finance"
+            element={
+              <ProtectedRoute>
+                <FinanceDashboard />
+              </ProtectedRoute>
+            }
           />
         </Routes>
       </Layout>
