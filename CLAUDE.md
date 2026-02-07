@@ -4,95 +4,81 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-B2B CRM system for software integrators with distributed sales team management. Features customer management, product catalog, quoting, order management, finance tracking, risk management, analytics, and AI-powered sales assistance.
+B2B CRM system for software integrators (面向软件集成商). Monolithic FastAPI backend + React frontend. Spec uses ASF (Agentic Spec Forge) framework, spec is 100% complete but implementation is ~60%.
 
 ## Commands
 
-### Database
 ```bash
-docker-compose up -d    # Start PostgreSQL and Redis
-docker-compose down     # Stop database services
-```
+# Database
+docker-compose up -d              # Start PostgreSQL 16 + Redis 7
+docker-compose down               # Stop
 
-### Development
-```bash
-./start_all.sh          # Start both servers (requires login)
-./start_all.sh --dev    # Start both servers (skip auth, dev mode)
-./start_dev.sh          # Start both with auto port selection
-
-# Or manually:
-cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
-cd frontend && npm run dev
-```
-
-### Install Dependencies
-```bash
+# Install
 cd backend && python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
 cd frontend && npm install
-```
 
-### Testing
-```bash
-# Backend (pytest)
-make test-backend                              # Run all backend tests
-cd backend && source venv/bin/activate && python -m pytest tests/test_customer.py -v  # Single file
-cd backend && source venv/bin/activate && python -m pytest tests/test_customer.py::test_create_customer -v  # Single test
-cd backend && source venv/bin/activate && python -m pytest -m unit  # Run by marker (unit/integration/e2e/slow)
+# Run (recommended)
+./start_all.sh --dev              # Both servers, skip auth (dev mode)
+./start_all.sh                    # Both servers, requires login
+./start_dev.sh                    # Both servers, auto port selection
 
-# Frontend (vitest)
-make test-frontend                             # Run all frontend tests
-cd frontend && npm run test:watch              # Watch mode
-cd frontend && npx vitest run src/test/App.test.tsx  # Single file
-```
+# Run (manual)
+cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
+cd frontend && npm run dev
 
-### Linting & Type Checking
-```bash
-cd frontend && npm run lint                    # ESLint
-cd frontend && npm run type-check              # TypeScript check
+# Test
+cd backend && source venv/bin/activate && python -m pytest tests/ -v
+cd backend && source venv/bin/activate && python -m pytest tests/test_customer.py -v          # single file
+cd backend && source venv/bin/activate && python -m pytest tests/test_customer.py::TestX -v   # single test
+cd backend && source venv/bin/activate && python -m pytest -m unit                            # by marker
+cd frontend && npm run test                   # all
+cd frontend && npx vitest run src/test/X.tsx  # single file
+
+# Lint
+cd frontend && npm run lint && npm run type-check
+
+# Seed data
+cd backend && source venv/bin/activate && python scripts/seed_enhanced.py   # most complete seed
+cd backend && source venv/bin/activate && python scripts/seed_complete.py   # idempotent seed
 ```
 
 ## Architecture
 
-### Backend (FastAPI + SQLAlchemy)
 ```
-backend/app/
-├── api/v1/        # FastAPI routers (customer, product, quoting, order, finance, risk, analytics)
-├── services/      # Business logic layer
-├── models/        # SQLAlchemy ORM models
-├── core/          # Config, database, security, logging
-├── auth/          # SMS-based authentication
-└── middleware/    # Request/response logging
+Frontend (React 18 + TS + Ant Design + Vite)
+  ↓ HTTP/REST (axios, baseURL=/api/v1)
+Backend (FastAPI + Pydantic 2.x)
+  ↓ SQLAlchemy 2.0 async (asyncpg)
+PostgreSQL 16 + Redis 7 (docker-compose)
 ```
 
-### Frontend (React + TypeScript)
-```
-frontend/src/
-├── pages/         # Page components (Login, Dashboard, Customers, Products, Quotes, Orders, Analytics)
-├── components/    # Reusable components (Layout, DiagnosticPanel)
-├── services/      # API client (axios) and diagnostics
-└── utils/         # Utility functions
-```
+Backend layering: `api/v1/ routers` → `services/` → `models/` (SQLAlchemy ORM) → `core/` (config, db, security)
 
-### Data Flow
-Frontend (React) → HTTP/REST → Backend API (FastAPI) → SQLAlchemy ORM → PostgreSQL + Redis cache
+## Critical Known Bugs
 
-### API Base URL
-`/api/v1` - All endpoints prefixed with this path. API docs at http://localhost:8000/docs
+1. **Frontend analytics API double prefix** - `api.ts` 中 `analyticsApi` 的路径已包含 `/api/v1/` 前缀，但 axios baseURL 也是 `/api/v1`，导致所有 analytics 请求 404
+2. **Backend import errors** - `customer_service.py` 用了 `timezone` 但未 import；`reports.py` 用了 `select()` 但未 import
+3. **Finance/Risk routes User model mismatch** - `finance.py` 和 `risk.py` import 的 `User` 是 Pydantic model，调用了不存在的 `has_permission()` 和 `is_admin`
+4. **Status mapping inconsistency** - Backend customer status 用 `lead`，Frontend 期望 `potential`
+
+## Spec vs Implementation Gaps
+
+- **Opportunity/商机 model** - spec 定义了但完全未实现，sales pipeline 缺失
+- **Alembic migrations** - `alembic/versions/` 为空，schema 靠 `create_all()` 创建
+- **Frontend tests** - 仅 2 个 smoke test，几乎无覆盖
+- **缺失的前端页面** - 无 finance/collections、risk alerts、sales pipeline 页面
+- **非功能按钮** - ProductList 新建/上下架、QuoteList/OrderList 查看/新建 均无实际功能
+- **Zustand** - 已安装但未使用，无全局状态管理
+- **ESLint config** - 有依赖但无配置文件
 
 ## Key Patterns
 
-### Traceability
-All code files include `TRACE` comments linking to requirements. Git commits reference SubPlan IDs.
+- **Traceability**: 代码文件包含 `TRACE` 注释链接到需求，git commit 引用 SubPlan ID
+- **Auth**: SMS 验证码登录 → JWT (HS256)，RBAC 权限控制。`SKIP_AUTH=true` 可跳过认证
+- **Test markers**: `@pytest.mark.unit`, `@pytest.mark.integration`, `@pytest.mark.e2e`, `@pytest.mark.slow`
+- **Env config**: `backend/.env` 配置 `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ENV`
 
-### Authentication
-SMS-based login with JWT tokens (HS256). Role-based access control (RBAC).
+## Subdirectory CLAUDE.md
 
-### Testing Strategy
-70/20/10 test pyramid (unit/integration/E2E). Markers: `@pytest.mark.unit`, `@pytest.mark.integration`, `@pytest.mark.e2e`, `@pytest.mark.slow`
-
-### Environment
-Configuration via `.env` file. Key variables: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ENV` (dev/prod).
-
-## Known Issues
-
-Async testing infrastructure has issues with asyncpg connection pools and TestClient. See `TECH_DEBT_TESTING.md` for details.
+- `backend/CLAUDE.md` - 后端详细指南（模型关系、服务层、API 路由、已知 bug）
+- `frontend/CLAUDE.md` - 前端详细指南（页面状态、API 调用、组件、已知 bug）
