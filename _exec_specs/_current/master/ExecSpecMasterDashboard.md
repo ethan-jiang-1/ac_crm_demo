@@ -2,9 +2,9 @@
 
 ## Progress Snapshot（唯一实时更新区）
 
-### Current Status — Phase C in_progress
-Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 209/209 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
-Blocker: N/A; Next: WS11_INTEGRATION_FINAL
+### Current Status — Phase C completed
+Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 228/228 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL); WS11 INTEGRATION_FINAL completed (full regression + E2E, report `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`, coverage 65% < 70 target)
+Blocker: N/A; Next: Handoff / Ops (coverage uplift backlog)
 
 ## Inspection Summary
 - Gate A/B/C: PENDING（Evidence: TBD after Step 14）
@@ -71,8 +71,8 @@ Policy Actions Table:
 | GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md` |
 
 ## Verification Assets / Metrics（可选扩展）
-- Tests ready: backend 209/209 passed (2026-02-08); AUTH 20/20; QUOT 17/17; WS05 10/10; WS08 5/5; RISK/FIN partial
-- Coverage trend: AUTH 73%, others TBD
+- Tests ready: backend 228/228 passed (2026-02-08); AUTH 20/20; QUOT 17/17; WS05 10/10; WS08 5/5; WS11 E2E + workflows
+- Coverage trend: overall 65% (below 70 target)
 - Evidence pointer: See Progress Snapshot
 - Tech debt: NONE (async 测试基础设施已修复，CUST/PROD)
 
@@ -90,7 +90,7 @@ Policy Actions Table:
 | WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ✅ | 无 | - | completed |
 | WS09_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ✅ | 无 | - | completed |
 | WS10_INTEGRATION_PHASE1 | N/A | N/A | N/A | ⚠️ | Phase A 完成但未执行集成检查 | 执行集成验证 | skipped |
-| WS11_INTEGRATION_FINAL | N/A | N/A | N/A | ❌ | 未开始 | - | pending |
+| WS11_INTEGRATION_FINAL | N/A | N/A | N/A | ✅ | Coverage 65% (<70) | - | completed (tech debt) |
 
 ## Inspection Summary
 - Gate A (Planning 工件完整性): ✅ PASS
@@ -275,6 +275,14 @@ Evidence:
   - 直接进入了 Phase B 功能开发
   - 需要补做: 端到端验证 (登录→创建客户→查看产品)
 Blocker: None; Next: 已确认合并到 INTEGRATION_FINAL（HITL 2026-02-08）
+
+### WS11_INTEGRATION_FINAL — Status: completed (tech debt) ✅
+Evidence:
+  - Full regression: backend 228/228 passed (2026-02-08)
+  - Frontend: test + lint + type-check passed; Playwright E2E passed
+  - Report: `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`
+  - Coverage: 65% (<70 target) recorded as tech debt
+Blocker: None; Next: Handoff / Ops + coverage uplift backlog
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）

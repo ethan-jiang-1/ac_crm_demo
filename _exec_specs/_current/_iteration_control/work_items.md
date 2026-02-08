@@ -14,7 +14,7 @@
 | WS08_REPT | completed ✅ | Round 1-3 完成 | WS09_MOBILE | Git: c5d2830, 61f9b4b, d77abbf | N/A | PS |
 | WS09_MOBILE | completed ✅ | Round 1-3 完成 | WS10_INTEGRATION_FINAL | Git: 8999609 | N/A | PS |
 | WS10_INTEG1 | skipped | - | 补做或合并到 FINAL | Phase A 完成但未验证 | N/A | PS |
-| WS11_INTEG_F | pending | - | 待全部完成 | - | ALL | PS |
+| WS11_INTEG_F | completed (tech debt) ✅ | Round 1-4 完成 | Handoff + Coverage uplift | Report: `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md` | Coverage 65% (<70) | PS |
 
 ## Snapshots (append-only; short)
 - 2026-02-08: 状态同步 — 发现 WS04-WS08 代码已实现但追踪未更新, 补录实际进度
@@ -35,3 +35,5 @@
 - 2026-02-08: WS08_REPT 完结 — AI 洞察 + 排行榜 + 雷达图 + tests (Git: d77abbf; Report: `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`)
 - 2026-02-08: [START] VS-MOBILE-001 — DRY Guard 完成，确认 NEW_IMPLEMENTATION (PWA/外勤功能)
 - 2026-02-08: WS09_MOBILE 完结 — 移动外勤功能 + tests (Git: 8999609; Report: `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`)
+- 2026-02-08: [START] WS11_INTEGRATION_FINAL — DRY Guard Delta: Keep=existing unit/api/integration tests | Add=backend e2e + frontend Playwright harness + full regression run
+- 2026-02-08: WS11_INTEGRATION_FINAL 完结 — Full regression + E2E (Report: `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`); Coverage 65% (<70) tracked as tech debt
