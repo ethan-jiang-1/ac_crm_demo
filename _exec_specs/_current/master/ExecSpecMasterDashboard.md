@@ -200,6 +200,10 @@ Evidence:
   - 订单 API: CRUD + workflow (confirm→process→ship→deliver→complete) ✅
   - DRY Guard: NEW_IMPLEMENTATION（opportunity/funnel/AI/reminder 尚未实现）
 
+### Preflight (Session 4) — Status: PASS
+Evidence: PF-0..PF-3 PASS (2026-02-08); Git clean; HEAD 9baa1be
+Blocker: None; Next: Proceed: VS-SALE-001 (Round 1)
+
 ### WS02/WS03 — Status: completed ✅ (tech debt closed)
 Evidence:
   - Git commit: 9297f08 (auth/test infra + order/product/report fixes)
