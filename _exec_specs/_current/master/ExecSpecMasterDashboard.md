@@ -198,6 +198,7 @@ Evidence:
   - 注意: 实际实现的是"订单管理"而非完整"销售漏斗"
   - 订单模型: Order, OrderItem, Payment ✅
   - 订单 API: CRUD + workflow (confirm→process→ship→deliver→complete) ✅
+  - DRY Guard: NEW_IMPLEMENTATION（opportunity/funnel/AI/reminder 尚未实现）
 
 ### WS02/WS03 — Status: completed ✅ (tech debt closed)
 Evidence:
