@@ -139,6 +139,7 @@ export const productApi = {
 
 // Quote API
 export const quoteApi = {
+  // GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001 | US-QUOT-001,US-QUOT-002 | SC-QUOT-001
   list: (params?: any) => api.get('/quotes', { params }),
   create: (data: any) => api.post('/quotes', data),
   get: (id: string) => api.get(`/quotes/${id}`),
@@ -150,6 +151,12 @@ export const quoteApi = {
   send: (id: string) => api.post(`/quotes/${id}/send`),
   accept: (id: string, data?: any) => api.post(`/quotes/${id}/accept`, data),
   decline: (id: string, data?: any) => api.post(`/quotes/${id}/decline`, data),
+  downloadPdf: (id: string) => api.get(`/quotes/${id}/pdf`, { responseType: 'blob' }),
+  generateShare: (id: string) => api.post(`/quotes/${id}/share`),
+  getVersions: (id: string) => api.get(`/quotes/${id}/versions`),
+  createVersion: (id: string) => api.post(`/quotes/${id}/versions`),
+  getShared: (token: string) => api.get(`/quotes/share/${token}`),
+  downloadSharedPdf: (token: string) => api.get(`/quotes/share/${token}/pdf`, { responseType: 'blob' }),
   getTemplates: () => api.get('/quotes/templates/list'),
   createFromTemplate: (templateId: string, data: any) => 
     api.post(`/quotes/templates/${templateId}/create`, data),

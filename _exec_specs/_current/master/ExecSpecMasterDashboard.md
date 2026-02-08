@@ -3,8 +3,8 @@
 ## Progress Snapshot（唯一实时更新区）
 
 ### Current Status — Phase B in_progress
-Evidence: Phase A (WS00-WS03) completed; WS04-WS08 partially implemented (backend-heavy, frontend gaps); WS10 INTEGRATION_PHASE1 skipped
-Blocker: N/A; Next: 补齐前端页面 (WS04 QUOT, WS06 RISK, WS07 FIN 优先)
+Evidence: Phase A (WS00-WS03) completed; WS04-WS08 partially implemented (backend-heavy, frontend gaps); WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
+Blocker: N/A; Next: WS04 QUOT 补 PDF/分享/版本对比 → WS05 SALE → WS08 REPT
 
 ## Inspection Summary
 - Gate A/B/C: PENDING（Evidence: TBD after Step 14）
@@ -254,7 +254,7 @@ Evidence:
   - Phase A (WS00-WS03) 已完成, 但集成检查点被跳过
   - 直接进入了 Phase B 功能开发
   - 需要补做: 端到端验证 (登录→创建客户→查看产品)
-Blocker: None; Next: 补做集成验证或合并到 INTEGRATION_FINAL
+Blocker: None; Next: 已确认合并到 INTEGRATION_FINAL（HITL 2026-02-08）
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
@@ -269,3 +269,5 @@ Blocker: None; Next: 补做集成验证或合并到 INTEGRATION_FINAL
 - 2026-02-08 — Bug fixes: analyticsApi 双前缀, timezone import, select import, User model dict, status mapping (Git: b0267ee)
 - 2026-02-08 — 启动脚本重写 + 种子数据脚本(seed-前缀) + 客户详情 Drawer + 产品 lazy loading 修复
 - 2026-02-08 — 创建缺失数据库表 (orders, order_items, payments, finance, risk tables)
+- 2026-02-08 — HITL: WS10 集成验证旁路，合并到 INTEGRATION_FINAL；继续 WS04 QUOT 补 PDF/分享/版本对比
+- 2026-02-08 — WS04_QUOT 前端补齐：PDF导出/分享链接/版本对比UI + 公共分享页（待验证）

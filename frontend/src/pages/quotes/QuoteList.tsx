@@ -3,9 +3,10 @@ import {
   Card, Table, Tag, Button, Space, Badge, Statistic, Row, Col,
   Drawer, Descriptions, Divider, Modal, Form, Input, Select, InputNumber, message, Spin
 } from 'antd';
-import { FileTextOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons';
+import { FileTextOutlined, PlusOutlined, EyeOutlined, DownloadOutlined, ShareAltOutlined, CopyOutlined, HistoryOutlined } from '@ant-design/icons';
 import { quoteApi, customerApi } from '../../services/api';
 
+// GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001 | US-QUOT-001,US-QUOT-002 | SC-QUOT-001
 const statusColors: Record<string, string> = {
   draft: 'default',
   pending: 'processing',
@@ -40,6 +41,15 @@ export default function QuoteList() {
   const [createVisible, setCreateVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [customers, setCustomers] = useState<any[]>([]);
+  const [shareVisible, setShareVisible] = useState(false);
+  const [shareLink, setShareLink] = useState('');
+  const [shareLoading, setShareLoading] = useState(false);
+  const [versions, setVersions] = useState<any[]>([]);
+  const [versionsLoading, setVersionsLoading] = useState(false);
+  const [compareVisible, setCompareVisible] = useState(false);
+  const [compareRows, setCompareRows] = useState<any[]>([]);
+  const [compareTitle, setCompareTitle] = useState('');
+  const [versionCreating, setVersionCreating] = useState(false);
   const [form] = Form.useForm();
 
   const fetchQuotes = async (page = 1, pageSize = 10) => {
@@ -65,8 +75,22 @@ export default function QuoteList() {
     try {
       const res = await quoteApi.get(id);
       setSelectedQuote(res.data.data || res.data);
+      loadVersions(id);
     } catch { message.error('加载报价详情失败'); }
     finally { setDetailLoading(false); }
+  };
+
+  const loadVersions = async (id: string) => {
+    setVersionsLoading(true);
+    try {
+      const res = await quoteApi.getVersions(id);
+      const data = res.data.data || res.data;
+      setVersions(Array.isArray(data) ? data : []);
+    } catch {
+      setVersions([]);
+    } finally {
+      setVersionsLoading(false);
+    }
   };
 
   const openCreate = async () => {
@@ -98,6 +122,108 @@ export default function QuoteList() {
     } catch (err: any) {
       message.error('创建失败: ' + (err.response?.data?.detail || err.message));
     } finally { setSubmitting(false); }
+  };
+
+  const downloadBlob = (blob: Blob, filename: string) => {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleDownloadPdf = async (quote: any) => {
+    if (!quote?.id) return;
+    try {
+      const res = await quoteApi.downloadPdf(quote.id);
+      const filename = `quote_${quote.quote_number || quote.id}.pdf`;
+      downloadBlob(res.data, filename);
+    } catch {
+      message.error('PDF 下载失败');
+    }
+  };
+
+  const handleShare = async (quote: any) => {
+    if (!quote?.id) return;
+    setShareLoading(true);
+    try {
+      const res = await quoteApi.generateShare(quote.id);
+      const token = res.data?.data?.share_token;
+      if (!token) {
+        throw new Error('missing token');
+      }
+      const link = `${window.location.origin}/quotes/share/${token}`;
+      setShareLink(link);
+      setShareVisible(true);
+      message.success('分享链接已生成');
+    } catch (err: any) {
+      message.error('生成分享链接失败');
+    } finally {
+      setShareLoading(false);
+    }
+  };
+
+  const handleCopyShare = async () => {
+    if (!shareLink) return;
+    try {
+      await navigator.clipboard.writeText(shareLink);
+      message.success('链接已复制');
+    } catch {
+      message.error('复制失败，请手动复制');
+    }
+  };
+
+  const handleCreateVersion = async (quote: any) => {
+    if (!quote?.id) return;
+    setVersionCreating(true);
+    try {
+      await quoteApi.createVersion(quote.id);
+      message.success('新版本已创建');
+      loadVersions(quote.id);
+    } catch {
+      message.error('创建新版本失败');
+    } finally {
+      setVersionCreating(false);
+    }
+  };
+
+  const buildCompareRows = (current: any, other: any) => {
+    const formatCurrency = (value: any) =>
+      value === null || value === undefined ? '-' : `¥${Number(value).toLocaleString()}`;
+    const formatItems = (items: any[]) =>
+      items && items.length > 0
+        ? items.map((it) => `${it.name} x ${it.quantity}${it.unit || ''}`).join('；')
+        : '-';
+    const rows = [
+      { field: '标题', current: current.title || '-', other: other.title || '-' },
+      { field: '说明', current: current.description || '-', other: other.description || '-' },
+      { field: '有效期', current: current.valid_until ? new Date(current.valid_until).toLocaleDateString('zh-CN') : '-', other: other.valid_until ? new Date(other.valid_until).toLocaleDateString('zh-CN') : '-' },
+      { field: '小计', current: formatCurrency(current.subtotal), other: formatCurrency(other.subtotal) },
+      { field: '折扣', current: formatCurrency(current.discount_amount), other: formatCurrency(other.discount_amount) },
+      { field: '税率', current: `${current.tax_rate ?? '-'}%`, other: `${other.tax_rate ?? '-'}%` },
+      { field: '税额', current: formatCurrency(current.tax_amount), other: formatCurrency(other.tax_amount) },
+      { field: '总金额', current: formatCurrency(current.total_amount), other: formatCurrency(other.total_amount) },
+      { field: '明细', current: formatItems(current.items || []), other: formatItems(other.items || []) },
+    ];
+    return rows;
+  };
+
+  const handleCompare = async (version: any) => {
+    if (!selectedQuote?.id || !version?.id) return;
+    if (version.id === selectedQuote.id) {
+      message.info('请选择其他版本进行对比');
+      return;
+    }
+    try {
+      const res = await quoteApi.get(version.id);
+      const other = res.data.data || res.data;
+      setCompareRows(buildCompareRows(selectedQuote, other));
+      setCompareTitle(`版本对比：V${selectedQuote.version} vs V${other.version}`);
+      setCompareVisible(true);
+    } catch {
+      message.error('版本对比失败');
+    }
   };
 
   const columns = [
@@ -238,6 +364,17 @@ export default function QuoteList() {
         <Spin spinning={detailLoading}>
           {selectedQuote && (
             <>
+              <Space style={{ marginBottom: 12 }}>
+                <Button icon={<DownloadOutlined />} onClick={() => handleDownloadPdf(selectedQuote)}>
+                  导出PDF
+                </Button>
+                <Button icon={<ShareAltOutlined />} loading={shareLoading} onClick={() => handleShare(selectedQuote)}>
+                  分享链接
+                </Button>
+                <Button icon={<HistoryOutlined />} loading={versionCreating} onClick={() => handleCreateVersion(selectedQuote)}>
+                  新建版本
+                </Button>
+              </Space>
               <Descriptions column={2} bordered size="small">
                 <Descriptions.Item label="报价单号" span={2}>{selectedQuote.quote_number}</Descriptions.Item>
                 <Descriptions.Item label="客户">{selectedQuote.customer_name}</Descriptions.Item>
@@ -263,6 +400,30 @@ export default function QuoteList() {
                     ]} />
                 </>
               )}
+              <Divider />
+              <h4>版本历史</h4>
+              <Table
+                dataSource={versions}
+                rowKey="id"
+                size="small"
+                loading={versionsLoading}
+                pagination={false}
+                columns={[
+                  { title: '版本', dataIndex: 'version', key: 'version', render: (v: number) => `V${v}` },
+                  { title: '状态', dataIndex: 'status', key: 'status', render: (s: string) => <Tag color={statusColors[s] || 'default'}>{statusLabels[s] || s}</Tag> },
+                  { title: '金额', dataIndex: 'total_amount', key: 'total_amount', render: (v: number) => `¥${v?.toLocaleString()}` },
+                  { title: '创建时间', dataIndex: 'created_at', key: 'created_at', render: (d: string) => d ? new Date(d).toLocaleDateString() : '-' },
+                  {
+                    title: '操作',
+                    key: 'action',
+                    render: (_: any, record: any) => (
+                      <Button type="link" size="small" onClick={() => handleCompare(record)}>
+                        对比
+                      </Button>
+                    ),
+                  },
+                ]}
+              />
             </>
           )}
         </Spin>
@@ -283,6 +444,29 @@ export default function QuoteList() {
           <Form.Item name="description" label="说明"><Input.TextArea rows={2} /></Form.Item>
           <Form.Item name="total_amount" label="预估金额(元)"><InputNumber style={{ width: '100%' }} min={0} precision={2} /></Form.Item>
         </Form>
+      </Modal>
+
+      <Modal title="分享链接" open={shareVisible} onCancel={() => setShareVisible(false)} footer={null}>
+        <Input
+          value={shareLink}
+          readOnly
+          addonAfter={<Button icon={<CopyOutlined />} onClick={handleCopyShare}>复制</Button>}
+        />
+        <p style={{ color: '#888', marginTop: 8 }}>客户无需登录即可查看报价</p>
+      </Modal>
+
+      <Modal title={compareTitle || '版本对比'} open={compareVisible} onCancel={() => setCompareVisible(false)} footer={null} width={700}>
+        <Table
+          dataSource={compareRows}
+          rowKey="field"
+          size="small"
+          pagination={false}
+          columns={[
+            { title: '字段', dataIndex: 'field', key: 'field' },
+            { title: '当前版本', dataIndex: 'current', key: 'current' },
+            { title: '对比版本', dataIndex: 'other', key: 'other' },
+          ]}
+        />
       </Modal>
     </div>
   );

@@ -6,6 +6,7 @@ import Login from './pages/auth/Login';
 import CustomerList from './pages/customers/CustomerList';
 import ProductList from './pages/products/ProductList';
 import QuoteList from './pages/quotes/QuoteList';
+import QuoteShare from './pages/quotes/QuoteShare';
 import OrderList from './pages/orders/OrderList';
 import AnalyticsDashboard from './pages/analytics/AnalyticsDashboard';
 import RiskDashboard from './pages/risk/RiskDashboard';
@@ -28,6 +29,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/quotes/share/:token" element={<QuoteShare />} />
           <Route 
             path="/dashboard" 
             element={
