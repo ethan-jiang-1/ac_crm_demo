@@ -115,6 +115,56 @@ async def test_prediction_data_insufficient(db_session):
 
 
 @pytest.mark.asyncio
+async def test_prediction_data_sufficient(db_session):
+    """AC-SALE-004: prediction returns confidence when data is sufficient."""
+    customer = Customer(id=str(uuid.uuid4()), name="预测客户")
+    db_session.add(customer)
+    await db_session.flush()
+
+    now = datetime.utcnow()
+    for idx in range(20):
+        opp = Opportunity(
+            id=str(uuid.uuid4()),
+            opportunity_number=f"OPP-HIST-{idx:04d}",
+            customer_id=customer.id,
+            customer_name=customer.name,
+            owner_id="user_test",
+            title=f"历史商机 {idx}",
+            stage=OpportunityStage.LEAD.value,
+            status=OpportunityStatus.OPEN.value,
+            expected_amount=1000,
+            probability=50,
+            created_at=now - timedelta(days=180),
+            stage_entered_at=now - timedelta(days=30),
+        )
+        db_session.add(opp)
+
+    for idx in range(5):
+        opp = Opportunity(
+            id=str(uuid.uuid4()),
+            opportunity_number=f"OPP-WON-{idx:04d}",
+            customer_id=customer.id,
+            customer_name=customer.name,
+            owner_id="user_test",
+            title=f"成交商机 {idx}",
+            stage=OpportunityStage.WON.value,
+            status=OpportunityStatus.WON.value,
+            actual_amount=2000,
+            created_at=now - timedelta(days=120),
+            stage_entered_at=now - timedelta(days=60),
+        )
+        db_session.add(opp)
+
+    await db_session.flush()
+
+    service = AIPredictionService(db_session)
+    prediction = await service.predict_sales()
+    assert prediction["data_sufficient"] is True
+    assert prediction["predicted_month"] > 0
+    assert prediction["confidence_interval"]["upper"] >= prediction["confidence_interval"]["lower"]
+
+
+@pytest.mark.asyncio
 async def test_reminders_overdue_and_stagnant(db_session):
     """AC-SALE-005: overdue and stagnant reminders."""
     customer = Customer(id=str(uuid.uuid4()), name="提醒客户")
@@ -141,5 +191,59 @@ async def test_reminders_overdue_and_stagnant(db_session):
     service = ReminderService(db_session)
     data = await service.get_daily_reminders(owner_id="user_test")
     types = {item["type"] for item in data["reminders"]}
+    assert "due_today" in types
     assert "overdue" in types
     assert "stagnant" in types
+
+
+@pytest.mark.asyncio
+async def test_list_opportunities_with_filters(db_session):
+    """Filter opportunities by owner and keyword."""
+    customer = Customer(id=str(uuid.uuid4()), name="筛选客户")
+    db_session.add(customer)
+    await db_session.flush()
+
+    service = OpportunityService(db_session)
+    await service.create_opportunity(
+        {"customer_id": customer.id, "title": "关键字商机"},
+        owner_id="user_filter",
+        created_by="user_filter",
+    )
+    await service.create_opportunity(
+        {"customer_id": customer.id, "title": "其他商机"},
+        owner_id="user_other",
+        created_by="user_other",
+    )
+
+    items, total = await service.list_opportunities(
+        filters={"owner_id": "user_filter", "keyword": "关键字"},
+        limit=10,
+        offset=0,
+    )
+
+    assert total >= 1
+    assert any("关键字" in item.title for item in items)
+
+
+@pytest.mark.asyncio
+async def test_advance_stage_to_won_sets_status(db_session):
+    """Advance stage to WON updates status and closed_at."""
+    customer = Customer(id=str(uuid.uuid4()), name="成交客户")
+    db_session.add(customer)
+    await db_session.flush()
+
+    service = OpportunityService(db_session)
+    opportunity = await service.create_opportunity(
+        {
+            "customer_id": customer.id,
+            "title": "谈判商机",
+            "stage": OpportunityStage.NEGOTIATION.value,
+        },
+        owner_id="user_test",
+        created_by="user_test",
+    )
+
+    advanced = await service.advance_stage(opportunity.id, changed_by="user_test")
+    assert advanced.stage == OpportunityStage.WON.value
+    assert advanced.status == OpportunityStatus.WON.value
+    assert advanced.closed_at is not None

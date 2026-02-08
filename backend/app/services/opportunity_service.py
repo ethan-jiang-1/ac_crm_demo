@@ -96,6 +96,7 @@ class OpportunityService:
             notes="创建商机"
         )
 
+        await self.db.commit()
         await self.db.refresh(opportunity)
         return opportunity
 
@@ -170,6 +171,7 @@ class OpportunityService:
         opportunity.updated_at = datetime.utcnow()
 
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(opportunity)
         return opportunity
 
@@ -181,6 +183,7 @@ class OpportunityService:
 
         await self.db.delete(opportunity)
         await self.db.flush()
+        await self.db.commit()
         return True
 
     # ============ Stage Workflow ============
@@ -230,6 +233,7 @@ class OpportunityService:
             notes=notes or "阶段推进"
         )
 
+        await self.db.commit()
         await self.db.refresh(opportunity)
         return opportunity
 
@@ -266,6 +270,7 @@ class OpportunityService:
             notes="丢单"
         )
 
+        await self.db.commit()
         await self.db.refresh(opportunity)
         return opportunity
 
