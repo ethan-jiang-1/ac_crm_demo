@@ -14,14 +14,22 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# add your model's MetaData object here
-# target_metadata = mymodel.Base.metadata
-from app.core.database import Base
+# Override sqlalchemy.url from app settings (removes hardcoded credentials from alembic.ini)
+from app.core.config import settings
 
-# Import all models to register them with Base.metadata
-from app.models.customer.models import Customer, FollowUpRecord
-from app.models.product.models import ProductCategory, Product, ProductVersion
-from app.models.quoting.models import Quote, QuoteItem, QuoteTemplate, QuoteApproval
+_db_url = settings.DATABASE_URL
+if _db_url.startswith("postgresql://"):
+    _db_url = _db_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+config.set_main_option("sqlalchemy.url", _db_url)
+
+# Import Base and all models so Alembic can detect schema
+from app.core.database import Base
+from app.models.customer.models import Customer, FollowUpRecord  # noqa: F401
+from app.models.product.models import ProductCategory, Product, ProductVersion  # noqa: F401
+from app.models.quoting.models import Quote, QuoteItem, QuoteTemplate, QuoteApproval  # noqa: F401
+from app.models.order.models import Order, OrderItem, Payment  # noqa: F401
+from app.models.finance.models import ReceivableAging, CollectionTask, CollectionReminder  # noqa: F401
+from app.models.risk.models import CustomerHealthScore, RiskAlert, RiskRule  # noqa: F401
 
 target_metadata = Base.metadata
 

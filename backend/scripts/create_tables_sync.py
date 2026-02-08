@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+"""DEPRECATED: Use `alembic upgrade head` instead.
+
+This script uses Base.metadata.create_all() which bypasses Alembic migrations.
+For new environments, run:
+    cd backend
+    alembic upgrade head
+    python scripts/seed_data.py seed
+"""
 """Create all database tables using synchronous connection (as postgres)."""
 
 import os

@@ -9,9 +9,13 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sqlalchemy import text
+from sqlalchemy import func, select
 from app.core.database import AsyncSessionLocal
 from app.core.config import settings
+from app.models.customer.models import Customer, FollowUpRecord
+from app.models.product.models import ProductCategory, Product
+from app.models.quoting.models import Quote
+from app.models.order.models import Order
 
 class SystemDiagnostics:
     def __init__(self):
@@ -37,22 +41,28 @@ class SystemDiagnostics:
         try:
             async with AsyncSessionLocal() as session:
                 # 测试连接
-                result = await session.execute(text("SELECT 1"))
+                result = await session.execute(select(1))
                 self.log("数据库连接正常", "OK")
                 
                 # 检查关键表
-                tables = [
-                    'customers', 'products', 'orders', 'quotes',
-                    'product_categories', 'follow_up_records'
+                models = [
+                    ('customers', Customer),
+                    ('products', Product),
+                    ('orders', Order),
+                    ('quotes', Quote),
+                    ('product_categories', ProductCategory),
+                    ('follow_up_records', FollowUpRecord),
                 ]
-                
-                for table in tables:
+
+                for table_name, model_cls in models:
                     try:
-                        result = await session.execute(text(f"SELECT COUNT(*) FROM {table}"))
+                        result = await session.execute(
+                            select(func.count()).select_from(model_cls)
+                        )
                         count = result.scalar()
-                        self.log(f"表 {table}: {count} 条记录", "OK")
+                        self.log(f"表 {table_name}: {count} 条记录", "OK")
                     except Exception as e:
-                        self.log(f"表 {table} 不存在或无法访问: {e}", "ERROR")
+                        self.log(f"表 {table_name} 不存在或无法访问: {e}", "ERROR")
                         
         except Exception as e:
             self.log(f"数据库连接失败: {e}", "ERROR")
@@ -64,11 +74,10 @@ class SystemDiagnostics:
         try:
             async with AsyncSessionLocal() as session:
                 # 检查客户状态分布
-                result = await session.execute(text("""
-                    SELECT status, COUNT(*) as count 
-                    FROM customers 
-                    GROUP BY status
-                """))
+                result = await session.execute(
+                    select(Customer.status, func.count(Customer.id))
+                    .group_by(Customer.status)
+                )
                 rows = result.fetchall()
                 
                 if not rows:

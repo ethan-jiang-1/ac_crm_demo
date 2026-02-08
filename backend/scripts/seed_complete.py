@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy import select, text
+from sqlalchemy import select
 
 from app.core.config import settings
 
@@ -82,20 +82,17 @@ class Seeder:
         self.log(f"  Errors: {self.stats['errors']}")
         self.log("=" * 60)
         
-    async def _check_exists(self, session: AsyncSession, table_name: str, id_value: str) -> bool:
+    async def _check_exists(self, session: AsyncSession, model_class, id_value: str) -> bool:
         """Check if a record already exists."""
-        result = await session.execute(
-            text(f"SELECT 1 FROM {table_name} WHERE id = :id"),
-            {"id": id_value}
-        )
-        return result.scalar() is not None
+        obj = await session.get(model_class, id_value)
+        return obj is not None
         
     async def _create(self, session: AsyncSession, model_class, data: dict, id_field: str = "id"):
         """Create a record if it doesn't exist."""
         record_id = data.get(id_field)
         table_name = model_class.__tablename__
-        
-        if await self._check_exists(session, table_name, record_id):
+
+        if await self._check_exists(session, model_class, record_id):
             self.stats['existing'] += 1
             return None
             

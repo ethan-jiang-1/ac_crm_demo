@@ -21,12 +21,29 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy import text
+from sqlalchemy import select
 
 from app.core.config import settings
 
 DATABASE_URL = settings.DATABASE_URL.replace('postgresql://', 'postgresql+asyncpg://')
 NOW = datetime.utcnow()
+
+
+async def check_migration_version(engine):
+    """Warn if alembic_version is not at head."""
+    from alembic.runtime.migration import MigrationContext
+
+    async with engine.connect() as conn:
+        try:
+            rev = await conn.run_sync(
+                lambda sync_conn: MigrationContext.configure(sync_conn).get_current_revision()
+            )
+            if rev is None:
+                print("[WARN] alembic_version table is empty. Run: alembic upgrade head")
+            elif rev != "002":
+                print(f"[WARN] DB at migration {rev}, expected 002. Run: alembic upgrade head")
+        except Exception:
+            print("[WARN] alembic_version table not found. Run: alembic upgrade head")
 
 
 class Seeder:
@@ -42,16 +59,14 @@ class Seeder:
         pfx = {"OK": "+", "WARN": "!", "ERR": "X"}.get(level, " ")
         print(f"[{ts}] [{pfx}] {msg}")
 
-    async def _exists(self, session, table, rid):
-        r = await session.execute(
-            text(f"SELECT 1 FROM {table} WHERE id = :id"), {"id": rid}
-        )
-        return r.scalar() is not None
+    async def _exists(self, session, model_cls, rid):
+        obj = await session.get(model_cls, rid)
+        return obj is not None
 
     async def _add(self, session, model_cls, data):
         rid = data.get("id")
         tbl = model_cls.__tablename__
-        if await self._exists(session, tbl, rid):
+        if await self._exists(session, model_cls, rid):
             self.stats['skipped'] += 1
             return None
         try:
@@ -347,6 +362,7 @@ class Seeder:
 
     # ── Main operations ─────────────────────────────────────────
     async def seed(self):
+        await check_migration_version(self.engine)
         self.log("=" * 50)
         self.log("SEED DATA - Inserting seed- prefixed records")
         self.log("=" * 50)
@@ -373,23 +389,32 @@ class Seeder:
         self.log("=" * 50)
         self.log("CLEAN - Removing all seed- prefixed records")
         self.log("=" * 50)
+
+        from app.models.order.models import Payment, OrderItem, Order
+        from app.models.quoting.models import QuoteItem, QuoteApproval, Quote, QuoteTemplate
+        from app.models.customer.models import FollowUpRecord, Customer
+        from app.models.product.models import Product, ProductCategory
+
         # Delete in reverse FK order
-        tables = [
-            "payments", "order_items", "orders",
-            "quote_items", "quote_approvals", "quotes", "quote_templates",
-            "follow_up_records",
-            "customers",
-            "products", "product_categories",
+        model_list = [
+            Payment, OrderItem, Order,
+            QuoteItem, QuoteApproval, Quote, QuoteTemplate,
+            FollowUpRecord,
+            Customer,
+            Product, ProductCategory,
         ]
         async with self.async_session() as session:
             try:
-                for tbl in tables:
+                for model_cls in model_list:
+                    tbl = model_cls.__tablename__
                     try:
-                        r = await session.execute(
-                            text(f"DELETE FROM {tbl} WHERE id LIKE 'seed-%'")
-                        )
-                        if r.rowcount > 0:
-                            self.log(f"  {tbl}: deleted {r.rowcount} rows")
+                        stmt = select(model_cls).where(model_cls.id.like('seed-%'))
+                        result = await session.execute(stmt)
+                        rows = result.scalars().all()
+                        for row in rows:
+                            await session.delete(row)
+                        if rows:
+                            self.log(f"  {tbl}: deleted {len(rows)} rows")
                     except Exception:
                         pass  # table may not exist
                 await session.commit()
