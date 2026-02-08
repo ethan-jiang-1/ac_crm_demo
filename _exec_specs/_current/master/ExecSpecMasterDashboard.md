@@ -3,7 +3,7 @@
 ## Progress Snapshot（唯一实时更新区）
 
 ### Current Status — Phase B in_progress
-Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 209/209 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05/WS08 in progress; WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
+Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 209/209 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 in progress; WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
 Blocker: N/A; Next: WS05 SALE → WS08 REPT
 
 ## Inspection Summary
@@ -64,14 +64,14 @@ Policy Actions Table:
 | GOAL-CUST-001 | `_subplans_slices/VS-CUST-001/` | completed ✅ | backend tests 209/209 passed; async test infra fixed |
 | GOAL-PROD-001 | `_subplans_slices/VS-PROD-001/` | completed ✅ | backend tests 209/209 passed; async test infra fixed |
 | GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | completed ✅ | Tests: pricing_engine + quote_utils; PDF sample |
-| GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | in_progress (~70%) | 商机/漏斗/预测/提醒已补, 缺验收与覆盖率 |
+| GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md` |
 | GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed (tech debt) ✅ | 前端 RiskDashboard 已补 |
 | GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed (tech debt) ✅ | 前端 FinanceDashboard 已补 |
 | GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | in_progress (~65%) | 分析仪表盘增强, 缺 AI 洞察 |
 | GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | pending | 未开始 |
 
 ## Verification Assets / Metrics（可选扩展）
-- Tests ready: backend 209/209 passed (2026-02-08); AUTH 20/20; QUOT 17/17; RISK/FIN/REPT partial
+- Tests ready: backend 209/209 passed (2026-02-08); AUTH 20/20; QUOT 17/17; WS05 10/10; RISK/FIN/REPT partial
 - Coverage trend: AUTH 73%, others TBD
 - Evidence pointer: See Progress Snapshot
 - Tech debt: NONE (async 测试基础设施已修复，CUST/PROD)
@@ -84,7 +84,7 @@ Policy Actions Table:
 | WS02_CUST | GOAL-CUST-001 | US-CUST-001,002 | SC-CUST-001 | ✅ | 无 | - | completed |
 | WS03_PROD | GOAL-PROD-001 | US-PROD-001 | SC-PROD-001 | ✅ | 无 | - | completed |
 | WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ✅ | 无 | - | completed |
-| WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ⚠️ | 漏斗/预测/提醒已补, 缺验收与覆盖率 | 补测试/演示/覆盖率 | in_progress (70%) |
+| WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ✅ | 无 | - | completed |
 | WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 已补 | 补测试 | completed (tech debt) |
 | WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
 | WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ⚠️ | 分析仪表盘已增强, 仍缺 AI 洞察 | 补 AI 洞察 | in_progress (65%) |
@@ -201,6 +201,14 @@ Evidence:
   - DRY Guard: NEW_IMPLEMENTATION（opportunity/funnel/AI/reminder 尚未实现）
   - 新增: 商机模型/服务/API + 漏斗/预测/提醒服务 + Sales 前端页面
 Blocker: None; Next: WS05 Round 6 验收/演示/覆盖率
+
+### WS05_SALE (VS-SALE-001) — Status: completed ✅
+Evidence:
+  - Git commit: a89c014 (opportunity persistence + service/API tests)
+  - Tests: 10 passed (backend/tests/test_opportunity.py, backend/tests/test_opportunity_api.py)
+  - Coverage: core services >= 86% (see `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`)
+  - Evidence: `_exec_specs/_current/_subplans_slices/VS-SALE-001/exec_evidence.md`
+Blocker: None; Next: WS08_REPT (VS-REPT-001)
 
 ### Preflight (Session 4) — Status: PASS
 Evidence: PF-0..PF-3 PASS (2026-02-08); Git clean; HEAD 9baa1be
