@@ -5,33 +5,20 @@ TRACE: STRUCT-001
 NOTE: This file configures pytest-asyncio for proper async DB testing.
 """
 import asyncio
+import os
 import pytest
 import pytest_asyncio
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import Base, get_db
-from app.main import app
-
-# Test database URL
+# Ensure test DB URL is set before app imports
 TEST_DATABASE_URL = "postgresql+asyncpg://crm_user:crm_password@localhost:5432/crm_dev"
+os.environ.setdefault("DATABASE_URL", TEST_DATABASE_URL)
 
-# Create test engine with proper settings for testing
-test_engine = create_async_engine(
-    TEST_DATABASE_URL,
-    echo=False,
-    future=True,
-    # Important: disable connection pooling for tests
-    poolclass=None,
-)
-
-# Create test session factory
-TestAsyncSessionLocal = async_sessionmaker(
-    test_engine,
-    class_=AsyncSession,
-    expire_on_commit=False,
-    autocommit=False,
-    autoflush=False,
-)
+from app.core.database import Base, get_db, engine, AsyncSessionLocal, init_db
+from app.main import app
+from app.auth import routes as auth_routes
+from app.auth.service import AuthService
 
 
 @pytest.fixture(scope="session")
@@ -49,7 +36,7 @@ async def db_session():
     This fixture creates a new session for each test and rolls back
     all changes after the test completes.
     """
-    async with TestAsyncSessionLocal() as session:
+    async with AsyncSessionLocal() as session:
         try:
             yield session
         finally:
@@ -104,3 +91,30 @@ async def admin_headers(client):
     
     tokens = response.json()
     return {"Authorization": f"Bearer {tokens['access_token']}"}
+
+
+@pytest_asyncio.fixture(scope="session", autouse=True)
+async def initialize_database():
+    """Ensure tables exist before running tests."""
+    await init_db()
+    yield
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def clean_database():
+    """Clean database tables between tests to avoid cross-test leakage."""
+    yield
+    table_names = [f'"{table.name}"' for table in Base.metadata.sorted_tables]
+    if not table_names:
+        return
+    async with engine.begin() as conn:
+        await conn.execute(
+            text(f"TRUNCATE TABLE {', '.join(table_names)} RESTART IDENTITY CASCADE")
+        )
+
+
+@pytest.fixture(autouse=True)
+def reset_auth_service():
+    """Reset auth service state between tests (avoid SMS cooldown/lockout)."""
+    auth_routes.auth_service = AuthService()
+    yield

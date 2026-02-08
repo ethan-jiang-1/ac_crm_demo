@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import AsyncSessionLocal
-from app.auth.dependencies import get_current_user, require_role
+from app.auth.dependencies import get_current_user, require_role_strict
 from app.auth.models import UserRole
 from app.services.product_service import ProductService
 from app.models.product.models import ProductStatus, PricingModel
@@ -111,7 +111,7 @@ async def get_db():
 )
 async def create_product(
     data: ProductCreate,
-    user: dict = Depends(require_role([UserRole.ADMIN])),
+    user: dict = Depends(require_role_strict([UserRole.ADMIN])),
     db: AsyncSession = Depends(get_db)
 ):
     """Create new product (admin only)."""
@@ -228,7 +228,7 @@ async def get_product(
 async def update_product(
     product_id: str,
     data: ProductUpdate,
-    user: dict = Depends(require_role([UserRole.ADMIN])),
+    user: dict = Depends(require_role_strict([UserRole.ADMIN])),
     db: AsyncSession = Depends(get_db)
 ):
     """Update product (admin only)."""
@@ -261,7 +261,7 @@ async def update_product(
 )
 async def delete_product(
     product_id: str,
-    user: dict = Depends(require_role([UserRole.ADMIN])),
+    user: dict = Depends(require_role_strict([UserRole.ADMIN])),
     db: AsyncSession = Depends(get_db)
 ):
     """Delete product (admin only)."""
@@ -289,8 +289,8 @@ async def delete_product(
 )
 async def update_product_status(
     product_id: str,
-    status: str,
-    user: dict = Depends(require_role([UserRole.ADMIN])),
+    status_value: str = Query(..., alias="status"),
+    user: dict = Depends(require_role_strict([UserRole.ADMIN])),
     db: AsyncSession = Depends(get_db)
 ):
     """Update product status (admin only)."""
@@ -298,7 +298,7 @@ async def update_product_status(
     
     product = await service.update_product_status(
         product_id=product_id,
-        status=status,
+        status=status_value,
         updated_by=user.get("sub")
     )
     
@@ -308,7 +308,7 @@ async def update_product_status(
             detail="产品不存在"
         )
     
-    status_text = "上架" if status == ProductStatus.ACTIVE.value else "下架"
+    status_text = "上架" if status_value == ProductStatus.ACTIVE.value else "下架"
     
     return {
         "status": "success",
@@ -374,7 +374,7 @@ async def list_categories(
 )
 async def create_category(
     data: CategoryCreate,
-    user: dict = Depends(require_role([UserRole.ADMIN])),
+    user: dict = Depends(require_role_strict([UserRole.ADMIN])),
     db: AsyncSession = Depends(get_db)
 ):
     """Create category (admin only)."""
@@ -398,7 +398,7 @@ async def create_category(
 async def update_category(
     category_id: str,
     data: CategoryUpdate,
-    user: dict = Depends(require_role([UserRole.ADMIN])),
+    user: dict = Depends(require_role_strict([UserRole.ADMIN])),
     db: AsyncSession = Depends(get_db)
 ):
     """Update category (admin only)."""
@@ -430,7 +430,7 @@ async def update_category(
 )
 async def delete_category(
     category_id: str,
-    user: dict = Depends(require_role([UserRole.ADMIN])),
+    user: dict = Depends(require_role_strict([UserRole.ADMIN])),
     db: AsyncSession = Depends(get_db)
 ):
     """Delete category (admin only)."""

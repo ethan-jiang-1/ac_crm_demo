@@ -125,8 +125,9 @@ class ProductAnalytics:
             start_date = end_date - timedelta(days=90)
         
         # Build query
+        week_bucket = func.date_trunc('week', Order.created_at).label("week")
         query = select(
-            func.date_trunc('week', Order.created_at).label("week"),
+            week_bucket,
             func.sum(OrderItem.quantity).label("quantity"),
             func.sum(OrderItem.total).label("revenue")
         ).join(Order, Order.id == OrderItem.order_id)
@@ -144,8 +145,8 @@ class ProductAnalytics:
                 OrderStatus.DELIVERED.value,
                 OrderStatus.COMPLETED.value
             ])
-        )).group_by(func.date_trunc('week', Order.created_at)
-        ).order_by(func.date_trunc('week', Order.created_at))
+        )).group_by(week_bucket
+        ).order_by(week_bucket)
         
         result = await self.db.execute(query)
         

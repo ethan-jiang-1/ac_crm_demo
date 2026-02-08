@@ -9,12 +9,19 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.auth.dependencies import get_current_user, require_role
+from app.auth.dependencies import get_current_user_strict, require_role_strict
 from app.auth.models import UserRole
 from app.services.order_service import OrderService
 from app.models.order.models import OrderStatus, PaymentStatus, PaymentMethod
 
 router = APIRouter(prefix="/api/v1/orders", tags=["订单管理"])
+
+
+def _raise_not_found_or_bad_request(error: ValueError, not_found_detail: str) -> None:
+    """Raise 404 for not-found errors, otherwise 400."""
+    if "not found" in str(error).lower():
+        raise HTTPException(status_code=404, detail=not_found_detail)
+    raise HTTPException(status_code=400, detail=str(error))
 
 
 # ============ Pydantic Schemas ============
@@ -108,7 +115,7 @@ class TrackingInfo(BaseModel):
 )
 async def create_order(
     data: OrderCreate,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Create a new order."""
@@ -119,18 +126,21 @@ async def create_order(
     if data.expected_delivery_date:
         expected_date = datetime.fromisoformat(data.expected_delivery_date.replace('Z', '+00:00'))
     
-    order = await service.create_order(
-        customer_id=data.customer_id,
-        sales_id=user.get("sub"),
-        items=[item.model_dump() for item in data.items],
-        title=data.title,
-        description=data.description,
-        terms=data.terms,
-        delivery_address=data.delivery_address,
-        expected_delivery_date=expected_date,
-        quote_id=data.quote_id,
-        created_by=user.get("sub")
-    )
+    try:
+        order = await service.create_order(
+            customer_id=data.customer_id,
+            sales_id=user.get("sub"),
+            items=[item.model_dump() for item in data.items],
+            title=data.title,
+            description=data.description,
+            terms=data.terms,
+            delivery_address=data.delivery_address,
+            expected_delivery_date=expected_date,
+            quote_id=data.quote_id,
+            created_by=user.get("sub")
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     
     return {
         "status": "success",
@@ -152,7 +162,7 @@ async def list_orders(
     keyword: Optional[str] = Query(None, description="关键词搜索"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """List orders."""
@@ -205,7 +215,7 @@ async def list_orders(
 )
 async def get_order(
     order_id: str,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Get order detail."""
@@ -234,7 +244,7 @@ async def get_order(
 async def update_order(
     order_id: str,
     data: OrderUpdate,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Update an order."""
@@ -283,7 +293,7 @@ async def update_order(
 )
 async def delete_order(
     order_id: str,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Delete an order."""
@@ -319,7 +329,7 @@ async def delete_order(
 )
 async def confirm_order(
     order_id: str,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Confirm order."""
@@ -351,7 +361,7 @@ async def confirm_order(
 )
 async def approve_order(
     order_id: str,
-    user: dict = Depends(require_role([UserRole.ADMIN, UserRole.SALES_MANAGER])),
+    user: dict = Depends(require_role_strict([UserRole.ADMIN, UserRole.SALES_MANAGER])),
     db: AsyncSession = Depends(get_db)
 ):
     """Approve order."""
@@ -365,7 +375,7 @@ async def approve_order(
             "data": order.to_dict()
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        _raise_not_found_or_bad_request(e, "订单不存在")
 
 
 @router.post(
@@ -376,7 +386,7 @@ async def approve_order(
 )
 async def start_processing(
     order_id: str,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Start order processing."""
@@ -390,7 +400,7 @@ async def start_processing(
             "data": order.to_dict()
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        _raise_not_found_or_bad_request(e, "订单不存在")
 
 
 @router.post(
@@ -402,7 +412,7 @@ async def start_processing(
 async def ship_order(
     order_id: str,
     data: TrackingInfo,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Mark order as shipped."""
@@ -416,7 +426,7 @@ async def ship_order(
             "data": order.to_dict()
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        _raise_not_found_or_bad_request(e, "订单不存在")
 
 
 @router.post(
@@ -427,7 +437,7 @@ async def ship_order(
 )
 async def deliver_order(
     order_id: str,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Mark order as delivered."""
@@ -441,7 +451,7 @@ async def deliver_order(
             "data": order.to_dict()
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        _raise_not_found_or_bad_request(e, "订单不存在")
 
 
 @router.post(
@@ -452,7 +462,7 @@ async def deliver_order(
 )
 async def complete_order(
     order_id: str,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Complete order."""
@@ -466,7 +476,7 @@ async def complete_order(
             "data": order.to_dict()
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        _raise_not_found_or_bad_request(e, "订单不存在")
 
 
 @router.post(
@@ -478,7 +488,7 @@ async def complete_order(
 async def cancel_order(
     order_id: str,
     reason: Optional[str] = None,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Cancel order."""
@@ -516,7 +526,7 @@ async def cancel_order(
 async def add_payment(
     order_id: str,
     data: PaymentCreate,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Add payment to order."""
@@ -545,7 +555,7 @@ async def add_payment(
             "data": payment.to_dict()
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        _raise_not_found_or_bad_request(e, "订单不存在")
 
 
 @router.post(
@@ -557,7 +567,7 @@ async def add_payment(
 async def record_payment(
     payment_id: str,
     data: PaymentRecord,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Record payment received."""
@@ -575,7 +585,7 @@ async def record_payment(
             "data": payment.to_dict()
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        _raise_not_found_or_bad_request(e, "付款记录不存在")
 
 
 @router.post(
@@ -587,7 +597,7 @@ async def record_payment(
 async def create_from_quote(
     quote_id: str,
     expected_delivery_date: Optional[str] = None,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(get_current_user_strict),
     db: AsyncSession = Depends(get_db)
 ):
     """Create order from quote."""
@@ -612,4 +622,4 @@ async def create_from_quote(
             "data": order.to_dict(include_items=True)
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        _raise_not_found_or_bad_request(e, "报价单不存在")

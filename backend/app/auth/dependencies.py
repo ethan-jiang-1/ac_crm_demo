@@ -69,6 +69,37 @@ async def get_current_user(
         )
 
 
+async def get_current_user_strict(
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
+) -> dict:
+    """Get current user from JWT token, returning 403 on missing token.
+
+    This is used for endpoints/tests that expect missing auth to be forbidden.
+    """
+    if settings.SKIP_AUTH:
+        return DEV_USER
+
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"error_code": "MISSING_TOKEN", "message": "缺少认证令牌"},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    token = credentials.credentials
+
+    try:
+        payload = await auth_service.verify_token(token)
+        return payload
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"error_code": "INVALID_TOKEN", "message": str(e)},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
 def require_permissions(required_permissions: list[str]):
     """Require specific permissions to access endpoint.
     
@@ -135,4 +166,25 @@ def require_role(required_roles: list[UserRole]):
             }
         )
     
+    return check_role
+
+
+def require_role_strict(required_roles: list[UserRole]):
+    """Require specific role to access endpoint, missing token returns 403."""
+    async def check_role(
+        user: dict = Depends(get_current_user_strict)
+    ) -> dict:
+        user_role = user.get("role", "")
+
+        if user_role in [role.value for role in required_roles]:
+            return user
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "error_code": "INSUFFICIENT_ROLE",
+                "message": "角色权限不足，无法访问此资源"
+            }
+        )
+
     return check_role

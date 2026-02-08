@@ -3,6 +3,9 @@
 TRACE: STRUCT-001, AICTXT-001
 SUBPLAN: WS00_INFRASTRUCTURE
 """
+import os
+import sys
+
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.pool import NullPool
@@ -10,10 +13,13 @@ from sqlalchemy.pool import NullPool
 from app.core.config import settings
 
 # Create async engine
+_IS_PYTEST = "PYTEST_CURRENT_TEST" in os.environ or "pytest" in sys.modules
+_USE_NULLPOOL = settings.ENV == "test" or _IS_PYTEST
+
 engine = create_async_engine(
     settings.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://"),
     echo=settings.DEBUG,
-    poolclass=NullPool if settings.ENV == "test" else None,
+    poolclass=NullPool if _USE_NULLPOOL else None,
 )
 
 # Create async session factory

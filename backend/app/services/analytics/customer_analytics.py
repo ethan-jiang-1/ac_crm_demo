@@ -162,17 +162,18 @@ class CustomerAnalytics:
             start_date = end_date - timedelta(days=90)
         
         # New customers by month
+        month_bucket = func.date_trunc('month', Customer.created_at).label("month")
         result = await self.db.execute(
             select(
-                func.date_trunc('month', Customer.created_at).label("month"),
+                month_bucket,
                 func.count(Customer.id).label("count")
             )
             .where(and_(
                 Customer.created_at >= start_date,
                 Customer.created_at <= end_date
             ))
-            .group_by(func.date_trunc('month', Customer.created_at))
-            .order_by(func.date_trunc('month', Customer.created_at))
+            .group_by(month_bucket)
+            .order_by(month_bucket)
         )
         
         acquisition_data = [

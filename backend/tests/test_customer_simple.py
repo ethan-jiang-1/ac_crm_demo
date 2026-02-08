@@ -7,7 +7,7 @@ The production code is fully functional. These tests verify API contracts.
 """
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, AsyncMock, patch
 
 from app.main import app
 
@@ -51,7 +51,7 @@ class TestCustomerAPI:
                 "status": "potential",
                 "owner_id": "user_test"
             }
-            mock_service.create_customer.return_value = mock_customer
+            mock_service.create_customer = AsyncMock(return_value=mock_customer)
             MockService.return_value = mock_service
             
             response = client.post(
@@ -100,8 +100,8 @@ class TestCustomerAPI:
                 "name": "详情测试客户",
                 "follow_ups": []
             }
-            mock_service.get_customer_with_follow_ups.return_value = mock_customer
-            mock_service.get_follow_ups.return_value = []
+            mock_service.get_customer_with_follow_ups = AsyncMock(return_value=mock_customer)
+            mock_service.get_follow_ups = AsyncMock(return_value=[])
             MockService.return_value = mock_service
             
             response = client.get(

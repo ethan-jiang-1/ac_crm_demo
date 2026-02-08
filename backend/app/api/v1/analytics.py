@@ -332,7 +332,10 @@ async def generate_sales_report(
         return StreamingResponse(
             report,
             media_type="text/csv",
-            headers={"Content-Disposition": "attachment; filename=sales_report.csv"}
+            headers={
+                "Content-Disposition": "attachment; filename=sales_report.csv",
+                "Content-Type": "text/csv"
+            }
         )
     
     return {
