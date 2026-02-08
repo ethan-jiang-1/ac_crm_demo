@@ -3,8 +3,8 @@
 ## Progress Snapshot（唯一实时更新区）
 
 ### Current Status — Phase B in_progress
-Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 209/209 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 in progress; WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
-Blocker: N/A; Next: WS05 SALE → WS08 REPT
+Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 209/209 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
+Blocker: N/A; Next: WS09_MOBILE
 
 ## Inspection Summary
 - Gate A/B/C: PENDING（Evidence: TBD after Step 14）
@@ -67,11 +67,11 @@ Policy Actions Table:
 | GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md` |
 | GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed (tech debt) ✅ | 前端 RiskDashboard 已补 |
 | GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed (tech debt) ✅ | 前端 FinanceDashboard 已补 |
-| GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | in_progress (~65%) | 分析仪表盘增强, 缺 AI 洞察 |
+| GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md` |
 | GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | pending | 未开始 |
 
 ## Verification Assets / Metrics（可选扩展）
-- Tests ready: backend 209/209 passed (2026-02-08); AUTH 20/20; QUOT 17/17; WS05 10/10; RISK/FIN/REPT partial
+- Tests ready: backend 209/209 passed (2026-02-08); AUTH 20/20; QUOT 17/17; WS05 10/10; WS08 5/5; RISK/FIN partial
 - Coverage trend: AUTH 73%, others TBD
 - Evidence pointer: See Progress Snapshot
 - Tech debt: NONE (async 测试基础设施已修复，CUST/PROD)
@@ -87,7 +87,7 @@ Policy Actions Table:
 | WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ✅ | 无 | - | completed |
 | WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 已补 | 补测试 | completed (tech debt) |
 | WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
-| WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ⚠️ | 分析仪表盘已增强, 仍缺 AI 洞察 | 补 AI 洞察 | in_progress (65%) |
+| WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ✅ | 无 | - | completed |
 | WS09_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ❌ | 未开始 | - | pending |
 | WS10_INTEGRATION_PHASE1 | N/A | N/A | N/A | ⚠️ | Phase A 完成但未执行集成检查 | 执行集成验证 | skipped |
 | WS11_INTEGRATION_FINAL | N/A | N/A | N/A | ❌ | 未开始 | - | pending |
@@ -208,7 +208,7 @@ Evidence:
   - Tests: 10 passed (backend/tests/test_opportunity.py, backend/tests/test_opportunity_api.py)
   - Coverage: core services >= 86% (see `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`)
   - Evidence: `_exec_specs/_current/_subplans_slices/VS-SALE-001/exec_evidence.md`
-Blocker: None; Next: WS08_REPT (VS-REPT-001)
+Blocker: None; Next: WS09_MOBILE (VS-MOBILE-001)
 
 ### Preflight (Session 4) — Status: PASS
 Evidence: PF-0..PF-3 PASS (2026-02-08); Git clean; HEAD 9baa1be
@@ -258,20 +258,16 @@ Evidence:
   - Tech debt: 前端测试缺失
 Blocker: None; Next: 补前端测试
 
-### WS08_REPT (VS-REPT-001) — Status: in_progress (~65%)
+### WS08_REPT (VS-REPT-001) — Status: completed ✅
 Evidence:
-  - Git commits: c5d2830 (后端), 61f9b4b (前端), 本次增强
+  - Git commits: c5d2830 (后端), 61f9b4b (前端), d77abbf (AI 洞察 + 排行榜 + 雷达图)
   - 服务层: ReportService, SalesFunnelAnalytics, CustomerAnalytics, ProductAnalytics ✅
-  - API: 15 endpoints (销售/客户/产品分析 + 报表生成 + CSV 导出) ✅
-  - 前端: AnalyticsDashboard.tsx ✅ (增强版)
-    * KPI 卡片 (总营收/订单数/转化率/平均订单)
-    * 销售漏斗表格 (阶段/数量/转化率进度条)
-    * 客户分布 (S/A/B/C 等级分布 + 总数/活跃/新增)
-    * 产品销售表现 (产品/销售额/订单数/趋势)
-    * CSV 导出按钮
-  - 测试: test_analytics.py + test_analytics_extended.py ✅
-  - 缺口: AI 洞察服务 (AC-REPT-002), 移动端适配
-Blocker: None; Next: AI 洞察 (需 Kimi API 或降级为规则引擎)
+  - 新增: ExecutiveInsightService（KPI + AI 洞察 + 排行榜 + 雷达）✅
+  - API: dashboard 扩展 + leaderboard + ability ✅
+  - 前端: AnalyticsDashboard.tsx ✅ (KPI + 洞察 + 排行榜 + 雷达图 + 响应式)
+  - 测试: test_rept_insights.py + test_rept_api.py ✅ (5 passed)
+  - Evidence: `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`
+Blocker: None; Next: WS09_MOBILE (VS-MOBILE-001)
 
 ### WS10_INTEGRATION_PHASE1 — Status: skipped ⚠️
 Evidence:
@@ -296,3 +292,4 @@ Blocker: None; Next: 已确认合并到 INTEGRATION_FINAL（HITL 2026-02-08）
 - 2026-02-08 — HITL: WS10 集成验证旁路，合并到 INTEGRATION_FINAL；继续 WS04 QUOT 补 PDF/分享/版本对比
 - 2026-02-08 — WS04_QUOT 前端补齐：PDF导出/分享链接/版本对比UI + 公共分享页（待验证）
 - 2026-02-08 — WS04_QUOT 完结：PDF/分享/版本对比验证完毕；tests 17 passed；evidence report + sample PDF
+- 2026-02-08 — WS08_REPT 完结：AI 洞察 + 排行榜 + 雷达图 + tests 5 passed (Git: d77abbf)

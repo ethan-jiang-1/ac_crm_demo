@@ -11,7 +11,7 @@
 | WS05_SALE | completed ✅ | Round 1-6 完成 | WS08_REPT | Git: 5f2d10c (R1-5), a89c014 (R6 tests) | N/A | PS |
 | WS06_RISK | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
 | WS07_FIN | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
-| WS08_REPT | in_progress (65%) | 分析仪表盘增强 | 补 AI 洞察 | Git: c5d2830, 61f9b4b + 本次 | N/A | PS |
+| WS08_REPT | completed ✅ | Round 1-3 完成 | WS09_MOBILE | Git: c5d2830, 61f9b4b, d77abbf | N/A | PS |
 | WS09_MOBILE | pending | - | 待启动 | - | WS01 | PS |
 | WS10_INTEG1 | skipped | - | 补做或合并到 FINAL | Phase A 完成但未验证 | N/A | PS |
 | WS11_INTEG_F | pending | - | 待全部完成 | - | ALL | PS |
@@ -32,3 +32,4 @@
 - 2026-02-08: [START] VS-SALE-001 — DRY Guard 完成，确认 NEW_IMPLEMENTATION
 - 2026-02-08: WS05_SALE Round 1-5 完成 — 商机/漏斗/预测/提醒实现 + 前端页面 + 单元测试 (Git: 5f2d10c)
 - 2026-02-08: WS05_SALE 完结 — API tests + 覆盖率证据补齐 (Git: a89c014; Report: `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`)
+- 2026-02-08: WS08_REPT 完结 — AI 洞察 + 排行榜 + 雷达图 + tests (Git: d77abbf; Report: `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`)

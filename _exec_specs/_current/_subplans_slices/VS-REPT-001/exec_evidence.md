@@ -6,6 +6,58 @@
 
 ---
 
+## SubPlan 状态
+- Status: COMPLETED
+- Started: 2026-02-08
+- Completed: 2026-02-08
+- Last Updated: 2026-02-08
+
+---
+
+## 交付工件清单
+
+### 后端实现
+| 工件 | 路径 | 状态 | 备注 |
+|------|------|------|------|
+| 高管KPI/AI洞察服务 | `backend/app/services/analytics/executive_insights.py` | ✅ DONE | KPI + AI洞察 + 排行榜 + 雷达 |
+| 分析API扩展 | `backend/app/api/v1/analytics.py` | ✅ DONE | dashboard扩展 + leaderboard + ability |
+
+### 前端实现
+| 工件 | 路径 | 状态 | 备注 |
+|------|------|------|------|
+| 经营仪表盘+AI洞察 | `frontend/src/pages/analytics/AnalyticsDashboard.tsx` | ✅ DONE | KPI + 洞察 + 排行榜 + 雷达图 |
+| 分析API客户端 | `frontend/src/services/api.ts` | ✅ DONE | leaderboard + ability |
+
+### 测试与验证
+| 工件 | 路径 | 状态 | 备注 |
+|------|------|------|------|
+| 单元测试 | `backend/tests/test_rept_insights.py` | ✅ DONE | 2 tests passed |
+| API 测试 | `backend/tests/test_rept_api.py` | ✅ DONE | 3 tests passed |
+| 测试覆盖率报告 | `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md` | ✅ DONE | 核心服务覆盖率 93% |
+
+---
+
+## 验收标准验证记录
+
+| AC ID | 描述 | 验证方式 | 状态 | 验证时间 | 备注 |
+|-------|------|----------|------|----------|------|
+| AC-REPT-001 | 高管经营仪表盘核心指标 | API+单测 | ✅ | 2026-02-08 | dashboard包含KPI + 环比/同比 |
+| AC-REPT-002 | AI业务洞察 | API+单测 | ✅ | 2026-02-08 | anomaly/opportunity/risk 规则洞察 |
+| AC-REPT-003 | 移动端仪表盘适配 | UI实现 | ✅ | 2026-02-08 | 响应式栅格 + 表格横向滚动 |
+| AC-REPT-004 | 销售团队业绩分析 | API+单测 | ✅ | 2026-02-08 | leaderboard + 进步榜 |
+| AC-REPT-005 | 销售能力雷达图 | API+UI | ✅ | 2026-02-08 | radar维度输出+前端渲染 |
+
+---
+
+## Demo 录屏/截图
+
+| 功能 | 链接/路径 | 状态 | 录制时间 |
+|------|-----------|------|----------|
+| 经营仪表盘与AI洞察 | `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md` | ✅ DONE | 2026-02-08 |
+| 业绩排行榜与雷达图 | `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md` | ✅ DONE | 2026-02-08 |
+
+---
+
 ## Evidence Checklist
 
 ### Source Files Referenced
