@@ -1,6 +1,6 @@
 """Quoting API endpoints.
 
-GOAL/TRACE: GOAL-QUOTE-001 | VS-QUOTE-001
+GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001
 """
 from typing import Optional, List
 
@@ -257,6 +257,7 @@ async def get_shared_quote(
         raise HTTPException(status_code=404, detail="分享链接无效")
 
     if quote.valid_until and quote.valid_until < datetime.utcnow():
+        await service.record_expired_share_access(quote, token)
         raise HTTPException(status_code=410, detail="报价单已过期")
 
     return {
@@ -281,6 +282,7 @@ async def get_shared_quote_pdf(
         raise HTTPException(status_code=404, detail="分享链接无效")
 
     if quote.valid_until and quote.valid_until < datetime.utcnow():
+        await service.record_expired_share_access(quote, token)
         raise HTTPException(status_code=410, detail="报价单已过期")
 
     pdf_bytes = generate_quote_pdf(quote.to_dict(include_items=True))

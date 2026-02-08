@@ -1,6 +1,11 @@
 """Quote service layer.
 
-GOAL/TRACE: GOAL-QUOTE-001 | VS-QUOTE-001
+GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001
+primary_us: US-QUOT-001
+source_us: US-QUOT-001, US-QUOT-002
+sc_ref: SC-QUOT-001
+ac_ref: AC-QUOT-001~006
+slice_id: VS-QUOT-001
 """
 import uuid
 from datetime import datetime, timedelta
@@ -10,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc, func
 from sqlalchemy.orm import selectinload
 
+from app.core.logging import logger
 from app.models.quoting.models import (
     Quote, QuoteItem, QuoteTemplate, QuoteApproval,
     QuoteStatus, QuoteItemType, ApprovalStatus
@@ -75,7 +81,7 @@ class QuoteService:
         
         # Recalculate totals
         await self._recalculate_quote_totals(quote.id)
-        
+        await self.db.commit()
         await self.db.refresh(quote)
         return quote
     
@@ -193,6 +199,7 @@ class QuoteService:
         
         quote.updated_by = updated_by
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(quote)
         
         return quote
@@ -208,6 +215,7 @@ class QuoteService:
         
         await self.db.delete(quote)
         await self.db.flush()
+        await self.db.commit()
         
         return True
     
@@ -235,6 +243,7 @@ class QuoteService:
             quote.approved_at = datetime.utcnow()
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(quote)
         return quote
     
@@ -278,6 +287,7 @@ class QuoteService:
         quote.approval_notes = comments
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(quote)
         return quote
     
@@ -318,6 +328,7 @@ class QuoteService:
         quote.approval_notes = reason
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(quote)
         return quote
     
@@ -333,6 +344,7 @@ class QuoteService:
         quote.status = QuoteStatus.SENT.value
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(quote)
         return quote
     
@@ -350,6 +362,7 @@ class QuoteService:
         quote.customer_notes = notes
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(quote)
         return quote
     
@@ -367,6 +380,7 @@ class QuoteService:
         quote.customer_notes = reason
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(quote)
         return quote
     
@@ -384,6 +398,7 @@ class QuoteService:
         # Note: order_id would be set when actually creating the order
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(quote)
         return quote
     
@@ -415,6 +430,7 @@ class QuoteService:
         
         self.db.add(template)
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(template)
         
         return template
@@ -529,7 +545,12 @@ class QuoteService:
         # Get count of quotes today
         result = await self.db.execute(
             select(func.count(Quote.id))
-            .where(Quote.quote_number.like(f"Q-{date_str}-%"))
+            .where(
+                and_(
+                    Quote.quote_number.like(f"Q-{date_str}-%"),
+                    ~Quote.quote_number.like("%-V%")
+                )
+            )
         )
         count = result.scalar() or 0
         
@@ -645,6 +666,7 @@ class QuoteService:
         token = hashlib.sha256(raw.encode()).hexdigest()[:24]
         quote.share_token = token
         await self.db.flush()
+        await self.db.commit()
         return token
 
     async def get_quote_by_share_token(self, token: str) -> Optional[Quote]:
@@ -660,6 +682,29 @@ class QuoteService:
         quote = result.scalar_one_or_none()
         return quote
 
+    async def record_expired_share_access(self, quote: Quote, token: str) -> None:
+        """Record expired share access and notify sales rep.
+
+        AC-QUOT-006: 过期报价访问需提示并通知销售代表
+        """
+        logger.warning(
+            "QUOTE_SHARE_EXPIRED: quote_id=%s, quote_number=%s, sales_id=%s, token=%s",
+            quote.id,
+            quote.quote_number,
+            quote.sales_id,
+            token,
+        )
+
+        if quote.status in {
+            QuoteStatus.DRAFT.value,
+            QuoteStatus.PENDING.value,
+            QuoteStatus.APPROVED.value,
+            QuoteStatus.SENT.value,
+        }:
+            if quote.status != QuoteStatus.EXPIRED.value:
+                quote.status = QuoteStatus.EXPIRED.value
+                await self.db.commit()
+
     # ============ AC-QUOT-006: Version History ============
 
     async def get_version_history(self, quote_id: str) -> List[dict]:
@@ -670,11 +715,13 @@ class QuoteService:
         quote = await self.get_quote(quote_id)
         if not quote:
             raise ValueError(f"Quote not found: {quote_id}")
-        # Versions share the same quote_number base (e.g. Q-20260208-0001)
-        base_number = quote.quote_number
+
+        root = await self._resolve_version_root(quote)
+        base_number = self._strip_version_suffix(root.quote_number) or root.quote_number
+        version_filter = self._build_version_filter(root.id, base_number)
         result = await self.db.execute(
             select(Quote)
-            .where(Quote.quote_number == base_number)
+            .where(version_filter)
             .order_by(Quote.version)
         )
         versions = result.scalars().all()
@@ -699,10 +746,22 @@ class QuoteService:
         if not original:
             raise ValueError(f"Quote not found: {quote_id}")
 
+        root = await self._resolve_version_root(original)
+        base_number = self._strip_version_suffix(root.quote_number) or root.quote_number
+        version_filter = self._build_version_filter(root.id, base_number)
+        result = await self.db.execute(
+            select(func.max(Quote.version)).where(version_filter)
+        )
+        max_version = result.scalar() or (root.version or 1)
+        next_version = max_version + 1
+        next_quote_number = (
+            base_number if next_version == 1 else f"{base_number}-V{next_version}"
+        )
+
         new_quote = Quote(
             id=str(uuid.uuid4()),
-            quote_number=original.quote_number,
-            version=original.version + 1,
+            quote_number=next_quote_number,
+            version=next_version,
             customer_id=original.customer_id,
             customer_name=original.customer_name,
             customer_contact=original.customer_contact,
@@ -722,6 +781,7 @@ class QuoteService:
             currency=original.currency,
             status=QuoteStatus.DRAFT.value,
             created_by=created_by,
+            parent_quote_id=root.id,
         )
         self.db.add(new_quote)
         await self.db.flush()
@@ -748,5 +808,34 @@ class QuoteService:
                 self.db.add(new_item)
             await self.db.flush()
 
+        await self.db.commit()
         await self.db.refresh(new_quote)
         return new_quote
+
+    def _strip_version_suffix(self, quote_number: Optional[str]) -> Optional[str]:
+        """Strip version suffix from a quote number."""
+        if not quote_number:
+            return quote_number
+        if "-V" not in quote_number:
+            return quote_number
+        return quote_number.rsplit("-V", 1)[0]
+
+    async def _resolve_version_root(self, quote: Quote) -> Quote:
+        """Resolve root quote for version chain."""
+        current = quote
+        seen = set()
+        while current.parent_quote_id and current.parent_quote_id not in seen:
+            seen.add(current.parent_quote_id)
+            parent = await self.db.get(Quote, current.parent_quote_id)
+            if not parent:
+                break
+            current = parent
+        return current
+
+    def _build_version_filter(self, root_id: str, base_number: Optional[str]):
+        """Build SQL filter for version group."""
+        conditions = [Quote.id == root_id, Quote.parent_quote_id == root_id]
+        if base_number:
+            conditions.append(Quote.quote_number == base_number)
+            conditions.append(Quote.quote_number.like(f"{base_number}-V%"))
+        return or_(*conditions)

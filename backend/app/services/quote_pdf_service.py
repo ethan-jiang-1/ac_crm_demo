@@ -18,6 +18,8 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
+from app.core.logging import logger
+
 # Try to register a Chinese font; fall back to Helvetica if unavailable
 _CN_FONT = "Helvetica"
 _CN_FONT_BOLD = "Helvetica-Bold"
@@ -49,6 +51,7 @@ def generate_quote_pdf(quote: dict) -> bytes:
     Returns:
         PDF file content as bytes.
     """
+    start_time = datetime.utcnow()
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf, pagesize=A4,
@@ -62,11 +65,29 @@ def generate_quote_pdf(quote: dict) -> bytes:
     styles.add(ParagraphStyle("CBody", fontName=_CN_FONT, fontSize=10, leading=14))
     styles.add(ParagraphStyle("CLabel", fontName=_CN_FONT_BOLD, fontSize=10))
     styles.add(ParagraphStyle("CSmall", fontName=_CN_FONT, fontSize=8, textColor=colors.grey))
+    styles.add(ParagraphStyle("CLogo", fontName=_CN_FONT_BOLD, fontSize=10, alignment=1))
 
     elements = []
 
     # ── Header ──
-    elements.append(Paragraph(quote.get("title", "报价单"), styles["CTitle"]))
+    company_name = quote.get("company_name") or "CRM 智能管理系统"
+    logo_text = quote.get("company_logo_text") or "LOGO"
+    header_table = Table(
+        [[
+            Paragraph(logo_text, styles["CLogo"]),
+            Paragraph(company_name, styles["CTitle"]),
+        ]],
+        colWidths=[45, 430],
+    )
+    header_table.setStyle(TableStyle([
+        ("FONTNAME", (0, 0), (0, 0), _CN_FONT_BOLD),
+        ("ALIGN", (0, 0), (0, 0), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("BOX", (0, 0), (0, 0), 0.5, colors.grey),
+        ("BACKGROUND", (0, 0), (0, 0), colors.HexColor("#f5f5f5")),
+    ]))
+    elements.append(header_table)
+    elements.append(Paragraph(quote.get("title", "报价单"), styles["CSub"]))
     elements.append(Paragraph(
         f"报价单号: {quote.get('quote_number', '-')}  |  日期: {datetime.utcnow().strftime('%Y-%m-%d')}",
         styles["CSub"],
@@ -182,4 +203,7 @@ def generate_quote_pdf(quote: dict) -> bytes:
     ))
 
     doc.build(elements)
+    elapsed = (datetime.utcnow() - start_time).total_seconds()
+    if elapsed > 3:
+        logger.warning("QUOTE_PDF_SLOW: %.2fs for quote %s", elapsed, quote.get("quote_number"))
     return buf.getvalue()

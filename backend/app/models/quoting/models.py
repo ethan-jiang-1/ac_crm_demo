@@ -1,11 +1,11 @@
 """Quoting data models.
 
-GOAL/TRACE: GOAL-QUOTE-001 | VS-QUOTE-001
-primary_us: US-QUOTE-001
-source_us: US-QUOTE-001, US-QUOTE-002, US-QUOTE-003
-sc_ref: SC-QUOTE-001
-ac_ref: AC-QUOTE-001, AC-QUOTE-002, AC-QUOTE-003
-slice_id: VS-QUOTE-001
+GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001
+primary_us: US-QUOT-001
+source_us: US-QUOT-001, US-QUOT-002
+sc_ref: SC-QUOT-001
+ac_ref: AC-QUOT-001~006
+slice_id: VS-QUOT-001
 """
 from datetime import datetime
 from enum import Enum

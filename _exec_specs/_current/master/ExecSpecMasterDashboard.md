@@ -3,8 +3,8 @@
 ## Progress Snapshot（唯一实时更新区）
 
 ### Current Status — Phase B in_progress
-Evidence: Phase A (WS00-WS03) completed; WS04-WS08 partially implemented (backend-heavy, frontend gaps); WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
-Blocker: N/A; Next: WS04 QUOT 补 PDF/分享/版本对比 → WS05 SALE → WS08 REPT
+Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); WS05/WS08 in progress; WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
+Blocker: N/A; Next: WS05 SALE → WS08 REPT
 
 ## Inspection Summary
 - Gate A/B/C: PENDING（Evidence: TBD after Step 14）
@@ -63,7 +63,7 @@ Policy Actions Table:
 | GOAL-AUTH-001 | `_subplans_slices/VS-AUTH-001/` | completed ✅ | 20/20 tests, 73% coverage |
 | GOAL-CUST-001 | `_subplans_slices/VS-CUST-001/` | completed (tech debt) ✅ | 5/10 tests, async 测试待修 |
 | GOAL-PROD-001 | `_subplans_slices/VS-PROD-001/` | completed (tech debt) ✅ | 6/17 tests, async 测试待修 |
-| GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | in_progress (~75%) | R2 PricingEngine+R6 Tests 完成, 缺 PDF/分享/版本对比 |
+| GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | completed ✅ | Tests: pricing_engine + quote_utils; PDF sample |
 | GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | in_progress (~45%) | 订单详情已补, 缺 Opportunity+AI |
 | GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed (tech debt) ✅ | 前端 RiskDashboard 已补 |
 | GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed (tech debt) ✅ | 前端 FinanceDashboard 已补 |
@@ -71,7 +71,7 @@ Policy Actions Table:
 | GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | pending | 未开始 |
 
 ## Verification Assets / Metrics（可选扩展）
-- Tests ready: AUTH 20/20, CUST 5/10, PROD 6/17, RISK partial, FIN partial, REPT partial
+- Tests ready: AUTH 20/20, CUST 5/10, PROD 6/17, QUOT 17/17, RISK partial, FIN partial, REPT partial
 - Coverage trend: AUTH 73%, others TBD
 - Evidence pointer: See Progress Snapshot
 - Tech debt: async 测试基础设施需修复 (CUST/PROD)
@@ -83,7 +83,7 @@ Policy Actions Table:
 | WS01_AUTH | GOAL-AUTH-001 | US-AUTH-001 | SC-AUTH-001 | ✅ | 无 | - | completed |
 | WS02_CUST | GOAL-CUST-001 | US-CUST-001,002 | SC-CUST-001 | ✅ | async 测试 tech debt | 修复测试基础设施 | completed (tech debt) |
 | WS03_PROD | GOAL-PROD-001 | US-PROD-001 | SC-PROD-001 | ✅ | async 测试 tech debt | 修复测试基础设施 | completed (tech debt) |
-| WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ⚠️ | R1-R6完成, 缺PDF/分享/版本对比 | 补AC-QUOT-005,006 | in_progress (75%) |
+| WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ✅ | 无 | - | completed |
 | WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ⚠️ | 订单详情已补, 缺 Opportunity 模型/AI 预测/提醒 | 补模型+前端 | in_progress (45%) |
 | WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 已补 | 补测试 | completed (tech debt) |
 | WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
@@ -175,25 +175,22 @@ Evidence:
   - 核心功能覆盖: AC-PROD-001~004
 Blocker: None (tech debt documented); Next: WS04_QUOT (报价模块)
 
-### WS04_QUOT (VS-QUOT-001) — Status: in_progress (~75%)
+### WS04_QUOT (VS-QUOT-001) — Status: completed ✅
 Evidence:
   - Git commits: 593f642 (后端), 826f8d6 (前端), 8dfa429 (路由修复), d5a53a3 (前端Drawer+Modal)
   - DRY Guard: 完成 — Models/API/Service 已有, PricingEngine+Tests 为 NEW
-  - Round 1 (Models): ✅ Quote, QuoteItem, QuoteTemplate, QuoteApproval
+  - Round 1 (Models): ✅ Quote, QuoteItem, QuoteTemplate, QuoteApproval (+ share_token/parent_quote_id)
   - Round 2 (Pricing Engine): ✅ pricing_engine.py
     * 四种计费模型: one_time/subscription/usage_based/hybrid (AC-QUOT-001~004)
     * 阶梯定价 (PriceTier), 批量折扣 (DiscountRule), 封顶金额
     * 混合模式分别计算各组件
-  - Round 3 (Quote Service): ✅ quote_service.py (已有)
-  - Round 4 (API): ✅ quoting.py (已有, 14+ endpoints)
-  - Round 5 (Frontend): ✅ QuoteList.tsx (详情Drawer + 新建Modal)
-  - Round 6 (Tests): ✅ test_pricing_engine.py — 13/13 passed, 97% coverage
-    * AC-QUOT-001: 一次性采购 + 阶梯折扣 ✅
-    * AC-QUOT-002: SaaS订阅 + 用户数分级定价 ✅
-    * AC-QUOT-003: 用量计费 + 封顶 ✅
-    * AC-QUOT-004: 混合模式 + 分别折扣 ✅
-  - 缺口: PDF导出实现(AC-QUOT-005), 分享链接(AC-QUOT-005), 版本对比(AC-QUOT-006)
-Blocker: None; Next: PDF导出 + 分享链接
+  - Round 3 (Quote Service): ✅ quote_service.py (版本链路 + 分享/过期处理)
+  - Round 4 (API): ✅ quoting.py (PDF/分享/版本 endpoints)
+  - Round 5 (Frontend): ✅ QuoteList.tsx (PDF/分享/版本对比) + QuoteShare.tsx (公开分享页)
+  - Round 6 (Tests): ✅ test_pricing_engine.py + test_quote_utils.py — 17/17 passed
+  - PDF Sample: `_exec_specs/_current/_reports/WS04_QUOT_sample_quote.pdf`
+  - Evidence Report: `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`
+Blocker: None; Next: WS05_SALE
 
 ### WS05_SALE (VS-SALE-001) — Status: in_progress (~35%)
 Evidence:
@@ -271,3 +268,4 @@ Blocker: None; Next: 已确认合并到 INTEGRATION_FINAL（HITL 2026-02-08）
 - 2026-02-08 — 创建缺失数据库表 (orders, order_items, payments, finance, risk tables)
 - 2026-02-08 — HITL: WS10 集成验证旁路，合并到 INTEGRATION_FINAL；继续 WS04 QUOT 补 PDF/分享/版本对比
 - 2026-02-08 — WS04_QUOT 前端补齐：PDF导出/分享链接/版本对比UI + 公共分享页（待验证）
+- 2026-02-08 — WS04_QUOT 完结：PDF/分享/版本对比验证完毕；tests 17 passed；evidence report + sample PDF

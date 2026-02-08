@@ -18,6 +18,7 @@
 - `cd backend && uvicorn app.main:app --reload --port 8000`
 - `cd frontend && npm run dev`
 - `cd backend && python -m pytest tests/ -v`
+- If `python` is not on PATH, use `backend/venv/bin/python` (for example: `backend/venv/bin/python -m pytest backend/tests/test_quote_utils.py -q`).
 - `cd frontend && npm run test`
 - `cd frontend && npm run lint && npm run type-check`
 
