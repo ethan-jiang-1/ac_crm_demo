@@ -201,6 +201,7 @@ Evidence:
 
 ### WS02/WS03 — Status: completed ✅ (tech debt closed)
 Evidence:
+  - Git commit: 9297f08 (auth/test infra + order/product/report fixes)
   - Backend tests 209/209 passed (2026-02-08)
   - Report: `_exec_specs/_current/_reports/WS04_backend_tests_2026-02-08.md`
   - Async test infra stabilized; customer/product contract tests now pass

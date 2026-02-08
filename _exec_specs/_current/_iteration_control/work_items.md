@@ -5,8 +5,8 @@
 |---|---|---|---|---|---|---|
 | WS00_INFRA | completed | - | - | Git: 57b81c5, 5897441 | N/A | PS |
 | WS01_AUTH | completed | - | - | Git: ca2de29→fa55a4b; 20/20 tests | N/A | PS |
-| WS02_CUST | completed ✅ | - | - | Tests: backend 209/209; Evidence: `_exec_specs/_current/_reports/WS04_backend_tests_2026-02-08.md` | N/A | PS |
-| WS03_PROD | completed ✅ | - | - | Tests: backend 209/209; Evidence: `_exec_specs/_current/_reports/WS04_backend_tests_2026-02-08.md` | N/A | PS |
+| WS02_CUST | completed ✅ | - | - | Git: 9297f08; Tests: backend 209/209; Evidence: `_exec_specs/_current/_reports/WS04_backend_tests_2026-02-08.md` | N/A | PS |
+| WS03_PROD | completed ✅ | - | - | Git: 9297f08; Tests: backend 209/209; Evidence: `_exec_specs/_current/_reports/WS04_backend_tests_2026-02-08.md` | N/A | PS |
 | WS04_QUOT | completed ✅ | - | WS05_SALE | Tests: pricing_engine + quote_utils; Evidence: `_exec_specs/_current/_reports/WS04_QUOT_evidence.md` | N/A | PS |
 | WS05_SALE | in_progress (45%) | 订单详情已补 | 评估 Opportunity 模型 | Git: 944c0f0, 02d98c3, d5a53a3 | N/A | PS |
 | WS06_RISK | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
