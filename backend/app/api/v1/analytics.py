@@ -5,7 +5,7 @@ GOAL/TRACE: GOAL-ANALYTICS-001 | VS-ANALYTICS-001
 from datetime import datetime, timedelta
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Response, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +16,7 @@ from app.services.analytics.sales_funnel import SalesFunnelAnalytics
 from app.services.analytics.customer_analytics import CustomerAnalytics
 from app.services.analytics.product_analytics import ProductAnalytics
 from app.services.analytics.reports import ReportService
+from app.services.analytics.executive_insights import ExecutiveInsightService
 
 router = APIRouter(prefix="/api/v1/analytics", tags=["数据分析"])
 
@@ -114,6 +115,51 @@ async def get_sales_performance(
         "status": "success",
         "data": data
     }
+
+
+@router.get(
+    "/sales/leaderboard",
+    summary="销售业绩排行榜",
+    description="获取销售团队业绩排名与进步榜"
+)
+async def get_sales_leaderboard(
+    start_date: Optional[str] = Query(None, description="开始日期"),
+    end_date: Optional[str] = Query(None, description="结束日期"),
+    user: dict = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get sales leaderboard."""
+    service = ExecutiveInsightService(db)
+    start = datetime.fromisoformat(start_date.replace("Z", "+00:00")) if start_date else None
+    end = datetime.fromisoformat(end_date.replace("Z", "+00:00")) if end_date else None
+    data = await service.get_sales_leaderboard(start, end)
+    return {"status": "success", "data": data}
+
+
+@router.get(
+    "/sales/ability",
+    summary="销售能力雷达",
+    description="获取销售能力雷达评分"
+)
+async def get_sales_ability(
+    sales_id: Optional[str] = Query(None, description="销售ID"),
+    start_date: Optional[str] = Query(None, description="开始日期"),
+    end_date: Optional[str] = Query(None, description="结束日期"),
+    user: dict = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get sales ability radar."""
+    role = user.get("role")
+    target_sales_id = sales_id or user.get("sub")
+    if role == UserRole.SALES_REP.value and target_sales_id != user.get("sub"):
+        raise HTTPException(status_code=403, detail="无权查看其他销售能力")
+
+    start = datetime.fromisoformat(start_date.replace("Z", "+00:00")) if start_date else None
+    end = datetime.fromisoformat(end_date.replace("Z", "+00:00")) if end_date else None
+
+    service = ExecutiveInsightService(db)
+    data = await service.get_sales_ability_radar(target_sales_id, start, end)
+    return {"status": "success", "data": data}
 
 
 # ============ Customer Analytics ============
@@ -464,6 +510,7 @@ async def get_dashboard_summary(
     sales_service = SalesFunnelAnalytics(db)
     customer_service = CustomerAnalytics(db)
     product_service = ProductAnalytics(db)
+    insight_service = ExecutiveInsightService(db)
     
     # Get last 30 days data
     end_date = datetime.utcnow()
@@ -477,6 +524,7 @@ async def get_dashboard_summary(
     # Gather key metrics
     funnel = await sales_service.get_funnel_overview(start_date, end_date, sales_id)
     pipeline = await sales_service.get_sales_pipeline(sales_id)
+    executive = await insight_service.get_executive_overview(start_date, end_date, sales_id)
     
     return {
         "status": "success",
@@ -492,6 +540,8 @@ async def get_dashboard_summary(
                 "average_deal_size": funnel["summary"]["average_deal_size"],
                 "pipeline_value": pipeline["total_pipeline_value"],
             },
+            "executive_kpis": executive.get("kpis", {}),
+            "insights": executive.get("insights", []),
             "funnel": funnel["funnel"],
             "quick_links": {
                 "sales_funnel": "/api/v1/analytics/sales/funnel",
