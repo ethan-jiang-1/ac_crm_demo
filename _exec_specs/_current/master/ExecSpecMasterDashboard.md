@@ -194,7 +194,7 @@ Blocker: None; Next: WS05_SALE
 
 ### WS05_SALE (VS-SALE-001) — Status: in_progress (~70%)
 Evidence:
-  - Git commits: 944c0f0 (后端订单), 02d98c3 (前端订单)
+  - Git commits: 944c0f0 (后端订单), 02d98c3 (前端订单), 5f2d10c (商机/漏斗/预测/提醒)
   - 注意: 实际实现的是"订单管理"而非完整"销售漏斗"
   - 订单模型: Order, OrderItem, Payment ✅
   - 订单 API: CRUD + workflow (confirm→process→ship→deliver→complete) ✅

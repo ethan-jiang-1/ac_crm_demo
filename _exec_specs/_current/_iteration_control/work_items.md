@@ -8,7 +8,7 @@
 | WS02_CUST | completed ✅ | - | - | Git: 9297f08; Tests: backend 209/209; Evidence: `_exec_specs/_current/_reports/WS04_backend_tests_2026-02-08.md` | N/A | PS |
 | WS03_PROD | completed ✅ | - | - | Git: 9297f08; Tests: backend 209/209; Evidence: `_exec_specs/_current/_reports/WS04_backend_tests_2026-02-08.md` | N/A | PS |
 | WS04_QUOT | completed ✅ | - | WS05_SALE | Tests: pricing_engine + quote_utils; Evidence: `_exec_specs/_current/_reports/WS04_QUOT_evidence.md` | N/A | PS |
-| WS05_SALE | in_progress (70%) | Round 1-5 完成 | Round 6 验收/演示/覆盖率 | Git: 344c26b (DRY) | N/A | PS |
+| WS05_SALE | in_progress (70%) | Round 1-5 完成 | Round 6 验收/演示/覆盖率 | Git: 5f2d10c (R1-5), 344c26b (DRY) | N/A | PS |
 | WS06_RISK | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
 | WS07_FIN | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
 | WS08_REPT | in_progress (65%) | 分析仪表盘增强 | 补 AI 洞察 | Git: c5d2830, 61f9b4b + 本次 | N/A | PS |
@@ -30,4 +30,4 @@
 - 2026-02-08: WS04_QUOT 完结 — Tests 17 passed; PDF sample + evidence report
 - 2026-02-08: WS02/WS03 async 测试基础设施修复完成；backend tests 209/209 passed
 - 2026-02-08: [START] VS-SALE-001 — DRY Guard 完成，确认 NEW_IMPLEMENTATION
-- 2026-02-08: WS05_SALE Round 1-5 完成 — 商机/漏斗/预测/提醒实现 + 前端页面 + 单元测试
+- 2026-02-08: WS05_SALE Round 1-5 完成 — 商机/漏斗/预测/提醒实现 + 前端页面 + 单元测试 (Git: 5f2d10c)
