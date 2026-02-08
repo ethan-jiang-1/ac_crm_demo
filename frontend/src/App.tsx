@@ -14,6 +14,7 @@ import FinanceDashboard from './pages/finance/FinanceDashboard';
 import OpportunityBoard from './pages/Sales/OpportunityBoard';
 import FunnelView from './pages/Sales/FunnelView';
 import PredictionView from './pages/Sales/PredictionView';
+import FieldOps from './pages/mobile/FieldOps';
 
 // Protected route component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -78,6 +79,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <AnalyticsDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mobile"
+            element={
+              <ProtectedRoute>
+                <FieldOps />
               </ProtectedRoute>
             }
           />

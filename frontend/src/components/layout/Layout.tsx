@@ -226,6 +226,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 📊 数据分析
               </Link>
               <Link
+                to="/mobile"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname === '/mobile' ? '#1976d2' : '#333',
+                  background: location.pathname === '/mobile' ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname === '/mobile' ? 'bold' : 'normal',
+                  borderLeft: location.pathname === '/mobile' ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                📱 移动外勤
+              </Link>
+              <Link
                 to="/risk"
                 style={{
                   display: 'block',
