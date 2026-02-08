@@ -1,290 +1,305 @@
-# CRM 项目改进建议记录
+# 全栈项目启动体验改进指南
 
-> 记录项目实际运行中发现的问题和改进建议，供后续迭代参考。
-
-## 一、启动/停止体验问题（高优先级）
-
-### 1.1 入口脚本混乱
-**现状**：
-- `start_all.sh` - 正常启动
-- `start_all.sh --dev` - 开发模式
-- `start_dev.sh` - 快捷方式
-- `stop_all.sh` - 停止服务
-
-**问题**：
-- 脚本太多，用户不知道用哪个
-- 停止脚本和启动脚本没有配对关系（start_dev.sh 启动的，stop_all.sh 不一定能正确识别）
-- 没有统一的入口管理
-
-**建议**：
-- 统一为单个入口脚本，通过子命令区分：
-  ```bash
-  ./crm.sh start      # 正常启动
-  ./crm.sh start:dev  # 开发模式
-  ./crm.sh stop       # 停止服务
-  ./crm.sh restart    # 重启
-  ./crm.sh status     # 查看状态
-  ./crm.sh logs       # 查看日志
-  ```
-
-### 1.2 端口漂移问题
-**现状**：
-- 脚本会自动寻找空闲端口（8000-8100, 3000-3100）
-- 每次启动端口可能不同
-- 用户不知道实际用的是哪个端口
-
-**问题**：
-- 浏览器书签失效
-- API 测试地址不固定
-- 前后端端口不配对（后端变了，前端 proxy 没同步）
-
-**建议**：
-- **方案A**：固定端口，如果被占用就报错提示用户手动停止
-- **方案B**：使用 `.env` 文件记录上次使用的端口，保持一致
-- **方案C**：使用 docker-compose，内部网络固定，外部映射随机
-
-### 1.3 启动状态不可见
-**现状**：
-- 后台启动，用户不知道成功了还是失败了
-- 需要手动检查端口或日志
-
-**建议**：
-- 启动脚本增加 `--foreground` 模式，实时显示输出
-- 或者启动完成后自动打开浏览器
-- 启动失败时自动显示错误日志最后几行
-
-### 1.4 停止不彻底
-**现状**：
-- 有时端口仍被占用
-- 需要手动 kill 进程
-
-**建议**：
-- 停止脚本增加强制模式 `./crm.sh stop --force`
-- 启动前自动清理残留进程
+> 针对 Python/FastAPI + React/Node.js 全栈项目的启动、停止、开发体验改进建议。
+> 适用于类似技术栈的项目，可作为新项目脚手架的参考。
 
 ---
 
-## 二、Entry Run 缺失（高优先级）
+## 一、统一入口设计（Entry Point Design）
 
-### 2.1 现状
-- 有 `requirements.txt` 和 `package.json`（Build Entry）
-- 但没有统一的 Run Entry
+### 1.1 问题描述
+- 脚本碎片化：`start.sh`, `dev.sh`, `run-backend.sh`, `run-frontend.sh` 等
+- 用户不知道用哪个脚本启动
+- 启动和停止脚本不配对（A 启动的，B 不一定能正确停止）
 
-### 2.2 建议
-创建一个统一的运行入口：
-
+### 1.2 建议方案
+**单一入口原则**：
 ```bash
-#!/bin/bash
-# crm.sh - 统一入口
+./project.sh {command} [options]
+```
 
-set -e
+**推荐命令设计**：
+| 命令 | 说明 |
+|------|------|
+| `start` | 正常启动（生产/演示模式） |
+| `start:dev` 或 `dev` | 开发模式（热重载、跳过认证等） |
+| `stop` | 停止所有服务 |
+| `restart` | 重启服务 |
+| `status` | 查看服务运行状态 |
+| `logs [service]` | 查看日志（全部或指定服务） |
+| `doctor` | 运行诊断检查 |
+| `init` | 一键初始化（安装依赖、建表、种子数据） |
 
-COMMAND=${1:-help}
-shift || true
+### 1.3 实现要点
+- 使用 `.pids` 文件记录进程 ID
+- 停止时优先使用 PID 文件，回退到端口扫描
+- 命令行输出使用颜色区分（成功/警告/错误）
 
-case $COMMAND in
-  start)
-    mode=${1:-normal}
-    if [ "$mode" = "dev" ]; then
-      export SKIP_AUTH=true
-    fi
-    docker-compose up -d db redis
-    ./scripts/wait-for-db.sh
-    ./scripts/start-backend.sh --port 8000
-    ./scripts/start-frontend.sh --port 3001
-    ;;
-  
-  stop)
-    ./scripts/stop-all.sh
-    ;;
-  
-  status)
-    ./scripts/check-status.sh
-    ;;
-  
-  logs)
-    service=${1:-all}
-    tail -f logs/${service}.log
-    ;;
-  
-  doctor)
-    ./scripts/diagnose.sh
-    ;;
-  
-  *)
-    echo "Usage: ./crm.sh {start|stop|status|logs|doctor}"
-    ;;
-esac
+---
+
+## 二、端口管理策略（Port Management）
+
+### 2.1 方案对比
+
+| 方案 | 优点 | 缺点 | 推荐场景 |
+|------|------|------|---------|
+| **A. 固定端口** | 简单、书签可用、前后端配置固定 | 冲突时直接失败 | 本地开发、小型团队 |
+| **B. 自动漂移** | 永不冲突 | 端口不固定、配置复杂 | 不推荐 |
+| **C. 环境变量** | 可配置、CI/CD 友好 | 需要额外配置 | 多人协作、CI 环境 |
+| **D. Docker 内部网络** | 完全隔离、端口无冲突 | 需要 Docker | 标准化环境 |
+
+### 2.2 推荐方案：固定端口 + 冲突检测
+```bash
+# 默认端口
+BACKEND_PORT=8000
+FRONTEND_PORT=3000
+
+# 启动前检查
+if lsof -i :$BACKEND_PORT >/dev/null 2>&1; then
+    echo "Error: Port $BACKEND_PORT is already in use"
+    echo "Run: ./project.sh stop"
+    exit 1
+fi
+```
+
+### 2.3 前后端端口同步
+- 前端代理配置应从环境变量读取后端端口
+- 或使用固定的端口对（如 8000/3000, 8001/3001）
+
+---
+
+## 三、进程生命周期管理（Process Lifecycle）
+
+### 3.1 优雅停止（Graceful Shutdown）
+```bash
+graceful_stop() {
+    local pid=$1
+    local name=$2
+    
+    # 1. 发送 SIGTERM
+    kill $pid 2>/dev/null
+    
+    # 2. 等待最多 3 秒
+    for i in {1..30}; do
+        if ! kill -0 $pid 2>/dev/null; then
+            echo "$name stopped gracefully"
+            return 0
+        fi
+        sleep 0.1
+    done
+    
+    # 3. 超时后强制结束
+    kill -9 $pid 2>/dev/null
+    echo "$name force-killed"
+}
+```
+
+### 3.2 残留进程清理
+启动前自动清理可能存在的残留进程：
+```bash
+cleanup_residual() {
+    # 按端口查找并结束
+    for port in $BACKEND_PORT $FRONTEND_PORT; do
+        local pid=$(lsof -t -i :$port 2>/dev/null)
+        if [ -n "$pid" ]; then
+            echo "Cleaning up residual process on port $port (PID: $pid)"
+            kill -9 $pid 2>/dev/null || true
+        fi
+    done
+}
+```
+
+### 3.3 PID 文件可靠性
+- PID 文件路径：`.pids` 或 `.run/pids`
+- 格式：每行一个 `NAME=PID`
+- 启动时如果 PID 文件存在，先检查进程是否还在运行
+- 停止后删除 PID 文件
+
+---
+
+## 四、开发体验优化（Developer Experience）
+
+### 4.1 开发模式标识
+用户需要明确知道当前是开发模式还是生产模式：
+- 前端标题栏添加 `[DEV]` 标识
+- 后端 API 返回 `mode: "development"`
+- 启动脚本输出中明确标注
+
+### 4.2 一键初始化
+新项目或新成员加入时，应能通过一个命令完成所有初始化：
+```bash
+./project.sh init
+# 执行：
+# 1. 安装 Python 依赖 (pip install -r requirements.txt)
+# 2. 安装 Node 依赖 (npm install)
+# 3. 启动基础设施 (docker-compose up -d db redis)
+# 4. 等待服务就绪
+# 5. 数据库迁移/建表
+# 6. 导入种子数据
+# 7. 显示访问地址
+```
+
+### 4.3 实时反馈
+- **前台模式**：`./project.sh start --foreground` 实时显示输出
+- **自动打开浏览器**：启动成功后自动打开前端页面
+- **启动失败提示**：自动显示错误日志的最后 10 行
+
+### 4.4 错误处理增强
+- 数据库连接失败：给出具体的修复命令
+- 端口被占用：提示如何释放端口
+- 依赖缺失：提示安装命令
+
+---
+
+## 五、日志管理（Logging）
+
+### 5.1 日志聚合
+```bash
+./project.sh logs           # 查看所有日志
+./project.sh logs backend   # 仅查看后端
+./project.sh logs frontend  # 仅查看前端
+./project.sh logs -f        # 实时跟踪（follow）
+```
+
+### 5.2 日志目录结构
+```
+logs/
+├── backend.log      # 后端控制台输出
+├── frontend.log     # 前端控制台输出
+├── access.log       # HTTP 访问日志（如有）
+└── error.log        # 错误日志（如有）
+```
+
+### 5.3 日志轮转
+生产环境应配置日志轮转，避免日志文件过大。
+
+---
+
+## 六、诊断工具（Diagnostics）
+
+### 6.1 内置诊断命令
+```bash
+./project.sh doctor
+```
+
+**检查项**：
+- 端口占用情况
+- 依赖是否安装（Python, Node, Docker 等）
+- 数据库连接状态
+- 环境变量配置
+- 磁盘空间
+
+### 6.2 健康检查端点
+后端应提供 `/health` 端点，返回：
+```json
+{
+  "status": "healthy",
+  "services": {
+    "database": "connected",
+    "redis": "connected"
+  },
+  "version": "1.0.0"
+}
 ```
 
 ---
 
-## 三、用户体验问题（中优先级）
+## 七、技术实现参考（Implementation Reference）
 
-### 3.1 首次启动门槛高
-**现状**：
-- 需要手动安装 Python 依赖
-- 需要手动安装 Node 依赖
-- 需要手动启动 docker-compose
-- 需要手动运行种子数据脚本
-
-**建议**：
-- 一键初始化脚本：
-  ```bash
-  ./crm.sh init  # 安装所有依赖、建表、导入种子数据
-  ```
-
-### 3.2 开发模式识别困难
-**现状**：
-- 启动后不知道当前是 dev 模式还是 normal 模式
-- 前端页面没有 dev 标识
-
-**建议**：
-- 前端标题栏显示 [DEV] 标识
-- 后端 API 返回当前模式信息
-- 日志中明确标注模式
-
-### 3.3 错误提示不友好
-**现状**：
-- 401 错误时用户不知道需要登录
-- 数据库连接失败时错误信息难以理解
-
-**建议**：
-- 前端拦截 401，自动跳转到登录页
-- 启动脚本检查数据库连接，给出明确的修复指引
-
----
-
-## 四、技术架构问题（中优先级）
-
-### 4.1 端口管理混乱
-**现状**：
-- 硬编码端口 8000/3001
-- 自动漂移导致前后端不匹配
-
-**建议**：
-- 使用环境变量管理端口
-- `.env` 文件记录实际使用的端口
-- 前端动态读取后端地址
-
-### 4.2 进程管理脆弱
-**现状**：
-- 依赖 PID 文件
-- PID 文件可能丢失或过期
-
-**建议**：
-- 使用进程名 + 端口双重验证
-- 或者使用 supervisor/pm2 等进程管理工具
-
-### 4.3 日志分散
-**现状**：
-- 多个日志文件在 logs/ 目录
-- 需要手动查看不同文件
-
-**建议**：
-- 统一日志格式
-- 提供 `./crm.sh logs` 命令聚合查看
-- 或者使用 docker-compose logs 统一输出
-
----
-
-## 五、文档问题（低优先级）
-
-### 5.1 文档分散
-**现状**：
-- README.md
-- CLAUDE.md
-- backend/CLAUDE.md
-- frontend/CLAUDE.md
-
-**建议**：
-- 合并为一个文档，或者明确分工：
-  - README.md - 用户入门
-  - CONTRIBUTING.md - 开发者指南
-  - docs/ - 详细文档
-
-### 5.2 缺少故障排查指南
-**建议**：
-- 增加 TROUBLESHOOTING.md
-- 常见错误和解决方案
-
----
-
-## 六、Skill 沉淀建议
-
-### 6.1 可复用的 Skill 组件
-
-#### Skill 1: Python + React 项目启动管理
+### 7.1 目录结构建议
 ```
-skills/project-launcher/
-├── SKILL.md
-├── templates/
-│   ├── launcher.sh          # 统一入口脚本
-│   ├── start-backend.sh     # 后端启动模板
-│   ├── start-frontend.sh    # 前端启动模板
-│   └── docker-compose.yml   # 基础设施
-└── examples/
-    └── crm/                 # 本项目作为示例
-```
-
-#### Skill 2: 端口管理最佳实践
-```
-skills/port-manager/
-├── SKILL.md
+project-root/
+├── project.sh           # 统一入口（用户唯一需要记住的命令）
 ├── scripts/
-│   ├── find-free-port.sh
-│   ├── reserve-port.sh      # 预留端口到 .env
-│   └── release-port.sh
-└── examples/
+│   ├── lib/
+│   │   ├── colors.sh    # 颜色输出工具
+│   │   ├── ports.sh     # 端口管理工具
+│   │   └── process.sh   # 进程管理工具
+│   ├── start-backend.sh
+│   ├── start-frontend.sh
+│   └── diagnose.sh
+├── .run/                # 运行时文件（gitignore）
+│   └── pids
+├── logs/                # 日志目录（gitignore）
+└── .env                 # 环境变量（gitignore）
 ```
 
-#### Skill 3: 开发模式切换
-```
-skills/dev-mode-toggle/
-├── SKILL.md
-├── templates/
-│   ├── auth-middleware.py   # 支持 SKIP_AUTH
-│   ├── dev-user.ts          # 前端 dev 用户
-│   └── env-config.sh
-└── examples/
+### 7.2 环境变量管理
+`.env` 文件：
+```bash
+# 开发配置
+ENV=development
+DEBUG=true
+SKIP_AUTH=false
+
+# 端口配置
+BACKEND_PORT=8000
+FRONTEND_PORT=3000
+
+# 数据库
+DATABASE_URL=postgresql://user:pass@localhost:5432/dbname
 ```
 
-### 6.2 Skill 设计原则
-
-1. **单一职责**：每个 skill 解决一个具体问题
-2. **可配置**：通过环境变量或配置文件定制
-3. **示例驱动**：提供完整的可运行示例
-4. **文档完整**：SKILL.md 包含使用场景、安装、配置、示例
+### 7.3 跨平台兼容
+- macOS/Linux：使用 `lsof` 检查端口
+- Windows：使用 `netstat -ano` 或 PowerShell
+- 或使用 Python 脚本封装（跨平台）
 
 ---
 
-## 七、待办清单
+## 八、渐进式采用建议（Adoption Guide）
 
-### 立即做（本周）
-- [ ] 创建统一的 `crm.sh` 入口脚本
-- [ ] 固定端口，移除自动漂移逻辑
-- [ ] 创建 TROUBLESHOOTING.md
+### 阶段 1：基础（立即做）
+- [ ] 创建统一的 `project.sh` 入口
+- [ ] 实现 `start`, `stop`, `status` 三个基本命令
+- [ ] 固定端口，冲突时友好提示
 
-### 短期做（本月）
-- [ ] 沉淀 `project-launcher` skill
-- [ ] 增加 `./crm.sh init` 一键初始化
-- [ ] 改进错误提示和诊断
+### 阶段 2：增强（本周）
+- [ ] 实现 `logs` 命令
+- [ ] 实现 `doctor` 诊断
+- [ ] 添加开发模式标识
 
-### 长期做（下季度）
-- [ ] 考虑使用 docker-compose 作为默认启动方式
-- [ ] 集成进程管理工具（pm2/supervisor）
-- [ ] 完善文档体系
+### 阶段 3：完善（本月）
+- [ ] 实现 `init` 一键初始化
+- [ ] 添加优雅停止
+- [ ] 完善错误提示
 
----
-
-## 八、参考链接
-
-- 当前启动脚本：`start_all.sh`, `start_dev.sh`, `stop_all.sh`
-- 诊断脚本：`backend/scripts/diagnose_system.py`
-- 相关文档：`README.md`, `CLAUDE.md`
+### 阶段 4：进阶（下季度）
+- [ ] Docker Compose 支持
+- [ ] CI/CD 集成
+- [ ] 多环境配置管理
 
 ---
 
-*记录时间：2026-02-07*
-*记录人：AI Assistant*
-*下次回顾：下次迭代规划时*
+## 九、相关 Skill 沉淀
+
+这些改进建议可沉淀为以下可复用 Skill：
+
+### Skill 1: project-launcher
+统一的全栈项目启动管理方案。
+
+### Skill 2: port-manager
+端口分配、检测、管理的最佳实践。
+
+### Skill 3: dev-mode-toggle
+开发模式（跳过认证、模拟数据等）的实现模式。
+
+### Skill 4: service-lifecycle
+服务进程的生命周期管理（启动、停止、健康检查）。
+
+---
+
+## 十、总结
+
+好的启动体验应该满足：
+
+1. **单一入口**：用户只需要记住一个命令
+2. **确定性**：固定端口、固定行为、可预期
+3. **可见性**：状态一目了然，错误友好提示
+4. **可恢复**：停止后干净，启动前自动清理
+5. **可诊断**：出问题时有工具能快速定位
+
+---
+
+*本文档为通用改进建议，不绑定任何具体项目。*
+*可根据实际项目技术栈（Python/Node/Go/Rust 等）调整实现细节。*
