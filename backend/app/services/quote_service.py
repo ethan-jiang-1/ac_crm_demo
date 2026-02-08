@@ -83,7 +83,7 @@ class QuoteService:
         await self._recalculate_quote_totals(quote.id)
         await self.db.commit()
         await self.db.refresh(quote)
-        return quote
+        return await self.get_quote(quote.id)
     
     async def get_quote(self, quote_id: str, include_items: bool = True) -> Optional[Quote]:
         """Get quote by ID."""
@@ -810,7 +810,7 @@ class QuoteService:
 
         await self.db.commit()
         await self.db.refresh(new_quote)
-        return new_quote
+        return await self.get_quote(new_quote.id)
 
     def _strip_version_suffix(self, quote_number: Optional[str]) -> Optional[str]:
         """Strip version suffix from a quote number."""

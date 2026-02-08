@@ -2,6 +2,7 @@
 
 GOAL/TRACE: GOAL-ORDER-001 | VS-ORDER-001
 """
+import json
 import uuid
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any, Tuple
@@ -77,9 +78,9 @@ class OrderService:
         
         # Recalculate totals
         await self._recalculate_order_totals(order.id)
-        
+        await self.db.commit()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     async def get_order(self, order_id: str, include_items: bool = True) -> Optional[Order]:
         """Get order by ID."""
@@ -195,9 +196,9 @@ class OrderService:
         
         order.updated_by = updated_by
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(order)
-        
-        return order
+        return await self.get_order(order.id)
     
     async def delete_order(self, order_id: str) -> bool:
         """Delete order (only if status is DRAFT)."""
@@ -210,6 +211,7 @@ class OrderService:
         
         await self.db.delete(order)
         await self.db.flush()
+        await self.db.commit()
         
         return True
     
@@ -227,8 +229,9 @@ class OrderService:
         order.status = OrderStatus.PENDING.value
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     async def approve_order(self, order_id: str) -> Order:
         """Approve order (move from PENDING to CONFIRMED)."""
@@ -242,8 +245,9 @@ class OrderService:
         order.status = OrderStatus.CONFIRMED.value
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     async def start_processing(self, order_id: str) -> Order:
         """Start order processing."""
@@ -257,8 +261,9 @@ class OrderService:
         order.status = OrderStatus.PROCESSING.value
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     async def ship_order(
         self,
@@ -278,8 +283,9 @@ class OrderService:
         order.tracking_number = tracking_number
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     async def deliver_order(self, order_id: str) -> Order:
         """Mark order as delivered."""
@@ -294,8 +300,9 @@ class OrderService:
         order.delivered_at = datetime.utcnow()
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     async def complete_order(self, order_id: str) -> Order:
         """Complete order."""
@@ -309,8 +316,9 @@ class OrderService:
         order.status = OrderStatus.COMPLETED.value
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     async def cancel_order(self, order_id: str, reason: Optional[str] = None) -> Order:
         """Cancel order."""
@@ -325,8 +333,9 @@ class OrderService:
         order.status = OrderStatus.CANCELLED.value
         
         await self.db.flush()
+        await self.db.commit()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     # ============ Payment Management ============
     
@@ -368,7 +377,7 @@ class OrderService:
         
         # Update order payment status
         await self._update_order_payment_status(order_id)
-        
+        await self.db.commit()
         await self.db.refresh(payment)
         return payment
     
@@ -391,7 +400,7 @@ class OrderService:
         
         # Update order payment status
         await self._update_order_payment_status(payment.order_id)
-        
+        await self.db.commit()
         await self.db.refresh(payment)
         return payment
     
@@ -403,7 +412,10 @@ class OrderService:
         created_by: Optional[str] = None
     ) -> Order:
         """Create order from accepted quote."""
-        quote = await self.db.get(Quote, quote_id)
+        result = await self.db.execute(
+            select(Quote).options(selectinload(Quote.items)).where(Quote.id == quote_id)
+        )
+        quote = result.scalar_one_or_none()
         if not quote:
             raise ValueError(f"Quote not found: {quote_id}")
         
@@ -445,7 +457,7 @@ class OrderService:
         
         await self.db.flush()
         await self.db.refresh(order)
-        return order
+        return await self.get_order(order.id)
     
     # ============ Helper Methods ============
     
@@ -486,12 +498,15 @@ class OrderService:
             if product_id:
                 product = await self.db.get(Product, product_id)
                 if product:
-                    product_snapshot = {
-                        "id": product.id,
-                        "name": product.name,
-                        "code": product.code,
-                        "base_price": product.base_price,
-                    }
+                    product_snapshot = json.dumps(
+                        {
+                            "id": product.id,
+                            "name": product.name,
+                            "code": product.code,
+                            "base_price": product.base_price,
+                        },
+                        ensure_ascii=True,
+                    )
             
             quantity = float(item_data.get("quantity", 1))
             unit_price = float(item_data.get("unit_price", 0))

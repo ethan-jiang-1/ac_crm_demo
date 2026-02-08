@@ -12,6 +12,9 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  test: {
+    exclude: ['e2e/**'],
+  },
   server: {
     port: 3000,
     strictPort: false, // Allow auto-increment if 3000 is taken
