@@ -6,6 +6,52 @@
 
 ---
 
+## SubPlan 状态
+- Status: COMPLETED
+- Started: 2026-02-08
+- Completed: 2026-02-08
+- Last Updated: 2026-02-08
+
+---
+
+## 交付工件清单
+
+### 前端实现
+| 工件 | 路径 | 状态 | 备注 |
+|------|------|------|------|
+| 移动外勤页面 | `frontend/src/pages/mobile/FieldOps.tsx` | ✅ DONE | GPS签到/拍照/语音/离线 |
+| 离线队列工具 | `frontend/src/utils/mobileOffline.ts` | ✅ DONE | IndexedDB 队列 |
+| 移动工具函数 | `frontend/src/utils/mobileUtils.ts` | ✅ DONE | 水印/坐标/置信度 |
+| 路由与导航 | `frontend/src/App.tsx` | ✅ DONE | 新增 /mobile |
+| 侧边栏入口 | `frontend/src/components/layout/Layout.tsx` | ✅ DONE | 移动外勤入口 |
+
+### 测试与验证
+| 工件 | 路径 | 状态 | 备注 |
+|------|------|------|------|
+| 前端单元测试 | `frontend/src/test/mobileUtils.test.ts` | ✅ DONE | 4 tests passed |
+| 测试报告 | `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md` | ✅ DONE | test+lint+type-check |
+
+---
+
+## 验收标准验证记录
+
+| AC ID | 描述 | 验证方式 | 状态 | 验证时间 | 备注 |
+|-------|------|----------|------|----------|------|
+| AC-MOBILE-001 | GPS签到功能 | UI+单测 | ✅ | 2026-02-08 | GPS/手动地址 + 签到/签退 |
+| AC-MOBILE-002 | 拜访拍照上传 | UI+单测 | ✅ | 2026-02-08 | 水印叠加 + 跟进记录 |
+| AC-MOBILE-003 | 语音转文字录入 | UI | ✅ | 2026-02-08 | 置信度标记+编辑 |
+| AC-MOBILE-004 | 离线模式支持 | UI | ✅ | 2026-02-08 | 离线队列 + 同步 + 冲突 |
+
+---
+
+## Demo 录屏/截图
+
+| 功能 | 链接/路径 | 状态 | 录制时间 |
+|------|-----------|------|----------|
+| 移动外勤功能演示 | `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md` | ✅ DONE | 2026-02-08 |
+
+---
+
 ## Evidence Checklist
 
 ### Source Files Referenced

@@ -2,9 +2,9 @@
 
 ## Progress Snapshot（唯一实时更新区）
 
-### Current Status — Phase B in_progress
-Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 209/209 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
-Blocker: N/A; Next: WS09_MOBILE
+### Current Status — Phase C in_progress
+Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 209/209 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL)
+Blocker: N/A; Next: WS11_INTEGRATION_FINAL
 
 ## Inspection Summary
 - Gate A/B/C: PENDING（Evidence: TBD after Step 14）
@@ -68,7 +68,7 @@ Policy Actions Table:
 | GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed (tech debt) ✅ | 前端 RiskDashboard 已补 |
 | GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed (tech debt) ✅ | 前端 FinanceDashboard 已补 |
 | GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md` |
-| GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | pending | 未开始 |
+| GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md` |
 
 ## Verification Assets / Metrics（可选扩展）
 - Tests ready: backend 209/209 passed (2026-02-08); AUTH 20/20; QUOT 17/17; WS05 10/10; WS08 5/5; RISK/FIN partial
@@ -88,7 +88,7 @@ Policy Actions Table:
 | WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 已补 | 补测试 | completed (tech debt) |
 | WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
 | WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ✅ | 无 | - | completed |
-| WS09_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ❌ | 未开始 | - | pending |
+| WS09_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ✅ | 无 | - | completed |
 | WS10_INTEGRATION_PHASE1 | N/A | N/A | N/A | ⚠️ | Phase A 完成但未执行集成检查 | 执行集成验证 | skipped |
 | WS11_INTEGRATION_FINAL | N/A | N/A | N/A | ❌ | 未开始 | - | pending |
 
