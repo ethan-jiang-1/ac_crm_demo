@@ -3,7 +3,7 @@
 > 📌 **文件属性**: 🔒 只读文件 - 本文件由脚手架生成后保持静态，不应被修改
 > 📊 **实时进度**:
 > - Session 1/2：查看 [项目进度仪表盘](spec/spec_dashboard.md)
-> - ExecSpec 阶段：查看 ExecSpec 工作包 README；若未生成则从 `_sys/ENTRY_BUILD_EXEC_SPECS.md` 进入
+> - ExecSpec 阶段：执行入口为 `_sys/ENTRY_FULFILL_EXEC_SPECS.md`；若工作包未生成先从 `_sys/ENTRY_BUILD_EXEC_SPECS.md` 进入
 > - ExecSpec 质量门禁：`_sys/agentic_coding/Inspect_ExecSpec_Post_Build.md`（Post-Compile Gate + Preflight）
 > 🧭 **术语约定**: AGENTIC SPEC FORGE（ASF）= 本项目脚手架生成工具与工作流体系；本文后续统一简称 ASF
 
@@ -50,7 +50,7 @@
 
 ## 🤖 AI Agent 执行协议（Router-only）
 
-> 本文件只负责“识别意图 → 路由到对应入口文件”，不承载同步/编译/执行细节。
+> 本文件只负责"识别意图 → 路由到对应入口文件"，不承载同步/编译/执行细节。
 
 ### 通用前置步骤（所有意图共享）
 1. **执行环境自检（CRITICAL）**：
@@ -68,11 +68,11 @@
 3. **读取项目变量**：`spec/spec_variables.md`（只读）
 4. **阶段起点判断（CRITICAL）**：
    - 只读 `spec/spec_dashboard.md`，确认 Stage 1/2/3 状态
-   - 若 Stage 1 未 `REFINED/LOCKED`：默认推荐进入“需求推敲”
+   - 若 Stage 1 未 `REFINED/LOCKED`：默认推荐进入"需求推敲"
    - 若用户仍坚持进入 Stage 2/3：必须获得用户显式确认后再继续
-5. **状态查询**：若用户问“现在到哪了/下一步是什么”，只读执行
+5. **状态查询**：若用户问"现在到哪了/下一步是什么"，只读执行
    `_sys/agentic_coding/Spec_Exec_Status_Runbook.md`（不改文件）
-6. **质量门禁（ExecSpec）**：若用户询问“编译质量/是否可执行/质量检查”，必须执行
+6. **质量门禁（ExecSpec）**：若用户询问"编译质量/是否可执行/质量检查"，必须执行
    `_sys/agentic_coding/Inspect_ExecSpec_Post_Build.md`（Post-Compile Gate），写回 Dashboard 后再回答。
 
 ### 意图路由（只负责转发）
@@ -80,10 +80,9 @@
 - **意图2：设计推敲** → 读取 `_sys/ENTRY_REFINE_DESIGN.md` 并严格遵循
 - **意图3：验证推敲** → 读取 `_sys/ENTRY_REFINE_VERIFICATION.md` 并严格遵循
 - **意图4：编译 ExecSpec** → 读取 `_sys/ENTRY_BUILD_EXEC_SPECS.md` 并严格遵循；
-  默认执行 Build → Inspect 连续闭环，Inspect PASS 后再宣布“编译完成”；
+  默认执行 Build → Inspect 连续闭环，Inspect PASS 后再宣布"编译完成"；
   编译完成后必须触发 `_sys/agentic_coding/Inspect_ExecSpec_Post_Build.md`（Post-Compile Gate）
-- **意图5：落实 ExecSpec** → 读取 `_exec_specs/_current/README.md` 与
-  `_sys/agentic_coding/ExecSpec_Execution_Runbook.md`；若工作包不存在先走意图4；
+- **意图5：落实 ExecSpec** → 读取 `_sys/ENTRY_FULFILL_EXEC_SPECS.md` 并严格遵循；若工作包不存在先走意图4；
   Start/Resume 前必须执行 `_sys/agentic_coding/Inspect_ExecSpec_Post_Build.md` `§7`（Preflight）
 
 > **阶段隔离提醒**：意图1/2/3不触碰 ExecSpec 工作包；仅在意图4/5进入 ExecSpec。
@@ -141,5 +140,5 @@
 
 ---
 
-*📋 本文档由 `spec/` 脚手架（ASF 输出）自动生成 | 版本: {{SPEC_FRAMEWORK_VERSION}}*
-*🔒 约束级别: 请参阅 `spec/spec_variables.md` | 📅 生成时间: {{SPEC_CURRENT_TIMESTAMP}}*
+*📋 本文档由 `spec/` 脚手架（ASF 输出）自动生成 | 版本: v0.9.7*
+*🔒 约束级别: 请参阅 `spec/spec_variables.md` | 📅 生成时间: 2026-02-09 00:23:03*

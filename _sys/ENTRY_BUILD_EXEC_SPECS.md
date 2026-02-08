@@ -2,7 +2,7 @@
 
 > 📍 **文件角色**: ENTRY 桥梁文件，由 `SPEC_AI_AGENT_CONTROL.md` 调用，或独立使用，连接用户意图与代码生成资源
 > 🎯 **定位**: `spec/` 工作包 → ExecSpec 工作包（`_exec_specs/_current/`）编译的自动路由器
-> 📋 **项目**: {{ SPEC_PRJ_NAME }}
+> 📋 **项目**: intelligent_crm_mgmt
 
 ---
 
@@ -42,6 +42,9 @@
 - ✅ 自动执行 Post-Compile Inspect（`_sys/agentic_coding/Inspect_ExecSpec_Post_Build.md`）
 - ✅ 统一完成报告（Build + Inspect）
 
+**编译前推荐（Fail-Closed）**：
+- 先运行 `///spec-readiness-audit`，确保 `spec/` 质量足够高；未通过则禁止编译。
+
 **生成的文件清单**：
 ```
 {项目根目录}/                          ← 项目根目录（本文件所在目录）
@@ -73,7 +76,8 @@
 ## ✅ 默认自动衔接（Build → Inspect）
 
 - Build 完成后立即自动执行 Inspect，不等待用户确认。
-- 只有 Inspect PASS 才能宣布“编译完成”。
+- 只有 Inspect PASS 才能宣布"编译完成"。
+- Inspect PASS 后，进入 `_sys/ENTRY_FULFILL_EXEC_SPECS.md` 作为执行入口（Session 4）。
 
 **统一完成报告模板**：
 ```
@@ -91,4 +95,4 @@
 ---
 
 *📋 本文档由 AGENTIC SPEC FORGE（ASF）自动生成*
-*📅 生成时间: {{ GENERATION_TIMESTAMP }}*
+*📅 生成时间: 2026-02-09 00:23:03*
