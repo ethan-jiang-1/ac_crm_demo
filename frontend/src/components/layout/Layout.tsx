@@ -170,6 +170,48 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 🛒 订单管理
               </Link>
               <Link
+                to="/sales/opportunities"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname.startsWith('/sales/opportunities') ? '#1976d2' : '#333',
+                  background: location.pathname.startsWith('/sales/opportunities') ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname.startsWith('/sales/opportunities') ? 'bold' : 'normal',
+                  borderLeft: location.pathname.startsWith('/sales/opportunities') ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                🎯 商机看板
+              </Link>
+              <Link
+                to="/sales/funnel"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname.startsWith('/sales/funnel') ? '#1976d2' : '#333',
+                  background: location.pathname.startsWith('/sales/funnel') ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname.startsWith('/sales/funnel') ? 'bold' : 'normal',
+                  borderLeft: location.pathname.startsWith('/sales/funnel') ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                🧭 漏斗分析
+              </Link>
+              <Link
+                to="/sales/predictions"
+                style={{
+                  display: 'block',
+                  padding: '12px 20px',
+                  color: location.pathname.startsWith('/sales/predictions') ? '#1976d2' : '#333',
+                  background: location.pathname.startsWith('/sales/predictions') ? '#e3f2fd' : 'transparent',
+                  textDecoration: 'none',
+                  fontWeight: location.pathname.startsWith('/sales/predictions') ? 'bold' : 'normal',
+                  borderLeft: location.pathname.startsWith('/sales/predictions') ? '3px solid #1976d2' : '3px solid transparent'
+                }}
+              >
+                📈 业绩预测
+              </Link>
+              <Link
                 to="/analytics"
                 style={{
                   display: 'block',

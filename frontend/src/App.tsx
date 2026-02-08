@@ -11,6 +11,9 @@ import OrderList from './pages/orders/OrderList';
 import AnalyticsDashboard from './pages/analytics/AnalyticsDashboard';
 import RiskDashboard from './pages/risk/RiskDashboard';
 import FinanceDashboard from './pages/finance/FinanceDashboard';
+import OpportunityBoard from './pages/Sales/OpportunityBoard';
+import FunnelView from './pages/Sales/FunnelView';
+import PredictionView from './pages/Sales/PredictionView';
 
 // Protected route component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -91,6 +94,30 @@ function App() {
             element={
               <ProtectedRoute>
                 <FinanceDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/sales/opportunities"
+            element={
+              <ProtectedRoute>
+                <OpportunityBoard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/sales/funnel"
+            element={
+              <ProtectedRoute>
+                <FunnelView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/sales/predictions"
+            element={
+              <ProtectedRoute>
+                <PredictionView />
               </ProtectedRoute>
             }
           />

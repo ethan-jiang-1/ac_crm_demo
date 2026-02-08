@@ -19,6 +19,8 @@ from app.api.v1 import order as order_routes
 from app.api.v1 import analytics as analytics_routes
 from app.api.v1 import finance as finance_routes
 from app.api.v1 import risk as risk_routes
+from app.api.v1 import opportunity as opportunity_routes
+from app.api.v1 import funnel as funnel_routes
 
 app = FastAPI(
     title="CRM API",
@@ -66,3 +68,5 @@ app.include_router(order_routes.router)
 app.include_router(analytics_routes.router)
 app.include_router(finance_routes.router)
 app.include_router(risk_routes.router)
+app.include_router(opportunity_routes.router)
+app.include_router(funnel_routes.router)

@@ -181,6 +181,24 @@ export const orderApi = {
   createFromQuote: (quoteId: string, data?: any) => api.post(`/orders/from-quote/${quoteId}`, data),
 };
 
+// Opportunity API
+export const opportunityApi = {
+  list: (params?: any) => api.get('/opportunities', { params }),
+  create: (data: any) => api.post('/opportunities', data),
+  get: (id: string) => api.get(`/opportunities/${id}`),
+  update: (id: string, data: any) => api.put(`/opportunities/${id}`, data),
+  delete: (id: string) => api.delete(`/opportunities/${id}`),
+  advance: (id: string) => api.post(`/opportunities/${id}/advance`),
+  markLost: (id: string, data: any) => api.post(`/opportunities/${id}/lost`, data),
+};
+
+// Funnel API
+export const funnelApi = {
+  overview: (params?: any) => api.get('/funnel/overview', { params }),
+  predictions: () => api.get('/funnel/predictions'),
+  reminders: () => api.get('/funnel/reminders'),
+};
+
 // Analytics API
 export const analyticsApi = {
   getDashboard: () => api.get('/analytics/dashboard'),

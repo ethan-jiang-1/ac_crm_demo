@@ -64,7 +64,7 @@ Policy Actions Table:
 | GOAL-CUST-001 | `_subplans_slices/VS-CUST-001/` | completed ✅ | backend tests 209/209 passed; async test infra fixed |
 | GOAL-PROD-001 | `_subplans_slices/VS-PROD-001/` | completed ✅ | backend tests 209/209 passed; async test infra fixed |
 | GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | completed ✅ | Tests: pricing_engine + quote_utils; PDF sample |
-| GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | in_progress (~45%) | 订单详情已补, 缺 Opportunity+AI |
+| GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | in_progress (~70%) | 商机/漏斗/预测/提醒已补, 缺验收与覆盖率 |
 | GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed (tech debt) ✅ | 前端 RiskDashboard 已补 |
 | GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed (tech debt) ✅ | 前端 FinanceDashboard 已补 |
 | GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | in_progress (~65%) | 分析仪表盘增强, 缺 AI 洞察 |
@@ -84,7 +84,7 @@ Policy Actions Table:
 | WS02_CUST | GOAL-CUST-001 | US-CUST-001,002 | SC-CUST-001 | ✅ | 无 | - | completed |
 | WS03_PROD | GOAL-PROD-001 | US-PROD-001 | SC-PROD-001 | ✅ | 无 | - | completed |
 | WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ✅ | 无 | - | completed |
-| WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ⚠️ | 订单详情已补, 缺 Opportunity 模型/AI 预测/提醒 | 补模型+前端 | in_progress (45%) |
+| WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ⚠️ | 漏斗/预测/提醒已补, 缺验收与覆盖率 | 补测试/演示/覆盖率 | in_progress (70%) |
 | WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 已补 | 补测试 | completed (tech debt) |
 | WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
 | WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ⚠️ | 分析仪表盘已增强, 仍缺 AI 洞察 | 补 AI 洞察 | in_progress (65%) |
@@ -192,13 +192,15 @@ Evidence:
   - Evidence Report: `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`
 Blocker: None; Next: WS05_SALE
 
-### WS05_SALE (VS-SALE-001) — Status: in_progress (~35%)
+### WS05_SALE (VS-SALE-001) — Status: in_progress (~70%)
 Evidence:
   - Git commits: 944c0f0 (后端订单), 02d98c3 (前端订单)
   - 注意: 实际实现的是"订单管理"而非完整"销售漏斗"
   - 订单模型: Order, OrderItem, Payment ✅
   - 订单 API: CRUD + workflow (confirm→process→ship→deliver→complete) ✅
   - DRY Guard: NEW_IMPLEMENTATION（opportunity/funnel/AI/reminder 尚未实现）
+  - 新增: 商机模型/服务/API + 漏斗/预测/提醒服务 + Sales 前端页面
+Blocker: None; Next: WS05 Round 6 验收/演示/覆盖率
 
 ### Preflight (Session 4) — Status: PASS
 Evidence: PF-0..PF-3 PASS (2026-02-08); Git clean; HEAD 9baa1be
