@@ -101,6 +101,12 @@ class Quote(Base):
     # Conversion
     order_id = Column(String(36), comment="转订单后的订单ID")
     converted_at = Column(DateTime, comment="转订单时间")
+
+    # Share link (AC-QUOT-005)
+    share_token = Column(String(64), unique=True, nullable=True, index=True, comment="分享链接token")
+
+    # Version management (AC-QUOT-006)
+    parent_quote_id = Column(String(36), ForeignKey("quotes.id"), nullable=True, comment="父版本报价ID")
     
     # Audit
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -155,6 +161,8 @@ class Quote(Base):
             "customer_notes": self.customer_notes,
             "order_id": self.order_id,
             "converted_at": self.converted_at.isoformat() if self.converted_at else None,
+            "share_token": self.share_token,
+            "parent_quote_id": self.parent_quote_id,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
             "created_by": self.created_by,

@@ -629,3 +629,124 @@ class QuoteService:
         
         self.db.add(approval)
         await self.db.flush()
+
+    # ============ AC-QUOT-005: Share Link ============
+
+    async def generate_share_token(self, quote_id: str) -> str:
+        """Generate an encrypted share token for a quote.
+
+        AC-QUOT-005: 生成加密分享链接，客户可直接查看，无需登录
+        """
+        import hashlib, time
+        quote = await self.get_quote(quote_id)
+        if not quote:
+            raise ValueError(f"Quote not found: {quote_id}")
+        raw = f"{quote_id}:{quote.quote_number}:{time.time()}"
+        token = hashlib.sha256(raw.encode()).hexdigest()[:24]
+        quote.share_token = token
+        await self.db.flush()
+        return token
+
+    async def get_quote_by_share_token(self, token: str) -> Optional[Quote]:
+        """Retrieve a quote via its share token (public, no auth).
+
+        AC-QUOT-005: 过期报价显示提示
+        """
+        result = await self.db.execute(
+            select(Quote)
+            .options(selectinload(Quote.items))
+            .where(Quote.share_token == token)
+        )
+        quote = result.scalar_one_or_none()
+        return quote
+
+    # ============ AC-QUOT-006: Version History ============
+
+    async def get_version_history(self, quote_id: str) -> List[dict]:
+        """Get all versions of a quote (by quote_number prefix).
+
+        AC-QUOT-006: 展示完整版本列表，支持对比查看差异
+        """
+        quote = await self.get_quote(quote_id)
+        if not quote:
+            raise ValueError(f"Quote not found: {quote_id}")
+        # Versions share the same quote_number base (e.g. Q-20260208-0001)
+        base_number = quote.quote_number
+        result = await self.db.execute(
+            select(Quote)
+            .where(Quote.quote_number == base_number)
+            .order_by(Quote.version)
+        )
+        versions = result.scalars().all()
+        return [
+            {
+                "id": v.id,
+                "version": v.version,
+                "status": v.status,
+                "total_amount": v.total_amount,
+                "created_at": v.created_at.isoformat() if v.created_at else None,
+                "updated_at": v.updated_at.isoformat() if v.updated_at else None,
+            }
+            for v in versions
+        ]
+
+    async def create_new_version(self, quote_id: str, created_by: str = None) -> Quote:
+        """Create a new version of an existing quote (copy as draft).
+
+        AC-QUOT-006: 版本管理 — 修改报价时自动创建新版本
+        """
+        original = await self.get_quote(quote_id)
+        if not original:
+            raise ValueError(f"Quote not found: {quote_id}")
+
+        new_quote = Quote(
+            id=str(uuid.uuid4()),
+            quote_number=original.quote_number,
+            version=original.version + 1,
+            customer_id=original.customer_id,
+            customer_name=original.customer_name,
+            customer_contact=original.customer_contact,
+            customer_phone=original.customer_phone,
+            customer_email=original.customer_email,
+            sales_id=original.sales_id,
+            template_id=original.template_id,
+            title=original.title,
+            description=original.description,
+            terms=original.terms,
+            valid_until=original.valid_until,
+            subtotal=original.subtotal,
+            discount_amount=original.discount_amount,
+            tax_rate=original.tax_rate,
+            tax_amount=original.tax_amount,
+            total_amount=original.total_amount,
+            currency=original.currency,
+            status=QuoteStatus.DRAFT.value,
+            created_by=created_by,
+        )
+        self.db.add(new_quote)
+        await self.db.flush()
+
+        # Copy items
+        if original.items:
+            for item in original.items:
+                new_item = QuoteItem(
+                    id=str(uuid.uuid4()),
+                    quote_id=new_quote.id,
+                    product_id=item.product_id,
+                    name=item.name,
+                    description=item.description,
+                    item_type=item.item_type,
+                    quantity=item.quantity,
+                    unit=item.unit,
+                    unit_price=item.unit_price,
+                    discount_percent=item.discount_percent,
+                    subtotal=item.subtotal,
+                    discount_amount=item.discount_amount,
+                    total=item.total,
+                    sort_order=item.sort_order,
+                )
+                self.db.add(new_item)
+            await self.db.flush()
+
+        await self.db.refresh(new_quote)
+        return new_quote
