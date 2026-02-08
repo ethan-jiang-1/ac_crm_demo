@@ -4,7 +4,11 @@ GOAL/TRACE: GOAL-QUOTE-001 | VS-QUOTE-001
 """
 from typing import Optional, List
 
+import io
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,6 +16,7 @@ from app.core.database import get_db
 from app.auth.dependencies import get_current_user, require_role
 from app.auth.models import UserRole
 from app.services.quote_service import QuoteService
+from app.services.quote_pdf_service import generate_quote_pdf
 from app.models.quoting.models import QuoteStatus, QuoteItemType
 
 router = APIRouter(prefix="/api/v1/quotes", tags=["报价管理"])
@@ -232,6 +237,63 @@ async def list_quotes(
         offset=offset
     )
 
+
+# ============ Public Share Endpoints (no auth, must be before /{quote_id}) ============
+
+@router.get(
+    "/share/{token}",
+    response_model=dict,
+    summary="公开查看报价",
+    description="通过分享链接查看报价单（无需登录）"
+)
+async def get_shared_quote(
+    token: str,
+    db: AsyncSession = Depends(get_db)
+):
+    """View a quote via share token (public, no auth)."""
+    service = QuoteService(db)
+    quote = await service.get_quote_by_share_token(token)
+    if not quote:
+        raise HTTPException(status_code=404, detail="分享链接无效")
+
+    if quote.valid_until and quote.valid_until < datetime.utcnow():
+        raise HTTPException(status_code=410, detail="报价单已过期")
+
+    return {
+        "status": "success",
+        "data": quote.to_dict(include_items=True)
+    }
+
+
+@router.get(
+    "/share/{token}/pdf",
+    summary="公开下载PDF",
+    description="通过分享链接下载报价单PDF（无需登录）"
+)
+async def get_shared_quote_pdf(
+    token: str,
+    db: AsyncSession = Depends(get_db)
+):
+    """Download PDF via share token (public, no auth)."""
+    service = QuoteService(db)
+    quote = await service.get_quote_by_share_token(token)
+    if not quote:
+        raise HTTPException(status_code=404, detail="分享链接无效")
+
+    if quote.valid_until and quote.valid_until < datetime.utcnow():
+        raise HTTPException(status_code=410, detail="报价单已过期")
+
+    pdf_bytes = generate_quote_pdf(quote.to_dict(include_items=True))
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="quote_{quote.quote_number}.pdf"'
+        }
+    )
+
+
+# ============ Quote Detail ============
 
 @router.get(
     "/{quote_id}",
@@ -514,6 +576,132 @@ async def customer_decline(
             "status": "success",
             "message": "报价单已拒绝",
             "data": quote.to_dict()
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ============ PDF / Share / Version / Convert Endpoints ============
+
+@router.get(
+    "/{quote_id}/pdf",
+    summary="下载PDF",
+    description="下载报价单PDF"
+)
+async def download_quote_pdf(
+    quote_id: str,
+    user: dict = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Download quote as PDF."""
+    service = QuoteService(db)
+    quote = await service.get_quote(quote_id)
+    if not quote:
+        raise HTTPException(status_code=404, detail="报价单不存在")
+
+    pdf_bytes = generate_quote_pdf(quote.to_dict(include_items=True))
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="quote_{quote.quote_number}.pdf"'
+        }
+    )
+
+
+@router.post(
+    "/{quote_id}/share",
+    response_model=dict,
+    summary="生成分享链接",
+    description="生成报价单分享链接"
+)
+async def generate_share_link(
+    quote_id: str,
+    user: dict = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Generate a share token for a quote."""
+    service = QuoteService(db)
+    try:
+        token = await service.generate_share_token(quote_id)
+        return {
+            "status": "success",
+            "data": {"share_token": token}
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.get(
+    "/{quote_id}/versions",
+    response_model=dict,
+    summary="版本历史",
+    description="获取报价单版本历史"
+)
+async def get_version_history(
+    quote_id: str,
+    user: dict = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get version history for a quote."""
+    service = QuoteService(db)
+    try:
+        versions = await service.get_version_history(quote_id)
+        return {
+            "status": "success",
+            "data": versions
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.post(
+    "/{quote_id}/versions",
+    response_model=dict,
+    status_code=status.HTTP_201_CREATED,
+    summary="创建新版本",
+    description="创建报价单新版本"
+)
+async def create_new_version(
+    quote_id: str,
+    user: dict = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Create a new version of a quote."""
+    service = QuoteService(db)
+    try:
+        quote = await service.create_new_version(
+            quote_id=quote_id,
+            created_by=user.get("sub")
+        )
+        return {
+            "status": "success",
+            "message": "新版本创建成功",
+            "data": quote.to_dict(include_items=True)
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/{quote_id}/convert",
+    response_model=dict,
+    summary="转订单",
+    description="将报价单转为订单"
+)
+async def convert_to_order(
+    quote_id: str,
+    user: dict = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Convert a quote to an order."""
+    service = QuoteService(db)
+    try:
+        quote = await service.convert_to_order(quote_id)
+        return {
+            "status": "success",
+            "message": "报价单已转为订单",
+            "data": quote.to_dict(include_items=True)
         }
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
