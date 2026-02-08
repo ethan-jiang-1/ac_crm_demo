@@ -206,6 +206,10 @@ Evidence:
   - Report: `_exec_specs/_current/_reports/WS04_backend_tests_2026-02-08.md`
   - Async test infra stabilized; customer/product contract tests now pass
 Blocker: None; Next: WS05_SALE (VS-SALE-001)
+
+### Carryover (pre-WS05) — Status: completed
+Evidence: Git commit 252aa6c (remove PROJECT_IMPROVEMENTS.md)
+Blocker: N/A; Next: WS05_SALE (VS-SALE-001)
   - 漏斗分析: SalesFunnelAnalytics 服务 + API ✅
   - 前端: OrderList.tsx ⚠️ (按钮无功能), AnalyticsDashboard 有漏斗展示
   - 缺口: 独立 Opportunity 模型, 阶段历史追踪, AI 预测, 提醒系统, 商机看板前端
