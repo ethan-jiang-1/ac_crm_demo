@@ -4,7 +4,9 @@
  * Provides detailed logging of all API requests and responses.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE
+  || import.meta.env.VITE_API_URL
+  || '/api/v1';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 

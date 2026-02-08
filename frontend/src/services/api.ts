@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { diagnostic } from './diagnostic';
 
-const API_BASE = '/api/v1';
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1';
 
 // Track request timing
 const requestTimings: Record<string, number> = {};
