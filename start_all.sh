@@ -230,6 +230,17 @@ else
     fi
 fi
 
+# 轻量 API 业务可达性检查（仅校验连通性）
+CUSTOMERS_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:$FRONTEND_PORT/api/v1/customers" || true)
+if [[ "$CUSTOMERS_CODE" != "200" && "$CUSTOMERS_CODE" != "401" && "$CUSTOMERS_CODE" != "403" ]]; then
+    echo -e "${RED}API smoke check failed (customers): ${CUSTOMERS_CODE}${NC}"
+    tail -n 60 "$LOGS_DIR/backend_console.log" | sed 's/^/  /'
+    tail -n 60 "$LOGS_DIR/frontend_console.log" | sed 's/^/  /'
+    kill $FRONTEND_PID 2>/dev/null
+    kill $BACKEND_PID 2>/dev/null
+    exit 1
+fi
+
 # 写入 PID 文件
 cat > "$PIDS_FILE" <<EOF
 BACKEND_PID=$BACKEND_PID

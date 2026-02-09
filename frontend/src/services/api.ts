@@ -1,14 +1,17 @@
 import axios from 'axios';
 import { diagnostic } from './diagnostic';
 
-const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1';
+const getApiBase = () =>
+  localStorage.getItem('apiBaseOverride')
+  || import.meta.env.VITE_API_BASE
+  || '/api/v1';
 
 // Track request timing
 const requestTimings: Record<string, number> = {};
 
 // Axios instance
 const api = axios.create({
-  baseURL: API_BASE,
+  baseURL: getApiBase(),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -16,6 +19,7 @@ const api = axios.create({
 
 // Request interceptor - add token and enhanced logging
 api.interceptors.request.use((config) => {
+  config.baseURL = getApiBase();
   const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

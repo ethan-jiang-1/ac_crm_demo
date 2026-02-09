@@ -4,7 +4,9 @@
  * Provides detailed logging of all API requests and responses.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE
+const getApiBase = () =>
+  localStorage.getItem('apiBaseOverride')
+  || import.meta.env.VITE_API_BASE
   || import.meta.env.VITE_API_URL
   || '/api/v1';
 
@@ -65,7 +67,7 @@ class DiagnosticService {
         timestamp: new Date().toISOString()
       }
     });
-    this.log('System', `API Base URL: ${API_BASE_URL}`, 'debug');
+    this.log('System', `API Base URL: ${getApiBase()}`, 'debug');
   }
 
   private loadLogs() {
@@ -240,9 +242,10 @@ class DiagnosticService {
     const requestId = this.generateRequestId();
     
     try {
-      this.log('HealthCheck', 'Checking backend health...', 'debug', { requestId });
+      const apiBase = getApiBase();
+      this.log('HealthCheck', `Checking backend health via ${apiBase}...`, 'debug', { requestId });
       
-      const response = await fetch(`${API_BASE_URL}/health`, {
+      const response = await fetch(`${apiBase}/health`, {
         method: 'GET',
         headers: { 'Accept': 'application/json' },
         signal: AbortSignal.timeout(5000)
@@ -281,8 +284,43 @@ class DiagnosticService {
       
     } catch (error: any) {
       const latency = Math.round(performance.now() - startTime);
-      const message = error.name === 'TimeoutError' 
-        ? 'Backend connection timeout (5s)' 
+      const apiBase = getApiBase();
+      const isLocalBase = apiBase.startsWith('http://localhost')
+        || apiBase.startsWith('http://127.0.0.1')
+        || apiBase.startsWith('http://0.0.0.0');
+
+      if (isLocalBase) {
+        try {
+          const fallbackStart = performance.now();
+          const fallback = await fetch('/api/v1/health', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            signal: AbortSignal.timeout(5000)
+          });
+          const fallbackLatency = Math.round(performance.now() - fallbackStart);
+          const fallbackData = await fallback.json().catch(() => null);
+
+          if (fallback.ok) {
+            localStorage.setItem('apiBaseOverride', '/api/v1');
+            this.log('HealthCheck', 'API base override applied: /api/v1', 'warn', {
+              requestId,
+              latency: fallbackLatency,
+              data: fallbackData
+            });
+            return {
+              healthy: true,
+              latency: fallbackLatency,
+              message: 'Backend connected via proxy (/api/v1)',
+              details: fallbackData
+            };
+          }
+        } catch (fallbackError: any) {
+          this.log('HealthCheck', `Fallback proxy failed: ${fallbackError.message}`, 'error', { requestId });
+        }
+      }
+
+      const message = error.name === 'TimeoutError'
+        ? 'Backend connection timeout (5s)'
         : `Backend unreachable: ${error.message}`;
       
       this.logError(requestId, error);
