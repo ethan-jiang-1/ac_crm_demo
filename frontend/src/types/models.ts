@@ -97,6 +97,43 @@ export interface Product {
   updated_at?: string;
 }
 
+export type OpportunityStage = 'lead' | 'needs_confirmation' | 'proposal' | 'quote' | 'negotiation' | 'won' | 'lost';
+export type OpportunityStatus = 'open' | 'won' | 'lost';
+
+export interface Opportunity {
+  id: string;
+  opportunity_number?: string;
+  customer_id?: string;
+  customer_name?: string;
+  customer_contact?: string;
+  customer_phone?: string;
+  owner_id?: string;
+  owner_name?: string;
+  team_id?: string;
+  title?: string;
+  description?: string;
+  requirements?: string;
+  source?: string;
+  stage?: OpportunityStage;
+  status?: OpportunityStatus;
+  stage_entered_at?: string;
+  expected_amount?: number;
+  probability?: number;
+  expected_close_date?: string;
+  actual_amount?: number;
+  last_follow_up_at?: string;
+  next_follow_up_at?: string;
+  last_activity_at?: string;
+  lost_reason?: string;
+  competitor_name?: string;
+  improvement_suggestion?: string;
+  closed_at?: string;
+  created_at?: string;
+  updated_at?: string;
+  created_by?: string;
+  updated_by?: string;
+}
+
 export type QuoteStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'sent' | 'accepted' | 'declined' | 'expired' | 'converted';
 
 export interface QuoteItem {

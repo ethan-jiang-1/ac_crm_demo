@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { diagnostic } from './diagnostic';
-import type { ApiResponse, Customer, ListParams, Order, PaginatedResponse, Product, ProductCategory, Quote } from '../types/models';
+import type { ApiResponse, Customer, ListParams, Opportunity, Order, PaginatedResponse, Product, ProductCategory, Quote } from '../types/models';
 
 const getApiBase = () =>
   localStorage.getItem('apiBaseOverride')
@@ -188,10 +188,10 @@ export const orderApi = {
 
 // Opportunity API
 export const opportunityApi = {
-  list: (params?: any) => api.get('/opportunities', { params }),
-  create: (data: any) => api.post('/opportunities', data),
-  get: (id: string) => api.get(`/opportunities/${id}`),
-  update: (id: string, data: any) => api.put(`/opportunities/${id}`, data),
+  list: (params?: ListParams) => api.get<PaginatedResponse<Opportunity>>('/opportunities', { params }),
+  create: (data: Partial<Opportunity>) => api.post<ApiResponse<Opportunity>>('/opportunities', data),
+  get: (id: string) => api.get<ApiResponse<Opportunity>>(`/opportunities/${id}`),
+  update: (id: string, data: Partial<Opportunity>) => api.put<ApiResponse<Opportunity>>(`/opportunities/${id}`, data),
   delete: (id: string) => api.delete(`/opportunities/${id}`),
   advance: (id: string) => api.post(`/opportunities/${id}/advance`),
   markLost: (id: string, data: any) => api.post(`/opportunities/${id}/lost`, data),

@@ -1,80 +1,64 @@
 // GOAL/TRACE: GOAL-SALE-001 | VS-SALE-001 | US-SALE-001,US-SALE-002,US-SALE-003 | SC-SALE-001
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  Badge,
+  Button,
   Card,
+  Col,
+  Input,
+  List,
+  Modal,
+  Row,
+  Space,
   Table,
   Tag,
-  Button,
-  Space,
-  Modal,
-  Input,
   message,
-  Row,
-  Col,
-  List,
-  Badge
 } from 'antd';
-import { PlusOutlined, ArrowRightOutlined, CloseCircleOutlined, BellOutlined } from '@ant-design/icons';
-import { opportunityApi, funnelApi } from '../../services/api';
+import { ArrowRightOutlined, BellOutlined, CloseCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { useQuery } from '@tanstack/react-query';
+import { EmptyState, ErrorAlert } from '@/components/PageStatus';
+import { useAdvanceOpportunity, useMarkOpportunityLost, useOpportunities } from '@/hooks/useQueries';
+import { usePagination } from '@/hooks/usePagination';
+import { OPPORTUNITY_STAGE, statusTag } from '@/types/constants';
+import type { Opportunity, OpportunityStage } from '@/types/models';
+import { funnelApi } from '@/services/api';
 
-const stageLabels: Record<string, string> = {
-  lead: '线索',
-  needs_confirmation: '需求确认',
-  proposal: '方案',
-  quote: '报价',
-  negotiation: '谈判',
-  won: '签约',
-  lost: '丢单',
-};
+// TRACE: FE-MODERN-001
 
-const stageColors: Record<string, string> = {
-  lead: 'blue',
-  needs_confirmation: 'cyan',
-  proposal: 'geekblue',
-  quote: 'purple',
-  negotiation: 'orange',
-  won: 'green',
-  lost: 'red',
-};
+interface FunnelReminder {
+  type?: string;
+  customer_name?: string;
+  message?: string;
+}
+
+const unwrap = <T,>(payload: any): T => payload?.data?.data ?? payload?.data ?? payload;
 
 export default function OpportunityBoard() {
-  const [opps, setOpps] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [reminders, setReminders] = useState<any[]>([]);
   const [lostModalOpen, setLostModalOpen] = useState(false);
   const [lostReason, setLostReason] = useState('价格');
   const [lostOppId, setLostOppId] = useState<string | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
+  const { page, pageSize, apiParams, onChange } = usePagination(10);
+  const { data, isLoading, error, refetch } = useOpportunities({ ...apiParams, limit: 50, offset: 0 });
+  const advanceMutation = useAdvanceOpportunity();
+  const markLostMutation = useMarkOpportunityLost();
+
+  const remindersQuery = useQuery({
+    queryKey: ['funnel-reminders'],
+    queryFn: () => funnelApi.reminders().then(unwrap<any>),
+  });
+
+  const opportunities = data?.items ?? [];
+  const reminders = remindersQuery.data?.reminders || [];
+
+  const errorMessage = error
+    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载商机数据失败'
+    : '';
+
+  const handleAdvance = async (id: string) => {
     try {
-      const [oppRes, reminderRes] = await Promise.allSettled([
-        opportunityApi.list({ limit: 50, offset: 0 }),
-        funnelApi.reminders(),
-      ]);
-
-      if (oppRes.status === 'fulfilled') {
-        const payload = oppRes.value.data;
-        setOpps(payload.items || payload.data?.items || []);
-      }
-      if (reminderRes.status === 'fulfilled') {
-        const data = reminderRes.value.data?.data || reminderRes.value.data;
-        setReminders(data?.reminders || []);
-      }
-    } catch {
-      message.error('加载商机数据失败');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchData(); }, []);
-
-  const advanceStage = async (id: string) => {
-    try {
-      await opportunityApi.advance(id);
+      await advanceMutation.mutateAsync(id);
       message.success('阶段推进成功');
-      fetchData();
     } catch (err: any) {
       message.error(err?.response?.data?.detail || '推进失败');
     }
@@ -89,10 +73,9 @@ export default function OpportunityBoard() {
   const confirmLost = async () => {
     if (!lostOppId) return;
     try {
-      await opportunityApi.markLost(lostOppId, { lost_reason: lostReason });
+      await markLostMutation.mutateAsync({ id: lostOppId, lost_reason: lostReason });
       message.success('已记录丢单原因');
       setLostModalOpen(false);
-      fetchData();
     } catch (err: any) {
       message.error(err?.response?.data?.detail || '丢单记录失败');
     }
@@ -106,11 +89,10 @@ export default function OpportunityBoard() {
       title: '阶段',
       dataIndex: 'stage',
       key: 'stage',
-      render: (stage: string) => (
-        <Tag color={stageColors[stage] || 'default'}>
-          {stageLabels[stage] || stage}
-        </Tag>
-      )
+      render: (stage: OpportunityStage) => {
+        const meta = stage ? statusTag(OPPORTUNITY_STAGE, stage) : { label: '-', color: 'default' };
+        return <Tag color={meta.color}>{meta.label}</Tag>;
+      }
     },
     {
       title: '预计金额',
@@ -127,15 +109,21 @@ export default function OpportunityBoard() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: any) => (
+      render: (_: any, record: Opportunity) => (
         <Space>
-          <Button size="small" icon={<ArrowRightOutlined />} onClick={() => advanceStage(record.id)}>
+          <Button
+            size="small"
+            icon={<ArrowRightOutlined />}
+            loading={advanceMutation.isPending}
+            onClick={() => handleAdvance(record.id)}
+          >
             推进
           </Button>
           <Button
             size="small"
             danger
             icon={<CloseCircleOutlined />}
+            loading={markLostMutation.isPending}
             onClick={() => openLostModal(record.id)}
           >
             丢单
@@ -144,6 +132,8 @@ export default function OpportunityBoard() {
       )
     },
   ];
+
+  const reminderItems = useMemo(() => reminders as FunnelReminder[], [reminders]);
 
   return (
     <div style={{ padding: 24 }}>
@@ -157,18 +147,23 @@ export default function OpportunityBoard() {
         </Button>
       </div>
 
+      {errorMessage && (
+        <ErrorAlert message={errorMessage} onRetry={refetch} />
+      )}
+
       <Row gutter={16} style={{ marginBottom: 24 }}>
         <Col span={8}>
           <Card title="今日提醒" size="small" extra={<BellOutlined />}>
             <List
               size="small"
-              dataSource={reminders}
+              dataSource={reminderItems}
+              loading={remindersQuery.isLoading}
               locale={{ emptyText: '暂无提醒' }}
-              renderItem={(item: any) => (
+              renderItem={(item: FunnelReminder) => (
                 <List.Item>
                   <Badge
                     status={item.type === 'overdue' ? 'error' : item.type === 'stagnant' ? 'warning' : 'processing'}
-                    text={`${item.customer_name || '-'} · ${item.message}`}
+                    text={`${item.customer_name || '-'} · ${item.message || ''}`}
                   />
                 </List.Item>
               )}
@@ -179,11 +174,17 @@ export default function OpportunityBoard() {
           <Card title="商机列表" size="small">
             <Table
               columns={columns}
-              dataSource={opps}
+              dataSource={opportunities}
               rowKey="id"
-              loading={loading}
-              pagination={{ pageSize: 10 }}
+              loading={isLoading}
+              pagination={{
+                current: page,
+                pageSize,
+                total: data?.total ?? opportunities.length,
+                onChange,
+              }}
               size="small"
+              locale={{ emptyText: <EmptyState description="暂无商机" /> }}
             />
           </Card>
         </Col>
@@ -195,6 +196,7 @@ export default function OpportunityBoard() {
         onCancel={() => setLostModalOpen(false)}
         onOk={confirmLost}
         okText="确认"
+        confirmLoading={markLostMutation.isPending}
       >
         <Input
           value={lostReason}

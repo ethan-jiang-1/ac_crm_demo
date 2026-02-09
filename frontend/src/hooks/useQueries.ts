@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query';
-import { customerApi, orderApi, productApi, quoteApi } from '@/services/api';
-import type { ApiResponse, Customer, ListParams, Order, PaginatedResponse, Product, ProductCategory, Quote } from '@/types/models';
+import { customerApi, opportunityApi, orderApi, productApi, quoteApi } from '@/services/api';
+import type { ApiResponse, Customer, ListParams, Opportunity, Order, PaginatedResponse, Product, ProductCategory, Quote } from '@/types/models';
 
 type QueryOptions<T> = Omit<UseQueryOptions<T, unknown, T, QueryKey>, 'queryKey' | 'queryFn'>;
 
@@ -138,5 +138,30 @@ export function useUpdateProductStatus() {
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       productApi.updateStatus(id, status).then(r => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['products'] }),
+  });
+}
+
+export function useOpportunities(params?: ListParams, options?: QueryOptions<PaginatedResponse<Opportunity>>) {
+  return useQuery({
+    queryKey: ['opportunities', ...buildListKey(params)],
+    queryFn: () => opportunityApi.list(params).then(r => r.data as PaginatedResponse<Opportunity>),
+    ...options,
+  });
+}
+
+export function useAdvanceOpportunity() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => opportunityApi.advance(id).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['opportunities'] }),
+  });
+}
+
+export function useMarkOpportunityLost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, lost_reason }: { id: string; lost_reason: string }) =>
+      opportunityApi.markLost(id, { lost_reason }).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['opportunities'] }),
   });
 }

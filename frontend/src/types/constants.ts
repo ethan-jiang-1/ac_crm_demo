@@ -74,6 +74,16 @@ export const PRICING_MODEL_LABELS: Record<string, string> = {
   usage_based: '按量计费',
 };
 
+export const OPPORTUNITY_STAGE = {
+  lead: { label: '线索', color: 'blue' },
+  needs_confirmation: { label: '需求确认', color: 'cyan' },
+  proposal: { label: '方案', color: 'geekblue' },
+  quote: { label: '报价', color: 'purple' },
+  negotiation: { label: '谈判', color: 'orange' },
+  won: { label: '签约', color: 'green' },
+  lost: { label: '丢单', color: 'red' },
+} as const;
+
 export function statusTag<T extends string>(
   map: Record<T, { label: string; color: string }>,
   value: T
