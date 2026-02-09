@@ -1,6 +1,6 @@
 // GOAL/TRACE: GOAL-REPT-001 | VS-REPT-001 | US-REPT-001,US-REPT-002 | SC-REPT-001
-import { useState, useEffect } from 'react';
-import { Card, Row, Col, Statistic, Table, Tag, Button, Space, Progress, message, Spin, List } from 'antd';
+import { useMemo } from 'react';
+import { Card, Row, Col, Statistic, Table, Tag, Button, Space, Progress, Spin, List } from 'antd';
 import {
   TeamOutlined,
   DownloadOutlined,
@@ -8,72 +8,172 @@ import {
   RiseOutlined,
   FallOutlined,
 } from '@ant-design/icons';
-import { analyticsApi } from '../../services/api';
+import { useQuery } from '@tanstack/react-query';
+import { analyticsApi } from '@/services/api';
+import { EmptyState, ErrorAlert } from '@/components/PageStatus';
+
+// TRACE: FE-MODERN-001
 
 const statusColors: Record<string, string> = {
   leads: 'blue', followed: 'cyan', quoted: 'geekblue',
   accepted: 'purple', ordered: 'orange', completed: 'green',
 };
 
+interface ExecutiveMetric {
+  current?: number;
+  mom_change?: number;
+  yoy_change?: number;
+}
+
+interface ExecutiveKpis {
+  signed_amount?: ExecutiveMetric;
+  collected_amount?: ExecutiveMetric;
+  gross_margin?: ExecutiveMetric;
+  new_customers?: ExecutiveMetric;
+}
+
+interface InsightItem {
+  type?: string;
+  title?: string;
+  summary?: string;
+  level?: string;
+}
+
+interface FunnelStage {
+  name?: string;
+  stage?: string;
+  count?: number;
+  conversion_rate?: number;
+}
+
+interface ProductPerformance {
+  id?: string;
+  name?: string;
+  revenue?: number;
+  order_count?: number;
+  trend?: number;
+}
+
+interface LeaderboardEntry {
+  sales_id?: string;
+  sales_name?: string;
+  signed_amount?: number;
+  collected_amount?: number;
+  yoy_growth_rate?: number;
+}
+
+interface SalesLeaderboard {
+  signed_rank?: LeaderboardEntry[];
+  collected_rank?: LeaderboardEntry[];
+  improvement_rank?: LeaderboardEntry[];
+}
+
+interface AbilityDimension {
+  label: string;
+  value: number;
+}
+
+interface SalesAbility {
+  dimensions?: AbilityDimension[];
+}
+
+interface CustomerDistribution {
+  total?: number;
+  active?: number;
+  new_this_month?: number;
+  by_tier?: Record<string, number>;
+  tier_s?: number;
+  tier_a?: number;
+  tier_b?: number;
+  tier_c?: number;
+}
+
+interface DashboardResponse {
+  funnel?: FunnelStage[];
+  executive_kpis?: ExecutiveKpis;
+  insights?: InsightItem[];
+}
+
+const unwrap = <T,>(payload: any): T => payload?.data?.data ?? payload?.data ?? payload;
+
 export default function AnalyticsDashboard() {
-  const [dashboard, setDashboard] = useState<any>(null);
-  const [funnel, setFunnel] = useState<any[]>([]);
-  const [customerDist, setCustomerDist] = useState<any>(null);
-  const [productPerf, setProductPerf] = useState<any[]>([]);
-  const [executiveKpis, setExecutiveKpis] = useState<any>(null);
-  const [insights, setInsights] = useState<any[]>([]);
-  const [leaderboard, setLeaderboard] = useState<any>(null);
-  const [ability, setAbility] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
+  const dashboardQuery = useQuery({
+    queryKey: ['analytics-dashboard'],
+    queryFn: () => analyticsApi.getDashboard().then(unwrap<DashboardResponse>),
+  });
 
-  const fetchAll = async () => {
-    setLoading(true);
-    try {
-      const [dashRes, custRes, prodRes, leaderboardRes, abilityRes] = await Promise.allSettled([
-        analyticsApi.getDashboard(),
-        analyticsApi.getCustomerDistribution(),
-        analyticsApi.getProductPerformance(),
-        analyticsApi.getSalesLeaderboard(),
-        analyticsApi.getSalesAbility(),
-      ]);
-      if (dashRes.status === 'fulfilled') {
-        const d = dashRes.value.data?.data || dashRes.value.data;
-        setDashboard(d);
-        setFunnel(d?.funnel || []);
-        setExecutiveKpis(d?.executive_kpis || null);
-        setInsights(Array.isArray(d?.insights) ? d.insights : []);
-      }
-      if (custRes.status === 'fulfilled') setCustomerDist(custRes.value.data?.data || custRes.value.data);
-      if (prodRes.status === 'fulfilled') {
-        const pd = prodRes.value.data?.data || prodRes.value.data;
-        setProductPerf(Array.isArray(pd) ? pd : pd?.items || []);
-      }
-      if (leaderboardRes.status === 'fulfilled') {
-        const lb = leaderboardRes.value.data?.data || leaderboardRes.value.data;
-        setLeaderboard(lb);
-      }
-      if (abilityRes.status === 'fulfilled') {
-        const ab = abilityRes.value.data?.data || abilityRes.value.data;
-        setAbility(ab);
-      }
-    } catch { message.error('加载分析数据失败'); }
-    finally { setLoading(false); }
-  };
+  const customerDistQuery = useQuery({
+    queryKey: ['analytics-customer-dist'],
+    queryFn: () => analyticsApi.getCustomerDistribution().then(unwrap<CustomerDistribution>),
+  });
 
-  useEffect(() => { fetchAll(); }, []);
+  const productPerfQuery = useQuery({
+    queryKey: ['analytics-product-performance'],
+    queryFn: () => analyticsApi.getProductPerformance().then(unwrap<any>),
+  });
 
-  const executive = executiveKpis || dashboard?.executive_kpis || {};
+  const leaderboardQuery = useQuery({
+    queryKey: ['analytics-sales-leaderboard'],
+    queryFn: () => analyticsApi.getSalesLeaderboard().then(unwrap<SalesLeaderboard>),
+  });
+
+  const abilityQuery = useQuery({
+    queryKey: ['analytics-sales-ability'],
+    queryFn: () => analyticsApi.getSalesAbility().then(unwrap<SalesAbility>),
+  });
+
+  const isLoading = [dashboardQuery, customerDistQuery, productPerfQuery, leaderboardQuery, abilityQuery]
+    .some(query => query.isLoading);
+  const isFetching = [dashboardQuery, customerDistQuery, productPerfQuery, leaderboardQuery, abilityQuery]
+    .some(query => query.isFetching);
+
+  const error = dashboardQuery.error || customerDistQuery.error || productPerfQuery.error || leaderboardQuery.error || abilityQuery.error;
+  const errorMessage = error
+    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载分析数据失败'
+    : '';
+
+  const dashboard = dashboardQuery.data || {};
+  const funnel = dashboard.funnel || [];
+  const executive = dashboard.executive_kpis || {};
+  const insights = Array.isArray(dashboard.insights) ? dashboard.insights : [];
   const insightList = insights.length ? insights : [
-    { type: 'info', title: 'AI洞察', summary: '暂无洞察数据', level: 'info' }
+    { type: 'info', title: 'AI洞察', summary: '暂无洞察数据', level: 'info' },
   ];
+
+  const customerDist = customerDistQuery.data || null;
+
+  const productPerf = useMemo(() => {
+    const data = productPerfQuery.data;
+    if (!data) return [] as ProductPerformance[];
+    if (Array.isArray(data)) return data as ProductPerformance[];
+    if (Array.isArray(data?.items)) return data.items as ProductPerformance[];
+    return [] as ProductPerformance[];
+  }, [productPerfQuery.data]);
+
+  const leaderboard = leaderboardQuery.data || {};
+  const signedRank = leaderboard.signed_rank || [];
+  const collectedRank = leaderboard.collected_rank || [];
+  const improvementRank = leaderboard.improvement_rank || [];
+
+  const abilityDimensions = abilityQuery.data?.dimensions || [];
+
+  const handleRefresh = async () => {
+    await Promise.all([
+      dashboardQuery.refetch(),
+      customerDistQuery.refetch(),
+      productPerfQuery.refetch(),
+      leaderboardQuery.refetch(),
+      abilityQuery.refetch(),
+    ]);
+  };
 
   const funnelColumns = [
     {
       title: '阶段',
       dataIndex: 'name',
       key: 'name',
-      render: (text: string, record: any) => (
-        <Tag color={statusColors[record.stage] || 'default'}>{text}</Tag>
+      render: (text: string, record: FunnelStage) => (
+        <Tag color={statusColors[record.stage || ''] || 'default'}>{text}</Tag>
       ),
     },
     {
@@ -86,10 +186,10 @@ export default function AnalyticsDashboard() {
       dataIndex: 'conversion_rate',
       key: 'conversion_rate',
       render: (rate: number) => (
-        <Progress 
-          percent={Math.round(rate)} 
-          size="small" 
-          strokeColor={rate >= 50 ? '#52c41a' : rate >= 20 ? '#faad14' : '#ff4d4f'}
+        <Progress
+          percent={Math.round(rate || 0)}
+          size="small"
+          strokeColor={(rate || 0) >= 50 ? '#52c41a' : (rate || 0) >= 20 ? '#faad14' : '#ff4d4f'}
         />
       ),
     },
@@ -127,11 +227,6 @@ export default function AnalyticsDashboard() {
       </span>
     );
   };
-
-  const signedRank = leaderboard?.signed_rank || [];
-  const collectedRank = leaderboard?.collected_rank || [];
-  const improvementRank = leaderboard?.improvement_rank || [];
-  const abilityDimensions = ability?.dimensions || [];
 
   const leaderboardColumns = [
     {
@@ -193,11 +288,15 @@ export default function AnalyticsDashboard() {
         <h1 style={{ margin: 0 }}>数据分析</h1>
         <Space>
           <Button icon={<DownloadOutlined />} onClick={() => window.open('/api/v1/analytics/reports/sales?format=csv')}>导出报表</Button>
-          <Button icon={<ReloadOutlined />} onClick={fetchAll}>刷新</Button>
+          <Button icon={<ReloadOutlined />} loading={isFetching} onClick={handleRefresh}>刷新</Button>
         </Space>
       </div>
 
-      <Spin spinning={loading}>
+      {errorMessage && (
+        <ErrorAlert message={errorMessage} onRetry={handleRefresh} />
+      )}
+
+      <Spin spinning={isLoading}>
         {/* Executive KPIs */}
         <Row gutter={16} style={{ marginBottom: 24 }}>
           <Col xs={12} sm={12} md={6}>
@@ -266,12 +365,12 @@ export default function AnalyticsDashboard() {
             <Card title="AI业务洞察" size="small">
               <List
                 dataSource={insightList}
-                renderItem={(item: any) => (
+                renderItem={(item: InsightItem) => (
                   <List.Item>
                     <div style={{ width: '100%' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={{ fontWeight: 600 }}>{item.title}</span>
-                        <Tag color={insightColors[item.type] || 'default'}>
+                        <Tag color={insightColors[item.type || 'info'] || 'default'}>
                           {item.type}
                         </Tag>
                       </div>
@@ -291,6 +390,7 @@ export default function AnalyticsDashboard() {
                 pagination={{ pageSize: 5 }}
                 size="small"
                 scroll={{ x: 600 }}
+                locale={{ emptyText: <EmptyState description="暂无排行" /> }}
               />
             </Card>
           </Col>
@@ -307,6 +407,7 @@ export default function AnalyticsDashboard() {
                 pagination={{ pageSize: 5 }}
                 size="small"
                 scroll={{ x: 600 }}
+                locale={{ emptyText: <EmptyState description="暂无排行" /> }}
               />
             </Card>
             <Card title="同比进步榜" size="small" style={{ marginTop: 16 }}>
@@ -317,6 +418,7 @@ export default function AnalyticsDashboard() {
                 pagination={{ pageSize: 5 }}
                 size="small"
                 scroll={{ x: 600 }}
+                locale={{ emptyText: <EmptyState description="暂无排行" /> }}
               />
             </Card>
           </Col>
@@ -324,12 +426,14 @@ export default function AnalyticsDashboard() {
             <Card title="销售能力雷达图" size="small">
               <RadarChart data={abilityDimensions} />
               <div style={{ marginTop: 8 }}>
-                {abilityDimensions.map((item: any) => (
+                {abilityDimensions.length ? abilityDimensions.map((item) => (
                   <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
                     <span>{item.label}</span>
                     <span>{item.value}%</span>
                   </div>
-                ))}
+                )) : (
+                  <div style={{ color: '#999' }}>暂无数据</div>
+                )}
               </div>
             </Card>
           </Col>
@@ -339,7 +443,14 @@ export default function AnalyticsDashboard() {
         <Row gutter={16} style={{ marginBottom: 24 }}>
           <Col xs={24} lg={12}>
             <Card title="销售漏斗" size="small">
-              <Table columns={funnelColumns} dataSource={funnel} rowKey="stage" pagination={false} size="small" />
+              <Table
+                columns={funnelColumns}
+                dataSource={funnel}
+                rowKey="stage"
+                pagination={false}
+                size="small"
+                locale={{ emptyText: <EmptyState description="暂无漏斗数据" /> }}
+              />
             </Card>
           </Col>
           <Col xs={24} lg={12}>
@@ -351,7 +462,9 @@ export default function AnalyticsDashboard() {
                       <Col xs={12} sm={6} key={tier}>
                         <div style={{ textAlign: 'center' }}>
                           <div style={{ fontSize: 28, fontWeight: 700, color: tierColors[tier] }}>
-                            {customerDist.by_tier?.[tier] || customerDist[`tier_${tier.toLowerCase()}`] || 0}
+                            {customerDist.by_tier?.[tier]
+                              || customerDist[`tier_${tier.toLowerCase()}` as 'tier_s' | 'tier_a' | 'tier_b' | 'tier_c']
+                              || 0}
                           </div>
                           <div style={{ fontSize: 12, color: '#666' }}>{tier}级客户</div>
                         </div>
@@ -371,8 +484,14 @@ export default function AnalyticsDashboard() {
 
         {/* Product Performance */}
         <Card title="产品销售表现" size="small">
-          <Table columns={productColumns} dataSource={productPerf} rowKey="id" size="small"
-            pagination={{ pageSize: 8 }} locale={{ emptyText: '暂无产品销售数据' }} />
+          <Table
+            columns={productColumns}
+            dataSource={productPerf}
+            rowKey="id"
+            size="small"
+            pagination={{ pageSize: 8 }}
+            locale={{ emptyText: <EmptyState description="暂无产品销售数据" /> }}
+          />
         </Card>
       </Spin>
     </div>
