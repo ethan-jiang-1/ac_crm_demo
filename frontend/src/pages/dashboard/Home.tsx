@@ -115,11 +115,6 @@ export default function Home() {
             智能客户关系管理平台
           </p>
         </div>
-        <Link to="/progress">
-          <Button icon={<BarChartOutlined />}>
-            查看项目进度
-          </Button>
-        </Link>
       </div>
       
       {/* 核心指标 */}
