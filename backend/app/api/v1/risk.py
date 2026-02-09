@@ -85,48 +85,6 @@ class AlertDashboard(BaseModel):
 
 
 # Health Score Endpoints
-@router.get("/health-scores/{customer_id}", response_model=HealthScoreResponse)
-async def get_customer_health_score(
-    customer_id: str,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    """Get health score for a specific customer.
-    
-    AC-RISK-001: 客户健康度评分模型
-    """
-    service = HealthScoreService(db)
-    score = await service.get_health_score(customer_id)
-    
-    if not score:
-        # Calculate if not exists
-        score = await service.calculate_health_score(customer_id)
-    
-    return score
-
-
-@router.post("/health-scores/{customer_id}/recalculate", response_model=HealthScoreResponse)
-async def recalculate_health_score(
-    customer_id: str,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    """Recalculate health score for a customer."""
-    service = HealthScoreService(db)
-    score = await service.calculate_health_score(customer_id)
-    return score
-
-
-@router.get("/health-scores", response_model=HealthScoreSummary)
-async def get_health_score_summary(
-    db=Depends(get_db),
-    current_user: dict = Depends(require_permissions(["risk_view", "admin"])),
-):
-    """Get health score summary across all customers."""
-    service = HealthScoreService(db)
-    return await service.get_health_score_summary()
-
-
 @router.get("/health-scores/at-risk", response_model=List[HealthScoreResponse])
 async def get_at_risk_customers(
     level: Optional[str] = None,
@@ -138,6 +96,54 @@ async def get_at_risk_customers(
     service = HealthScoreService(db)
     customers = await service.get_at_risk_customers(level=level, limit=limit)
     return customers
+
+
+@router.get("/health-scores/{customer_id}", response_model=HealthScoreResponse)
+async def get_customer_health_score(
+    customer_id: str,
+    db=Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Get health score for a specific customer.
+    
+    AC-RISK-001: 客户健康度评分模型
+    """
+    service = HealthScoreService(db)
+    try:
+        score = await service.get_health_score(customer_id)
+        
+        if not score:
+            # Calculate if not exists
+            score = await service.calculate_health_score(customer_id)
+        
+        return score
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/health-scores/{customer_id}/recalculate", response_model=HealthScoreResponse)
+async def recalculate_health_score(
+    customer_id: str,
+    db=Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Recalculate health score for a customer."""
+    service = HealthScoreService(db)
+    try:
+        score = await service.calculate_health_score(customer_id)
+        return score
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/health-scores", response_model=HealthScoreSummary)
+async def get_health_score_summary(
+    db=Depends(get_db),
+    current_user: dict = Depends(require_permissions(["risk_view", "admin"])),
+):
+    """Get health score summary across all customers."""
+    service = HealthScoreService(db)
+    return await service.get_health_score_summary()
 
 
 # Alert Endpoints
