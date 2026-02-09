@@ -16,10 +16,46 @@ import FunnelView from './pages/Sales/FunnelView';
 import PredictionView from './pages/Sales/PredictionView';
 import FieldOps from './pages/mobile/FieldOps';
 
+const isLocalhost = () => {
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1';
+};
+
+const autoLoginDisabled = () => {
+  const params = new URLSearchParams(window.location.search);
+  return localStorage.getItem('disableAutoLogin') === 'true' || params.get('noAutoLogin') === '1';
+};
+
+const ensureDevLogin = () => {
+  if (!isLocalhost() || autoLoginDisabled()) {
+    return false;
+  }
+
+  const existingToken = localStorage.getItem('token');
+  if (existingToken) {
+    return true;
+  }
+
+  const token = `dev_token_admin_${Date.now()}`;
+  localStorage.setItem('token', token);
+  localStorage.setItem('refreshToken', `${token}_refresh`);
+  localStorage.setItem('userInfo', JSON.stringify({
+    id: 1,
+    name: 'Dev Admin',
+    phone: '13800000001',
+    role: 'admin',
+  }));
+  localStorage.setItem('devMode', 'true');
+  return true;
+};
+
 // Protected route component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const token = localStorage.getItem('token');
   if (!token) {
+    if (ensureDevLogin()) {
+      return <>{children}</>;
+    }
     return <Navigate to="/login" replace />;
   }
   return <>{children}</>;
