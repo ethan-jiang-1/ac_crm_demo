@@ -5,6 +5,16 @@
 - Result: 228 passed
 - Coverage: 65% (target 70% not met; see Notes)
 
+## Backend Full Test Run (Rerun 2026-02-09)
+- Command: `backend/venv/bin/python -m pytest backend/tests -v --cov=backend/app --cov-report=term-missing`
+- Result: 229 passed
+- Coverage: 65% (target 70% not met; unchanged)
+
+## Backend Full Test Run (Coverage Uplift 2026-02-09)
+- Command: `backend/venv/bin/python -m pytest backend/tests -v --cov=backend/app --cov-report=term-missing`
+- Result: 237 passed
+- Coverage: 71% (target 70% met)
+
 ## Backend E2E
 - Test: `backend/tests/e2e/test_full_flow.py`
 - Result: PASS (covered login → customer → product → quote → order → opportunity → analytics/finance)
