@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query';
-import { customerApi, quoteApi } from '@/services/api';
-import type { ApiResponse, Customer, ListParams, PaginatedResponse, Quote } from '@/types/models';
+import { customerApi, orderApi, quoteApi } from '@/services/api';
+import type { ApiResponse, Customer, ListParams, Order, PaginatedResponse, Quote } from '@/types/models';
 
 type QueryOptions<T> = Omit<UseQueryOptions<T, unknown, T, QueryKey>, 'queryKey' | 'queryFn'>;
 
@@ -81,5 +81,33 @@ export function useCreateQuote() {
   return useMutation({
     mutationFn: (data: Partial<Quote>) => quoteApi.create(data).then(r => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['quotes'] }),
+  });
+}
+
+export function useOrders(params?: ListParams, options?: QueryOptions<PaginatedResponse<Order>>) {
+  return useQuery({
+    queryKey: ['orders', ...buildListKey(params)],
+    queryFn: () => orderApi.list(params).then(r => r.data as PaginatedResponse<Order>),
+    ...options,
+  });
+}
+
+export function useOrder(id: string | null, options?: QueryOptions<Order>) {
+  return useQuery({
+    queryKey: ['order', id],
+    queryFn: () => orderApi.get(id as string).then(r => {
+      const payload = r.data as ApiResponse<Order> | Order;
+      return 'data' in payload ? payload.data : payload;
+    }),
+    enabled: !!id,
+    ...options,
+  });
+}
+
+export function useCreateOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<Order>) => orderApi.create(data).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['orders'] }),
   });
 }

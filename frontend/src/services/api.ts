@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { diagnostic } from './diagnostic';
-import type { ApiResponse, Customer, ListParams, PaginatedResponse, Quote } from '../types/models';
+import type { ApiResponse, Customer, ListParams, Order, PaginatedResponse, Quote } from '../types/models';
 
 const getApiBase = () =>
   localStorage.getItem('apiBaseOverride')
@@ -169,10 +169,10 @@ export const quoteApi = {
 
 // Order API
 export const orderApi = {
-  list: (params?: any) => api.get('/orders', { params }),
-  create: (data: any) => api.post('/orders', data),
-  get: (id: string) => api.get(`/orders/${id}`),
-  update: (id: string, data: any) => api.put(`/orders/${id}`, data),
+  list: (params?: ListParams) => api.get<PaginatedResponse<Order>>('/orders', { params }),
+  create: (data: Partial<Order>) => api.post<ApiResponse<Order>>('/orders', data),
+  get: (id: string) => api.get<ApiResponse<Order>>(`/orders/${id}`),
+  update: (id: string, data: Partial<Order>) => api.put<ApiResponse<Order>>(`/orders/${id}`, data),
   delete: (id: string) => api.delete(`/orders/${id}`),
   confirm: (id: string) => api.post(`/orders/${id}/confirm`),
   approve: (id: string) => api.post(`/orders/${id}/approve`),

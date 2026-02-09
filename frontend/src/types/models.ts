@@ -116,3 +116,63 @@ export interface Quote {
   created_by?: string;
   items?: QuoteItem[];
 }
+
+export type OrderStatus = 'draft' | 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'completed' | 'cancelled' | 'refunded';
+export type PaymentStatus = 'pending' | 'partial' | 'paid' | 'overdue' | 'refunded';
+
+export interface OrderItem {
+  id: string;
+  order_id?: string;
+  product_id?: string | null;
+  name: string;
+  description?: string;
+  quantity: number;
+  unit?: string;
+  unit_price: number;
+  discount_percent?: number;
+  discount_amount?: number;
+  subtotal?: number;
+  total: number;
+  delivered_quantity?: number;
+  sort_order?: number;
+  product_snapshot?: Record<string, any> | null;
+  created_at?: string;
+}
+
+export interface Order {
+  id: string;
+  order_number?: string;
+  customer_id?: string;
+  customer_name?: string;
+  customer_contact?: string;
+  customer_phone?: string;
+  customer_email?: string;
+  quote_id?: string | null;
+  title?: string;
+  description?: string;
+  terms?: string;
+  delivery_address?: string;
+  expected_delivery_date?: string;
+  subtotal?: number;
+  discount_amount?: number;
+  tax_rate?: number;
+  tax_amount?: number;
+  shipping_amount?: number;
+  total_amount?: number;
+  currency?: string;
+  payment_status?: PaymentStatus;
+  paid_amount?: number;
+  remaining_amount?: number;
+  status?: OrderStatus;
+  contract_number?: string;
+  contract_signed_at?: string;
+  contract_file_url?: string;
+  shipped_at?: string;
+  delivered_at?: string;
+  tracking_number?: string;
+  created_at?: string;
+  updated_at?: string;
+  created_by?: string;
+  updated_by?: string;
+  items?: OrderItem[];
+}

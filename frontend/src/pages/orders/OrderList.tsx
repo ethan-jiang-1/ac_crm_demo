@@ -1,85 +1,49 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  Card, Table, Tag, Button, Space, Badge, Statistic, Row, Col,
-  Drawer, Descriptions, Divider, message, Spin
+  Badge,
+  Button,
+  Card,
+  Descriptions,
+  Divider,
+  Space,
+  Table,
+  Tag,
 } from 'antd';
-import { ShoppingOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons';
-import { orderApi } from '../../services/api';
+import { EyeOutlined, PlusOutlined, ShoppingOutlined } from '@ant-design/icons';
+import DetailDrawer from '@/components/DetailDrawer';
+import { EmptyState, ErrorAlert } from '@/components/PageStatus';
+import StatsRow from '@/components/StatsRow';
+import { useOrder, useOrders } from '@/hooks/useQueries';
+import { usePagination } from '@/hooks/usePagination';
+import { ORDER_STATUS, PAYMENT_STATUS, statusTag } from '@/types/constants';
+import type { Order, OrderStatus, PaymentStatus } from '@/types/models';
 
-const statusColors: Record<string, string> = {
-  draft: 'default',
-  pending: 'processing',
-  confirmed: 'blue',
-  processing: 'orange',
-  shipped: 'cyan',
-  delivered: 'geekblue',
-  completed: 'success',
-  cancelled: 'error',
-  refunded: 'purple',
-};
+// TRACE: FE-MODERN-001
 
-const statusLabels: Record<string, string> = {
-  draft: '草稿',
-  pending: '待确认',
-  confirmed: '已确认',
-  processing: '处理中',
-  shipped: '已发货',
-  delivered: '已交付',
-  completed: '已完成',
-  cancelled: '已取消',
-  refunded: '已退款',
-};
-
-const paymentStatusColors: Record<string, string> = {
-  pending: 'default',
-  partial: 'warning',
-  paid: 'success',
-  overdue: 'error',
-  refunded: 'purple',
-};
-
-const paymentStatusLabels: Record<string, string> = {
-  pending: '待支付',
-  partial: '部分支付',
-  paid: '已付清',
-  overdue: '已逾期',
-  refunded: '已退款',
-};
+const formatCurrency = (value?: number | null) =>
+  value === null || value === undefined ? '-' : `¥${Number(value).toLocaleString()}`;
 
 export default function OrderList() {
-  const [orders, setOrders] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
-  const [detailVisible, setDetailVisible] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<any>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailOrderId, setDetailOrderId] = useState<string | null>(null);
 
-  const fetchOrders = async (page = 1, pageSize = 10) => {
-    setLoading(true);
-    try {
-      const res = await orderApi.list({ limit: pageSize, offset: (page - 1) * pageSize });
-      setOrders(res.data.items || []);
-      setPagination({ ...pagination, current: page, total: res.data.total });
-    } catch (err) {
-      console.error('Failed to fetch orders:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { page, pageSize, apiParams, onChange } = usePagination(10);
+  const { data, isLoading, error, refetch } = useOrders(apiParams);
+  const { data: orderDetail, isLoading: detailLoading } = useOrder(detailOrderId);
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
+  const orders = data?.items ?? [];
+  const total = data?.total ?? orders.length;
 
-  const loadOrderDetail = async (id: string) => {
-    setDetailVisible(true);
-    setDetailLoading(true);
-    try {
-      const res = await orderApi.get(id);
-      setSelectedOrder(res.data.data || res.data);
-    } catch { message.error('加载订单详情失败'); }
-    finally { setDetailLoading(false); }
-  };
+  const stats = useMemo(() => {
+    const draftCount = orders.filter(o => o.status === 'draft').length;
+    const processingCount = orders.filter(o => ['confirmed', 'processing', 'shipped'].includes(o.status || '')).length;
+    const completedCount = orders.filter(o => o.status === 'completed').length;
+    const totalAmount = orders.reduce((sum, o) => sum + (o.total_amount || 0), 0);
+    return { draftCount, processingCount, completedCount, totalAmount };
+  }, [orders]);
+
+  const errorMessage = error
+    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载失败'
+    : '';
 
   const columns = [
     {
@@ -103,27 +67,25 @@ export default function OrderList() {
       title: '金额',
       dataIndex: 'total_amount',
       key: 'total_amount',
-      render: (amount: number) => `¥${amount?.toLocaleString() || 0}`,
+      render: (amount: number) => formatCurrency(amount),
     },
     {
       title: '订单状态',
       dataIndex: 'status',
       key: 'status',
-      render: (status: string) => (
-        <Tag color={statusColors[status] || 'default'}>
-          {statusLabels[status] || status}
-        </Tag>
-      ),
+      render: (status: OrderStatus) => {
+        const meta = status ? statusTag(ORDER_STATUS, status) : { label: '-', color: 'default' };
+        return <Tag color={meta.color}>{meta.label}</Tag>;
+      },
     },
     {
       title: '支付状态',
       dataIndex: 'payment_status',
       key: 'payment_status',
-      render: (status: string) => (
-        <Tag color={paymentStatusColors[status] || 'default'}>
-          {paymentStatusLabels[status] || status}
-        </Tag>
-      ),
+      render: (status: PaymentStatus) => {
+        const meta = status ? statusTag(PAYMENT_STATUS, status) : { label: '-', color: 'default' };
+        return <Tag color={meta.color}>{meta.label}</Tag>;
+      },
     },
     {
       title: '创建时间',
@@ -134,9 +96,9 @@ export default function OrderList() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: any) => (
+      render: (_: any, record: Order) => (
         <Space>
-          <Button type="link" icon={<EyeOutlined />} size="small" onClick={() => loadOrderDetail(record.id)}>
+          <Button type="link" icon={<EyeOutlined />} size="small" onClick={() => setDetailOrderId(record.id)}>
             查看
           </Button>
         </Space>
@@ -144,11 +106,12 @@ export default function OrderList() {
     },
   ];
 
-  // Calculate statistics
-  const draftCount = orders.filter(o => o.status === 'draft').length;
-  const processingCount = orders.filter(o => ['confirmed', 'processing', 'shipped'].includes(o.status)).length;
-  const completedCount = orders.filter(o => o.status === 'completed').length;
-  const totalAmount = orders.reduce((sum, o) => sum + (o.total_amount || 0), 0);
+  const statItems = [
+    { title: '草稿订单', value: stats.draftCount, prefix: <ShoppingOutlined />, color: '#999' },
+    { title: '进行中', value: stats.processingCount, prefix: <Badge status="processing" />, color: '#faad14' },
+    { title: '已完成', value: stats.completedCount, prefix: <Badge status="success" />, color: '#52c41a' },
+    { title: '订单总额', value: stats.totalAmount, prefix: '¥', precision: 0, color: '#1890ff' },
+  ];
 
   return (
     <div style={{ padding: 24 }}>
@@ -162,102 +125,86 @@ export default function OrderList() {
         </Button>
       </div>
 
-      {/* Statistics */}
-      <Row gutter={16} style={{ marginBottom: 24 }}>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="草稿订单"
-              value={draftCount}
-              prefix={<ShoppingOutlined />}
-              valueStyle={{ color: '#999' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="进行中"
-              value={processingCount}
-              prefix={<Badge status="processing" />}
-              valueStyle={{ color: '#faad14' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="已完成"
-              value={completedCount}
-              prefix={<Badge status="success" />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="订单总额"
-              value={totalAmount}
-              prefix="¥"
-              precision={0}
-              valueStyle={{ color: '#1890ff' }}
-            />
-          </Card>
-        </Col>
-      </Row>
+      {errorMessage && (
+        <ErrorAlert message={errorMessage} onRetry={refetch} />
+      )}
 
-      {/* Order List */}
+      <StatsRow items={statItems} loading={isLoading} />
+
       <Card>
         <Table
           columns={columns}
           dataSource={orders}
           rowKey="id"
-          loading={loading}
+          loading={isLoading}
           pagination={{
-            ...pagination,
+            current: page,
+            pageSize,
+            total,
             showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条`,
+            showTotal: (totalCount) => `共 ${totalCount} 条`,
+            onChange,
           }}
-          onChange={(page) => fetchOrders(page.current, page.pageSize)}
+          locale={{ emptyText: <EmptyState description="暂无订单数据" /> }}
         />
       </Card>
 
-      {/* Detail Drawer */}
-      <Drawer title={selectedOrder?.title || '订单详情'} open={detailVisible} width={600}
-        onClose={() => { setDetailVisible(false); setSelectedOrder(null); }}>
-        <Spin spinning={detailLoading}>
-          {selectedOrder && (
-            <>
-              <Descriptions column={2} bordered size="small">
-                <Descriptions.Item label="订单号" span={2}>{selectedOrder.order_number}</Descriptions.Item>
-                <Descriptions.Item label="客户">{selectedOrder.customer_name}</Descriptions.Item>
-                <Descriptions.Item label="联系人">{selectedOrder.customer_contact}</Descriptions.Item>
-                <Descriptions.Item label="订单状态"><Tag color={statusColors[selectedOrder.status]}>{statusLabels[selectedOrder.status]}</Tag></Descriptions.Item>
-                <Descriptions.Item label="支付状态"><Tag color={paymentStatusColors[selectedOrder.payment_status]}>{paymentStatusLabels[selectedOrder.payment_status]}</Tag></Descriptions.Item>
-                <Descriptions.Item label="总金额"><strong style={{ color: '#1890ff' }}>¥{selectedOrder.total_amount?.toLocaleString()}</strong></Descriptions.Item>
-                <Descriptions.Item label="已付">¥{selectedOrder.paid_amount?.toLocaleString() || 0}</Descriptions.Item>
-                <Descriptions.Item label="待付">¥{selectedOrder.remaining_amount?.toLocaleString() || 0}</Descriptions.Item>
-                <Descriptions.Item label="税率">{selectedOrder.tax_rate}%</Descriptions.Item>
-                <Descriptions.Item label="说明" span={2}>{selectedOrder.description || '-'}</Descriptions.Item>
-              </Descriptions>
-              {selectedOrder.items?.length > 0 && (
-                <>
-                  <Divider />
-                  <h4>订单明细</h4>
-                  <Table dataSource={selectedOrder.items} rowKey="id" size="small" pagination={false}
-                    columns={[
-                      { title: '名称', dataIndex: 'name', key: 'name' },
-                      { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: any) => `${v} ${r.unit || ''}` },
-                      { title: '单价', dataIndex: 'unit_price', key: 'price', render: (v: number) => `¥${v?.toLocaleString()}` },
-                      { title: '小计', dataIndex: 'total', key: 'total', render: (v: number) => `¥${v?.toLocaleString()}` },
-                    ]} />
-                </>
-              )}
-            </>
-          )}
-        </Spin>
-      </Drawer>
+      <DetailDrawer
+        title={orderDetail?.title || '订单详情'}
+        open={!!detailOrderId}
+        onClose={() => setDetailOrderId(null)}
+        loading={detailLoading}
+        width={600}
+      >
+        {orderDetail ? (
+          <>
+            <Descriptions column={2} bordered size="small">
+              <Descriptions.Item label="订单号" span={2}>{orderDetail.order_number}</Descriptions.Item>
+              <Descriptions.Item label="客户">{orderDetail.customer_name}</Descriptions.Item>
+              <Descriptions.Item label="联系人">{orderDetail.customer_contact}</Descriptions.Item>
+              <Descriptions.Item label="订单状态">
+                <Tag color={statusTag(ORDER_STATUS, orderDetail.status || 'draft').color}>
+                  {statusTag(ORDER_STATUS, orderDetail.status || 'draft').label}
+                </Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label="支付状态">
+                <Tag color={statusTag(PAYMENT_STATUS, orderDetail.payment_status || 'pending').color}>
+                  {statusTag(PAYMENT_STATUS, orderDetail.payment_status || 'pending').label}
+                </Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label="总金额">
+                <strong style={{ color: '#1890ff' }}>{formatCurrency(orderDetail.total_amount)}</strong>
+              </Descriptions.Item>
+              <Descriptions.Item label="已付">{formatCurrency(orderDetail.paid_amount)}</Descriptions.Item>
+              <Descriptions.Item label="待付">{formatCurrency(orderDetail.remaining_amount)}</Descriptions.Item>
+              <Descriptions.Item label="税率">{orderDetail.tax_rate ?? '-'}%</Descriptions.Item>
+              <Descriptions.Item label="说明" span={2}>{orderDetail.description || '-'}</Descriptions.Item>
+            </Descriptions>
+            {orderDetail.items?.length ? (
+              <>
+                <Divider />
+                <h4>订单明细</h4>
+                <Table
+                  dataSource={orderDetail.items}
+                  rowKey="id"
+                  size="small"
+                  pagination={false}
+                  columns={[
+                    { title: '名称', dataIndex: 'name', key: 'name' },
+                    { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: any) => `${v} ${r.unit || ''}` },
+                    { title: '单价', dataIndex: 'unit_price', key: 'price', render: (v: number) => formatCurrency(v) },
+                    { title: '小计', dataIndex: 'total', key: 'total', render: (v: number) => formatCurrency(v) },
+                  ]}
+                />
+              </>
+            ) : (
+              <Divider />
+            )}
+          </>
+        ) : (
+          <EmptyState description="暂无详情" />
+        )}
+      </DetailDrawer>
     </div>
   );
 }

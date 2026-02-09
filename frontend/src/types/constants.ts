@@ -28,6 +28,26 @@ export const QUOTE_STATUS = {
   converted: { label: '已转订单', color: 'purple' },
 } as const;
 
+export const ORDER_STATUS = {
+  draft: { label: '草稿', color: 'default' },
+  pending: { label: '待确认', color: 'processing' },
+  confirmed: { label: '已确认', color: 'blue' },
+  processing: { label: '处理中', color: 'orange' },
+  shipped: { label: '已发货', color: 'cyan' },
+  delivered: { label: '已交付', color: 'geekblue' },
+  completed: { label: '已完成', color: 'success' },
+  cancelled: { label: '已取消', color: 'error' },
+  refunded: { label: '已退款', color: 'purple' },
+} as const;
+
+export const PAYMENT_STATUS = {
+  pending: { label: '待支付', color: 'default' },
+  partial: { label: '部分支付', color: 'warning' },
+  paid: { label: '已付清', color: 'success' },
+  overdue: { label: '已逾期', color: 'error' },
+  refunded: { label: '已退款', color: 'purple' },
+} as const;
+
 export function statusTag<T extends string>(
   map: Record<T, { label: string; color: string }>,
   value: T
