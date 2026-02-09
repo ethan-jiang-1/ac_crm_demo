@@ -107,7 +107,7 @@ const moduleData: ModuleStatus[] = [
 ];
 
 const testRunSummary = {
-  lastRunAt: '2026-02-09 16:41',
+  lastRunAt: '2026-02-09 19:22',
   backend: {
     total: 245,
     passed: 245,
@@ -116,10 +116,10 @@ const testRunSummary = {
     coverage: '73%',
   },
   frontend: {
-    total: 6,
-    passed: 6,
+    total: 8,
+    passed: 8,
     failed: 0,
-    duration: '0.94s',
+    duration: '2.98s',
   },
   frontendE2E: {
     total: 6,
@@ -166,8 +166,8 @@ const testAssetRows = [
     key: 'frontend-vitest',
     layer: '前端 Vitest',
     scope: 'Smoke + 工具函数',
-    total: 6,
-    passed: 6,
+    total: 8,
+    passed: 8,
     tool: 'vitest',
     note: '关键页面渲染与基础工具',
   },
@@ -234,6 +234,8 @@ export default function Progress() {
   const totalTests = testRunSummary.backend.total + testRunSummary.frontend.total + testRunSummary.frontendE2E.total;
   const totalPassed = testRunSummary.backend.passed + testRunSummary.frontend.passed + testRunSummary.frontendE2E.passed;
   const passRate = totalTests > 0 ? Math.round((totalPassed / totalTests) * 100) : 0;
+  const moduleStatusText = `${completedModules.length}/${moduleData.length} 模块`;
+  const testStatusText = `${totalTests} tests (后端 ${testRunSummary.backend.total} / 前端 ${testRunSummary.frontend.total} / 前端E2E ${testRunSummary.frontendE2E.total})`;
 
   const columns = [
     {
@@ -408,52 +410,67 @@ export default function Progress() {
 
       {/* Timeline */}
       <Card title="📅 开发里程碑" style={{ marginBottom: 24 }}>
-        <Timeline mode="alternate">
-          <Timeline.Item 
-            color="green"
-            dot={<CheckCircleFilled style={{ fontSize: 16 }} />}
-          >
-            <p><strong>Phase 1 - 核心功能</strong> ✅ 已完成</p>
-            <p style={{ color: '#666', fontSize: 12 }}>
-              认证授权、客户管理、产品管理、报价管理、订单管理、数据分析
-              <br/>
-              <Tag color="success">6个模块 · 测试覆盖见下方</Tag>
-            </p>
-          </Timeline.Item>
-          <Timeline.Item 
-            color="green"
-            dot={<DollarOutlined style={{ fontSize: 16 }} />}
-          >
-            <p><strong>Phase 2 - 财务应收</strong> ✅ 已完成</p>
-            <p style={{ color: '#666', fontSize: 12 }}>
-              应收应付全景视图、账龄分析、智能回款催收、催收任务管理
-              <br/>
-              <Tag color="success">核心链路已覆盖</Tag>
-            </p>
-          </Timeline.Item>
-          <Timeline.Item 
-            color="green"
-            dot={<WarningOutlined style={{ fontSize: 16 }} />}
-          >
-            <p><strong>Phase 3 - 风控预警</strong> ✅ 已完成</p>
-            <p style={{ color: '#666', fontSize: 12 }}>
-              客户健康度评分、风险信号检测、AI风险预警、催收升级
-              <br/>
-              <Tag color="success">核心链路已覆盖</Tag>
-            </p>
-          </Timeline.Item>
-          <Timeline.Item 
-            color="gray"
-            dot={<MobileOutlined style={{ fontSize: 16 }} />}
-          >
-            <p><strong>Phase 4 - 移动端专项</strong> ⏳ 待开发</p>
-            <p style={{ color: '#666', fontSize: 12 }}>
-              GPS签到、拜访拍照、语音转文字、离线模式、轨迹记录
-              <br/>
-              <Tag color="default">规划中</Tag>
-            </p>
-          </Timeline.Item>
-        </Timeline>
+        <Timeline
+          mode="alternate"
+          items={[
+            {
+              color: 'green',
+              dot: <CheckCircleFilled style={{ fontSize: 16 }} />,
+              children: (
+                <>
+                  <p><strong>Phase 1 - 核心功能</strong> ✅ 已完成</p>
+                  <p style={{ color: '#666', fontSize: 12 }}>
+                    认证授权、客户管理、产品管理、报价管理、订单管理、数据分析
+                    <br />
+                    <Tag color="success">6个模块 · 测试覆盖见下方</Tag>
+                  </p>
+                </>
+              ),
+            },
+            {
+              color: 'green',
+              dot: <DollarOutlined style={{ fontSize: 16 }} />,
+              children: (
+                <>
+                  <p><strong>Phase 2 - 财务应收</strong> ✅ 已完成</p>
+                  <p style={{ color: '#666', fontSize: 12 }}>
+                    应收应付全景视图、账龄分析、智能回款催收、催收任务管理
+                    <br />
+                    <Tag color="success">核心链路已覆盖</Tag>
+                  </p>
+                </>
+              ),
+            },
+            {
+              color: 'green',
+              dot: <WarningOutlined style={{ fontSize: 16 }} />,
+              children: (
+                <>
+                  <p><strong>Phase 3 - 风控预警</strong> ✅ 已完成</p>
+                  <p style={{ color: '#666', fontSize: 12 }}>
+                    客户健康度评分、风险信号检测、AI风险预警、催收升级
+                    <br />
+                    <Tag color="success">核心链路已覆盖</Tag>
+                  </p>
+                </>
+              ),
+            },
+            {
+              color: 'gray',
+              dot: <MobileOutlined style={{ fontSize: 16 }} />,
+              children: (
+                <>
+                  <p><strong>Phase 4 - 移动端专项</strong> ⏳ 待开发</p>
+                  <p style={{ color: '#666', fontSize: 12 }}>
+                    GPS签到、拜访拍照、语音转文字、离线模式、轨迹记录
+                    <br />
+                    <Tag color="default">规划中</Tag>
+                  </p>
+                </>
+              ),
+            },
+          ]}
+        />
       </Card>
 
       {/* Feature Highlights */}
@@ -485,7 +502,7 @@ export default function Progress() {
               <li>Ant Design + React Router</li>
               <li>Docker + Docker Compose</li>
               <li>pytest + vitest 测试覆盖</li>
-              <li>8/9 模块 · 243 tests (后端 237 / 前端 6)</li>
+              <li>{moduleStatusText} · {testStatusText}</li>
               <li>Materialized Path 分类树</li>
             </ul>
           </Card>
@@ -529,7 +546,7 @@ export default function Progress() {
       <div style={{ textAlign: 'center', marginTop: 48, padding: '24px 0', color: '#999' }}>
         <p>智能 CRM 管理系统 © 2025</p>
         <p style={{ fontSize: 12 }}>
-          已完成 8/9 模块 (89%) · 243 tests 全量通过 · 后端覆盖率 71% · 持续集成 · 持续交付
+          已完成 {moduleStatusText} ({overallProgress}%) · {totalPassed}/{totalTests} tests 全量通过 · 后端覆盖率 {testRunSummary.backend.coverage} · 持续集成 · 持续交付
         </p>
       </div>
     </div>
