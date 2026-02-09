@@ -2,6 +2,11 @@
 // SUBPLAN: WS11_INTEGRATION_FINAL
 import { test, expect, type APIRequestContext } from '@playwright/test';
 
+const apiBase = process.env.E2E_API_BASE || 'http://127.0.0.1:8000';
+const apiOrigin = new URL(apiBase).origin;
+
+test.use({ baseURL: apiOrigin });
+
 async function login(request: APIRequestContext, phone: string) {
   const send = await request.post('/api/v1/auth/login/sms/send', {
     data: { phone },

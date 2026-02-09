@@ -107,7 +107,7 @@ const moduleData: ModuleStatus[] = [
 ];
 
 const testRunSummary = {
-  lastRunAt: '2026-02-09 15:43',
+  lastRunAt: '2026-02-09 16:13',
   backend: {
     total: 245,
     passed: 245,
@@ -120,6 +120,12 @@ const testRunSummary = {
     passed: 6,
     failed: 0,
     duration: '0.97s',
+  },
+  frontendE2E: {
+    total: 6,
+    passed: 6,
+    failed: 0,
+    duration: '4.4s',
   },
   breakdown: {
     backendIntegration: 7,
@@ -169,10 +175,10 @@ const testAssetRows = [
     key: 'frontend-e2e',
     layer: '前端 E2E',
     scope: 'Playwright 场景',
-    total: 0,
-    passed: 0,
+    total: 6,
+    passed: 6,
     tool: 'playwright',
-    note: '规划中（目标：关键路径覆盖）',
+    note: '客户/报价/订单/财务/风控路径守门',
   },
 ];
 
@@ -225,8 +231,8 @@ export default function Progress() {
     moduleData.reduce((sum, m) => sum + m.progress, 0) / moduleData.length
   );
 
-  const totalTests = testRunSummary.backend.total + testRunSummary.frontend.total;
-  const totalPassed = testRunSummary.backend.passed + testRunSummary.frontend.passed;
+  const totalTests = testRunSummary.backend.total + testRunSummary.frontend.total + testRunSummary.frontendE2E.total;
+  const totalPassed = testRunSummary.backend.passed + testRunSummary.frontend.passed + testRunSummary.frontendE2E.passed;
   const passRate = totalTests > 0 ? Math.round((totalPassed / totalTests) * 100) : 0;
 
   const columns = [
@@ -376,7 +382,7 @@ export default function Progress() {
                 <li>后端覆盖率：{testRunSummary.backend.coverage}（全量测试）</li>
                 <li>后端集成：{testRunSummary.breakdown.backendIntegration} 条 · E2E：{testRunSummary.breakdown.backendE2E} 条</li>
                 <li>前端 Vitest：{testRunSummary.frontend.passed}/{testRunSummary.frontend.total} 通过 · {testRunSummary.frontend.duration}</li>
-                <li>前端 E2E：0 条（Playwright 规划中）</li>
+                <li>前端 E2E：{testRunSummary.frontendE2E.passed}/{testRunSummary.frontendE2E.total} 通过 · {testRunSummary.frontendE2E.duration}</li>
                 <li>最近一次全量运行：{testRunSummary.lastRunAt}</li>
               </ul>
             </Card>

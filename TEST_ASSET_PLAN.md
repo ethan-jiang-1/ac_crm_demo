@@ -10,7 +10,7 @@ Owner: Codex + Team
 - Backend coverage: 73% (full suite)
 - Integration tests: 7
 - Backend E2E: 3
-- Frontend E2E: 0
+- Frontend E2E: 6
 
 ## 1) Target Distribution (Next 2 Iterations)
 
@@ -99,12 +99,14 @@ Exit criteria:
 
 Goal: 4-6 Playwright tests for top user flows.
 
+Status: completed (2026-02-09)
+
 Targets:
-- D1: Login (or SKIP_AUTH) -> customers list renders
-- D2: Quotes list renders + view detail drawer
-- D3: Orders list renders + view detail drawer
-- D4: Finance dashboard renders with totals
-- D5: Risk page shows alerts
+- [x] D1: Login (or SKIP_AUTH) -> customers list renders
+- [x] D2: Quotes list renders + view detail drawer
+- [x] D3: Orders list renders + view detail drawer
+- [x] D4: Finance dashboard renders with totals
+- [x] D5: Risk page shows alerts
 
 Expected test count: +4 to +6
 
