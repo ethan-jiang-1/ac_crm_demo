@@ -3,7 +3,7 @@
 ## Progress Snapshot（唯一实时更新区）
 
 ### Current Status — Phase C completed
-Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 228/228 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 skipped (deferred to FINAL); WS11 INTEGRATION_FINAL completed (full regression + E2E, report `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`, coverage 65% < 70 target)
+Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 228/228 passed (2026-02-08); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 completed (integration tests + report `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`); WS11 INTEGRATION_FINAL completed (full regression + E2E, report `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`, coverage 65% < 70 target)
 Blocker: N/A; Next: Handoff / Ops (coverage uplift backlog)
 
 ## Inspection Summary
@@ -12,13 +12,13 @@ Blocker: N/A; Next: Handoff / Ops (coverage uplift backlog)
 - TODO/Triage: See Progress Notes
 - HITL: NONE
 
-### Drift Convergence (INTEGRATION_PHASE1) — Status: pending
-Evidence: TBD
+### Drift Convergence (INTEGRATION_PHASE1) — Status: completed ✅
+Evidence: `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`
 Summary:
   - Total: 0 drift items
   - Dependency: 0, Layout: 0, Decision: 0
   - Critical: 0 (HITL)
-Next: Execute INTEGRATION_PHASE1 after Phase A slices complete
+Next: Handoff / Ops + coverage uplift backlog
 
 ## Runtime Variables（Session 4 控制面板）
 > SSOT: `spec/verification/aictxt.md` (AICTXT-001) § Config Contract (Env Vars); Keys mirror Constraints 表（含 `NO_DEDICATED_PORTS`）。LOCKED: true
@@ -89,7 +89,7 @@ Policy Actions Table:
 | WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
 | WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ✅ | 无 | - | completed |
 | WS09_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ✅ | 无 | - | completed |
-| WS10_INTEGRATION_PHASE1 | N/A | N/A | N/A | ⚠️ | Phase A 完成但未执行集成检查 | 执行集成验证 | skipped |
+| WS10_INTEGRATION_PHASE1 | N/A | N/A | N/A | ✅ | 集成测试已补齐 (AUTH/CUST/PROD) | - | completed |
 | WS11_INTEGRATION_FINAL | N/A | N/A | N/A | ✅ | Coverage 65% (<70) | - | completed (tech debt) |
 
 ## Inspection Summary
@@ -269,12 +269,14 @@ Evidence:
   - Evidence: `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`
 Blocker: None; Next: WS09_MOBILE (VS-MOBILE-001)
 
-### WS10_INTEGRATION_PHASE1 — Status: skipped ⚠️
+### WS10_INTEGRATION_PHASE1 — Status: completed ✅
 Evidence:
-  - Phase A (WS00-WS03) 已完成, 但集成检查点被跳过
-  - 直接进入了 Phase B 功能开发
-  - 需要补做: 端到端验证 (登录→创建客户→查看产品)
-Blocker: None; Next: 已确认合并到 INTEGRATION_FINAL（HITL 2026-02-08）
+  - DRY Guard Delta: Keep=existing AUTH/CUST/PROD APIs + tests; Add=backend/app/integration/routes.py + backend/tests/integration/test_phase1.py; Remove=NONE
+  - Integration tests: `backend/venv/bin/python -m pytest backend/tests/integration -v` (1 passed)
+  - API contract checks (AUTH/CUST/PROD): `backend/venv/bin/python -m pytest backend/tests/test_auth.py backend/tests/test_customer_simple.py backend/tests/test_product.py -v` (40 passed)
+  - Report: `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`
+  - Note: Previously deferred; now executed and closed
+Blocker: None; Next: Handoff / Ops + coverage uplift backlog
 
 ### WS11_INTEGRATION_FINAL — Status: completed (tech debt) ✅
 Evidence:
@@ -283,6 +285,10 @@ Evidence:
   - Report: `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`
   - Coverage: 65% (<70 target) recorded as tech debt
 Blocker: None; Next: Handoff / Ops + coverage uplift backlog
+
+### Preflight (Session 4 Resume) — Status: PASS ✅
+Evidence: PF-0..PF-3 pass; git clean; 2026-02-09
+Blocker: None; Next: Proceed: ExecSpecSubPlan_10_INTEGRATION_PHASE1.md (Round 1)
 
 ## Progress Notes
 - 2026-02-06 — ExecSpec 编译启动 (Step 0-6 completed)（Evidence: Build_Exec_Spec_Plans.md）
@@ -301,3 +307,4 @@ Blocker: None; Next: Handoff / Ops + coverage uplift backlog
 - 2026-02-08 — WS04_QUOT 前端补齐：PDF导出/分享链接/版本对比UI + 公共分享页（待验证）
 - 2026-02-08 — WS04_QUOT 完结：PDF/分享/版本对比验证完毕；tests 17 passed；evidence report + sample PDF
 - 2026-02-08 — WS08_REPT 完结：AI 洞察 + 排行榜 + 雷达图 + tests 5 passed (Git: d77abbf)
+- 2026-02-09 — WS10_INTEGRATION_PHASE1 完结：集成测试 + API契约校验 (Report: `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`)

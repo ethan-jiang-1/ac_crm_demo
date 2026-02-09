@@ -13,7 +13,7 @@
 | WS07_FIN | completed (tech debt) | 前端已补 | 补前端测试 | Git: 0ceb9a5 | N/A | PS |
 | WS08_REPT | completed ✅ | Round 1-3 完成 | WS09_MOBILE | Git: c5d2830, 61f9b4b, d77abbf | N/A | PS |
 | WS09_MOBILE | completed ✅ | Round 1-3 完成 | WS10_INTEGRATION_FINAL | Git: 8999609 | N/A | PS |
-| WS10_INTEG1 | skipped | - | 补做或合并到 FINAL | Phase A 完成但未验证 | N/A | PS |
+| WS10_INTEG1 | completed ✅ | 集成测试完成 | Handoff + coverage uplift | Report: `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md` | N/A | PS |
 | WS11_INTEG_F | completed (tech debt) ✅ | Round 1-4 完成 | Handoff + Coverage uplift | Report: `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md` | Coverage 65% (<70) | PS |
 
 ## Snapshots (append-only; short)
@@ -37,3 +37,4 @@
 - 2026-02-08: WS09_MOBILE 完结 — 移动外勤功能 + tests (Git: 8999609; Report: `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`)
 - 2026-02-08: [START] WS11_INTEGRATION_FINAL — DRY Guard Delta: Keep=existing unit/api/integration tests | Add=backend e2e + frontend Playwright harness + full regression run
 - 2026-02-08: WS11_INTEGRATION_FINAL 完结 — Full regression + E2E (Report: `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`); Coverage 65% (<70) tracked as tech debt
+- 2026-02-09: WS10_INTEG1 完结 — 集成测试 + API契约校验 (Report: `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`)
