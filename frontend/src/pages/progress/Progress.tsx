@@ -107,13 +107,13 @@ const moduleData: ModuleStatus[] = [
 ];
 
 const testRunSummary = {
-  lastRunAt: '2026-02-09 14:57',
+  lastRunAt: '2026-02-09 15:30',
   backend: {
-    total: 237,
-    passed: 237,
+    total: 243,
+    passed: 243,
     failed: 0,
-    duration: '22.07s',
-    coverage: '71%',
+    duration: '23.63s',
+    coverage: '72%',
   },
   frontend: {
     total: 6,
@@ -122,7 +122,7 @@ const testRunSummary = {
     duration: '0.97s',
   },
   breakdown: {
-    backendIntegration: 1,
+    backendIntegration: 7,
     backendE2E: 1,
     backendUnit: 235,
   },
@@ -141,11 +141,11 @@ const testAssetRows = [
   {
     key: 'backend-integration',
     layer: '后端集成',
-    scope: 'Auth → Customer → Product',
-    total: 1,
-    passed: 1,
+    scope: 'Quote → Order → Receivable → Risk',
+    total: 7,
+    passed: 7,
     tool: 'pytest',
-    note: '跨模块真实数据库链路',
+    note: '故事线数据驱动的跨模块链路',
   },
   {
     key: 'backend-e2e',

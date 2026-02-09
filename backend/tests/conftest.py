@@ -8,7 +8,7 @@ import asyncio
 import os
 import pytest
 import pytest_asyncio
-from sqlalchemy import text
+from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # Ensure test DB URL is set before app imports
@@ -43,6 +43,73 @@ async def db_session():
             # Rollback any changes made during the test
             await session.rollback()
             await session.close()
+
+
+@pytest_asyncio.fixture
+async def seed_story_data():
+    """Load scenario-driven seed data for integration/E2E tests."""
+    from scripts.seed_enhanced import EnhancedDataSeeder
+
+    seeder = EnhancedDataSeeder()
+    try:
+        await seeder.seed()
+    finally:
+        await seeder.close()
+
+
+@pytest_asyncio.fixture
+async def story_data(db_session: AsyncSession, seed_story_data):
+    """Fetch deterministic story records after seed.
+
+    Returns a dict keyed by story code with model instances.
+    """
+    from app.models.customer.models import Customer
+    from app.models.quoting.models import Quote
+    from app.models.order.models import Order
+    from app.models.finance.models import CollectionTask
+    from app.models.risk.models import RiskAlert
+    from app.models.opportunity import Opportunity
+
+    story_codes = [
+        "flagship_renewal",
+        "expansion_quote_sent",
+        "negotiation_pending",
+        "overdue_collection",
+        "stagnant_quote",
+        "lost_competitor",
+        "strategic_upgrade",
+        "risk_overdue",
+        "pilot_following",
+    ]
+
+    async def _get_by_story(model, field, story: str):
+        pattern = f'%[STORY:{story}]%'
+        if model is Customer:
+            pattern = f'%\"story\":\"{story}\"%'
+        stmt = select(model).where(field.ilike(pattern))
+        if hasattr(model, "created_at"):
+            stmt = stmt.order_by(model.created_at.desc())
+        result = await db_session.execute(stmt)
+        return result.scalars().first()
+
+    data = {}
+    for story in story_codes:
+        customer = await _get_by_story(Customer, Customer.tags, story)
+        quote = await _get_by_story(Quote, Quote.description, story)
+        order = await _get_by_story(Order, Order.description, story)
+        opportunity = await _get_by_story(Opportunity, Opportunity.description, story)
+        task = await _get_by_story(CollectionTask, CollectionTask.notes, story)
+        alert = await _get_by_story(RiskAlert, RiskAlert.description, story)
+        data[story] = {
+            "customer": customer,
+            "quote": quote,
+            "order": order,
+            "opportunity": opportunity,
+            "collection_task": task,
+            "risk_alert": alert,
+        }
+
+    return data
 
 
 @pytest.fixture

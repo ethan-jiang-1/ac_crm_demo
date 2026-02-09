@@ -12,6 +12,7 @@ This script creates rich sample data for demonstrating all features:
 """
 
 import asyncio
+import json
 import os
 import sys
 import uuid
@@ -350,6 +351,8 @@ class EnhancedDataSeeder:
                 days_ago = 45
 
             team_id = "team-001" if idx % 2 == 0 else "team-002"
+            story = data.get("story", "filler")
+            tags = json.dumps({"story": story, "seed": "enhanced"}, separators=(",", ":"))
             customer = Customer(
                 id=str(uuid.uuid4()),
                 name=data["name"],
@@ -363,6 +366,7 @@ class EnhancedDataSeeder:
                 tier=data["tier"],
                 score=data["score"],
                 source=data["source"],
+                tags=tags,
                 owner_id=data["sales_id"],
                 team_id=team_id,
                 last_contact_at=datetime.utcnow() - timedelta(days=days_ago),
@@ -584,6 +588,7 @@ class EnhancedDataSeeder:
             tax_amount = round(subtotal * tax_rate / 100, 2)
             total_amount = round(subtotal + tax_amount, 2)
 
+            story = customer.get("story", "filler")
             quote = Quote(
                 id=str(uuid.uuid4()),
                 quote_number=f"QT-202502-{quote_seq:04d}",
@@ -596,7 +601,7 @@ class EnhancedDataSeeder:
                 sales_name=sales_name_map.get(customer["sales_id"]),
                 template_id=templates_by_code.get(template_code) if templates_by_code else None,
                 title=title,
-                description="按客户需求组合的解决方案报价",
+                description=f"[STORY:{story}] 按客户需求组合的解决方案报价",
                 status=status,
                 subtotal=round(subtotal, 2),
                 tax_rate=tax_rate,
@@ -739,6 +744,7 @@ class EnhancedDataSeeder:
                 "days_ago": plan["days_ago"],
                 "quote_id": quote["id"],
                 "product_codes": quote.get("product_codes", []),
+                "story": quote.get("story", "filler"),
             })
 
         # Add extra operational orders for filler customers
@@ -759,6 +765,7 @@ class EnhancedDataSeeder:
                 "days_ago": 10 + idx * 3,
                 "quote_id": None,
                 "product_codes": ["CRM-STD-001", "SVC-IMP-001"],
+                "story": customer.get("story", "filler"),
             })
 
         for idx, data in enumerate(orders_payload):
@@ -779,6 +786,7 @@ class EnhancedDataSeeder:
                 sales_name=sales_name_map.get(customer["sales_id"]),
                 quote_id=data["quote_id"],
                 title=f"{customer['name']} 采购订单",
+                description=f"[STORY:{data.get('story','filler')}] 订单来源于报价/合同流程",
                 status=data["status"],
                 subtotal=total,
                 total_amount=total,
@@ -981,6 +989,7 @@ class EnhancedDataSeeder:
                 last_follow_up_at = now - timedelta(days=4)
                 next_follow_up_at = now + timedelta(days=6)
 
+            story = customer.get("story", "filler")
             opp = Opportunity(
                 id=str(uuid.uuid4()),
                 opportunity_number=f"OPP-202502-{seq:04d}",
@@ -992,7 +1001,7 @@ class EnhancedDataSeeder:
                 owner_name=owner_name,
                 team_id=customer.get("team_id") or "team-001",
                 title=f"{customer['name']} 数字化升级商机",
-                description="客户希望提升销售与运营效率",
+                description=f"[STORY:{story}] 客户希望提升销售与运营效率",
                 requirements="需要CRM集成与流程自动化支持",
                 source="推荐" if seq % 2 == 0 else "官网",
                 stage=stage,
@@ -1036,7 +1045,7 @@ class EnhancedDataSeeder:
                 owner_name=next((u["name"] for u in self.sales_users if u["id"] == customer["sales_id"]), "销售"),
                 team_id=customer.get("team_id") or "team-001",
                 title=f"{customer['name']} 试点商机",
-                description="需求评估阶段",
+                description=f"[STORY:{customer.get('story','filler')}] 需求评估阶段",
                 requirements="基础CRM与移动端支持",
                 source="展会",
                 stage=stage,
@@ -1064,6 +1073,9 @@ class EnhancedDataSeeder:
     async def _seed_collection_tasks(self, session: AsyncSession):
         """Seed collection tasks for overdue payments."""
         print("💰 Seeding collection tasks...")
+        story_by_customer = {
+            c["id"]: c.get("story", "filler") for c in self.customer_records
+        }
         
         # Get orders with pending/overdue payments
         result = await session.execute(
@@ -1081,6 +1093,7 @@ class EnhancedDataSeeder:
                 else CollectionPriority.MEDIUM.value
             )
             status = CollectionStatus.PENDING.value if idx % 3 == 0 else CollectionStatus.IN_PROGRESS.value
+            story = story_by_customer.get(order.customer_id, "filler")
             task = CollectionTask(
                 id=str(uuid.uuid4()),
                 order_id=order.id,
@@ -1093,7 +1106,7 @@ class EnhancedDataSeeder:
                 due_date=datetime.utcnow() + timedelta(days=30 - (idx % 5) * 3),
                 next_follow_up_date=datetime.utcnow() + timedelta(days=5 + idx % 4),
                 follow_up_count=idx % 3,
-                notes="系统自动生成的催收任务",
+                notes=f"[STORY:{story}] 系统自动生成的催收任务",
                 created_at=datetime.utcnow() - timedelta(days=idx * 4),
             )
             session.add(task)
@@ -1215,7 +1228,7 @@ class EnhancedDataSeeder:
                 alert_level=level,
                 signal_type=alert_type,
                 title=f"{customer['name']}{title}",
-                description=f"系统检测到{customer['name']}存在{title}，建议及时跟进处理。",
+                description=f"[STORY:{story}] 系统检测到{customer['name']}存在{title}，建议及时跟进处理。",
                 suggested_action="联系客户了解具体情况，制定解决方案。",
                 status=AlertStatus.ACTIVE.value,
                 assigned_to=customer["sales_id"],
@@ -1231,9 +1244,11 @@ class EnhancedDataSeeder:
             )
         )
         risky_orders = result.scalars().all()
+        story_by_customer = {c["id"]: c.get("story", "filler") for c in self.customer_records}
         for idx, order in enumerate(risky_orders[:8]):
             level = AlertLevel.HIGH.value if order.payment_status == PaymentStatus.OVERDUE.value else AlertLevel.MEDIUM.value
             title = f"{order.customer_name or '客户'}账款异常"
+            story = story_by_customer.get(order.customer_id, "filler")
             alert = RiskAlert(
                 id=str(uuid.uuid4()),
                 customer_id=order.customer_id,
@@ -1241,7 +1256,7 @@ class EnhancedDataSeeder:
                 alert_level=level,
                 signal_type="overdue_payment" if order.payment_status == PaymentStatus.OVERDUE.value else "payment_pending",
                 title=title,
-                description="系统检测到账款风险，请尽快跟进。",
+                description=f"[STORY:{story}] 系统检测到账款风险，请尽快跟进。",
                 suggested_action="联系客户确认回款计划。",
                 status=AlertStatus.ACTIVE.value,
                 assigned_to=order.sales_id,
