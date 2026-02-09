@@ -194,6 +194,61 @@ export interface PaymentPlanComparison {
   period?: string;
 }
 
+export type HealthLevel = 'healthy' | 'attention' | 'risk' | 'high_risk';
+
+export interface RiskHealthScore {
+  id: string;
+  customer_id: string;
+  overall_score?: number;
+  payment_score?: number;
+  interaction_score?: number;
+  growth_score?: number;
+  satisfaction_score?: number;
+  health_level?: HealthLevel;
+  risk_factors?: string[];
+  positive_factors?: string[];
+  score_change?: number;
+  calculated_at?: string;
+}
+
+export interface RiskHealthSummary {
+  distribution?: Record<string, number>;
+  average_score?: number;
+  total_scored?: number;
+  as_of?: string;
+}
+
+export type RiskAlertLevel = 'low' | 'medium' | 'high';
+export type RiskAlertStatus = 'active' | 'acknowledged' | 'resolved' | 'ignored';
+
+export interface RiskAlert {
+  id: string;
+  customer_id: string;
+  alert_type?: string;
+  alert_level?: RiskAlertLevel;
+  signal_type?: string;
+  title?: string;
+  description?: string;
+  suggested_action?: string;
+  status?: RiskAlertStatus;
+  assigned_to?: string;
+  created_at?: string;
+}
+
+export interface RiskAlertDashboard {
+  by_status?: Record<string, number>;
+  by_level?: Record<string, number>;
+  recent_24h?: number;
+  as_of?: string;
+}
+
+export interface RiskDetectionResult {
+  overdue_alerts?: number;
+  inactivity_alerts?: number;
+  total_created?: number;
+  run_at?: string;
+}
+
 export type QuoteStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'sent' | 'accepted' | 'declined' | 'expired' | 'converted';
 
 export interface QuoteItem {

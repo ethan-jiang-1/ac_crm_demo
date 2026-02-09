@@ -14,6 +14,11 @@ import type {
   ProductCategory,
   Quote,
   ReceivableAgingResponse,
+  RiskAlert,
+  RiskAlertDashboard,
+  RiskDetectionResult,
+  RiskHealthScore,
+  RiskHealthSummary,
 } from '../types/models';
 
 const getApiBase = () =>
@@ -240,17 +245,17 @@ export const analyticsApi = {
 
 // Risk API
 export const riskApi = {
-  getHealthScore: (customerId: string) => api.get(`/risk/health-scores/${customerId}`),
-  recalculate: (customerId: string) => api.post(`/risk/health-scores/${customerId}/recalculate`),
-  getHealthSummary: () => api.get('/risk/health-scores'),
-  getAtRisk: (params?: any) => api.get('/risk/health-scores/at-risk', { params }),
-  getAlerts: (params?: any) => api.get('/risk/alerts', { params }),
-  getAlert: (id: string) => api.get(`/risk/alerts/${id}`),
-  createAlert: (data: any) => api.post('/risk/alerts', data),
-  acknowledgeAlert: (id: string) => api.post(`/risk/alerts/${id}/acknowledge`),
-  resolveAlert: (id: string, data?: any) => api.post(`/risk/alerts/${id}/resolve`, data),
-  runDetection: () => api.post('/risk/alerts/run-detection'),
-  getAlertDashboard: () => api.get('/risk/alerts/dashboard'),
+  getHealthScore: (customerId: string) => api.get<RiskHealthScore>(`/risk/health-scores/${customerId}`),
+  recalculate: (customerId: string) => api.post<RiskHealthScore>(`/risk/health-scores/${customerId}/recalculate`),
+  getHealthSummary: () => api.get<RiskHealthSummary>('/risk/health-scores'),
+  getAtRisk: (params?: ListParams) => api.get<RiskHealthScore[]>('/risk/health-scores/at-risk', { params }),
+  getAlerts: (params?: ListParams) => api.get<RiskAlert[]>('/risk/alerts', { params }),
+  getAlert: (id: string) => api.get<RiskAlert>(`/risk/alerts/${id}`),
+  createAlert: (data: Partial<RiskAlert>) => api.post<RiskAlert>('/risk/alerts', data),
+  acknowledgeAlert: (id: string) => api.post<RiskAlert>(`/risk/alerts/${id}/acknowledge`),
+  resolveAlert: (id: string, data?: any) => api.post<RiskAlert>(`/risk/alerts/${id}/resolve`, data),
+  runDetection: () => api.post<RiskDetectionResult>('/risk/alerts/run-detection'),
+  getAlertDashboard: () => api.get<RiskAlertDashboard>('/risk/alerts/dashboard'),
 };
 
 // Finance API

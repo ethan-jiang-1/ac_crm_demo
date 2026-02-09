@@ -101,6 +101,26 @@ export const COLLECTION_PRIORITY = {
   critical: { label: '紧急', color: 'red' },
 } as const;
 
+export const RISK_ALERT_LEVEL = {
+  low: { label: '低', color: 'blue' },
+  medium: { label: '中', color: 'orange' },
+  high: { label: '高', color: 'red' },
+} as const;
+
+export const RISK_ALERT_STATUS = {
+  active: { label: '活跃', color: 'red' },
+  acknowledged: { label: '已确认', color: 'orange' },
+  resolved: { label: '已解决', color: 'green' },
+  ignored: { label: '已忽略', color: 'default' },
+} as const;
+
+export const HEALTH_LEVEL = {
+  healthy: { label: '健康', color: '#52c41a' },
+  attention: { label: '关注', color: '#faad14' },
+  risk: { label: '风险', color: '#ff7a45' },
+  high_risk: { label: '高风险', color: '#ff4d4f' },
+} as const;
+
 export function statusTag<T extends string>(
   map: Record<T, { label: string; color: string }>,
   value: T

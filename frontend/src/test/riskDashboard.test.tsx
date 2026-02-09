@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactElement } from 'react'
 import RiskDashboard from '../pages/risk/RiskDashboard'
 
 // TRACE: WS05-RISK-TEST
@@ -20,6 +22,17 @@ vi.mock('../services/api', () => ({
 }))
 
 describe('RiskDashboard', () => {
+  const renderWithClient = (ui: ReactElement) => {
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+      },
+    })
+    return render(
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    )
+  }
+
   beforeEach(() => {
     vi.clearAllMocks()
     mockRiskApi.getHealthSummary.mockResolvedValue({
@@ -70,7 +83,7 @@ describe('RiskDashboard', () => {
   })
 
   it('renders KPIs and table rows from API data', async () => {
-    render(<RiskDashboard />)
+    renderWithClient(<RiskDashboard />)
 
     expect(await screen.findByText('Overdue payment')).toBeInTheDocument()
     expect(screen.getByText('C-100')).toBeInTheDocument()
