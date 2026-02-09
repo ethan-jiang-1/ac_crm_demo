@@ -84,6 +84,23 @@ export const OPPORTUNITY_STAGE = {
   lost: { label: '丢单', color: 'red' },
 } as const;
 
+export const COLLECTION_TASK_STATUS = {
+  pending: { label: '待处理', color: 'default' },
+  in_progress: { label: '进行中', color: 'processing' },
+  promised: { label: '已承诺', color: 'blue' },
+  disputed: { label: '有争议', color: 'orange' },
+  refused: { label: '已拒绝', color: 'red' },
+  completed: { label: '已完成', color: 'green' },
+  escalated: { label: '已升级', color: 'volcano' },
+} as const;
+
+export const COLLECTION_PRIORITY = {
+  low: { label: '低', color: 'default' },
+  medium: { label: '中', color: 'blue' },
+  high: { label: '高', color: 'orange' },
+  critical: { label: '紧急', color: 'red' },
+} as const;
+
 export function statusTag<T extends string>(
   map: Record<T, { label: string; color: string }>,
   value: T

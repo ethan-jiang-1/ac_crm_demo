@@ -134,6 +134,66 @@ export interface Opportunity {
   updated_by?: string;
 }
 
+export type CollectionTaskStatus = 'pending' | 'in_progress' | 'promised' | 'disputed' | 'refused' | 'completed' | 'escalated';
+export type CollectionPriority = 'low' | 'medium' | 'high' | 'critical';
+
+export interface CollectionTask {
+  id: string;
+  order_id?: string;
+  customer_id?: string;
+  customer_name?: string;
+  assigned_to?: string;
+  assigned_to_name?: string;
+  amount?: number;
+  amount_due?: number;
+  amount_collected?: number;
+  status?: CollectionTaskStatus;
+  priority?: CollectionPriority;
+  due_date?: string;
+  promised_date?: string;
+  next_follow_up_date?: string;
+  follow_up_count?: number;
+  notes?: string;
+  created_at?: string;
+}
+
+export interface ReceivableAgingBucket {
+  bucket?: string;
+  label?: string;
+  amount?: number;
+  count?: number;
+  range?: string;
+}
+
+export interface ReceivableAgingResponse {
+  summary?: Record<string, any>;
+  aging_buckets?: Record<string, number>;
+  aging_percentages?: Record<string, number>;
+  total_receivable?: number;
+  overdue_amount?: number;
+  buckets?: ReceivableAgingBucket[];
+}
+
+export interface CollectionDashboard {
+  total_tasks?: number;
+  overdue_tasks?: number;
+  total_due?: number;
+  total_collected?: number;
+  collection_rate?: number;
+  pending_reminders?: number;
+  by_status?: Record<string, number>;
+  task_summary?: Record<string, number>;
+  as_of?: string;
+}
+
+export interface PaymentPlanComparison {
+  planned_amount?: number;
+  actual_amount?: number;
+  collection_rate?: number;
+  rate?: number;
+  period?: string;
+}
+
 export type QuoteStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'sent' | 'accepted' | 'declined' | 'expired' | 'converted';
 
 export interface QuoteItem {

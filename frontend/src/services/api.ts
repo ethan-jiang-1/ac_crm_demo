@@ -1,6 +1,20 @@
 import axios from 'axios';
 import { diagnostic } from './diagnostic';
-import type { ApiResponse, Customer, ListParams, Opportunity, Order, PaginatedResponse, Product, ProductCategory, Quote } from '../types/models';
+import type {
+  ApiResponse,
+  CollectionDashboard,
+  CollectionTask,
+  Customer,
+  ListParams,
+  Opportunity,
+  Order,
+  PaginatedResponse,
+  PaymentPlanComparison,
+  Product,
+  ProductCategory,
+  Quote,
+  ReceivableAgingResponse,
+} from '../types/models';
 
 const getApiBase = () =>
   localStorage.getItem('apiBaseOverride')
@@ -241,16 +255,16 @@ export const riskApi = {
 
 // Finance API
 export const financeApi = {
-  getReceivablesAging: () => api.get('/finance/receivables/aging'),
+  getReceivablesAging: () => api.get<ReceivableAgingResponse>('/finance/receivables/aging'),
   getReceivablesByCustomer: (params?: any) => api.get('/finance/receivables/by-customer', { params }),
   getReceivablesBySales: (params?: any) => api.get('/finance/receivables/by-sales', { params }),
-  getPlanVsActual: (params?: any) => api.get('/finance/receivables/plan-vs-actual', { params }),
+  getPlanVsActual: (params?: any) => api.get<PaymentPlanComparison>('/finance/receivables/plan-vs-actual', { params }),
   getForecast: (params?: any) => api.get('/finance/receivables/forecast', { params }),
-  getCollectionTasks: (params?: any) => api.get('/finance/collection-tasks', { params }),
+  getCollectionTasks: (params?: any) => api.get<CollectionTask[]>('/finance/collection-tasks', { params }),
   createCollectionTask: (data: any) => api.post('/finance/collection-tasks', data),
   updateCollectionTask: (id: string, data: any) => api.patch(`/finance/collection-tasks/${id}`, data),
   processReminders: () => api.post('/finance/collection-tasks/process-reminders'),
-  getCollectionDashboard: () => api.get('/finance/collection-tasks/dashboard'),
+  getCollectionDashboard: () => api.get<CollectionDashboard>('/finance/collection-tasks/dashboard'),
   getReminders: (params?: any) => api.get('/finance/reminders', { params }),
   markReminderRead: (id: string) => api.post(`/finance/reminders/${id}/read`),
 };

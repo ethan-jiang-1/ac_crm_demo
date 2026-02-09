@@ -1,87 +1,137 @@
-import { useState, useEffect } from 'react';
-import { Card, Table, Tag, Button, Row, Col, Statistic, message, Spin } from 'antd';
+import { useMemo } from 'react';
+import { Card, Table, Tag, Button, Row, Col, Statistic, Spin } from 'antd';
 import { DollarOutlined, ReloadOutlined } from '@ant-design/icons';
-import { financeApi } from '../../services/api';
+import { useQuery } from '@tanstack/react-query';
+import { financeApi } from '@/services/api';
+import { EmptyState, ErrorAlert } from '@/components/PageStatus';
+import { COLLECTION_PRIORITY, COLLECTION_TASK_STATUS, statusTag } from '@/types/constants';
+import type { CollectionDashboard, CollectionTask, PaymentPlanComparison, ReceivableAgingResponse } from '@/types/models';
 
-const taskStatusLabels: Record<string, string> = {
-  pending: '待处理', in_progress: '进行中', promised: '已承诺',
-  disputed: '有争议', refused: '已拒绝', completed: '已完成', escalated: '已升级',
-};
-const taskStatusColors: Record<string, string> = {
-  pending: 'default', in_progress: 'processing', promised: 'blue',
-  disputed: 'orange', refused: 'red', completed: 'green', escalated: 'volcano',
-};
-const priorityColors: Record<string, string> = {
-  low: 'default', medium: 'blue', high: 'orange', urgent: 'red',
-};
+// TRACE: FE-MODERN-001
+
+const unwrap = <T,>(payload: any): T => payload?.data?.data ?? payload?.data ?? payload;
 
 export default function FinanceDashboard() {
-  const [loading, setLoading] = useState(false);
-  const [aging, setAging] = useState<any>(null);
-  const [tasks, setTasks] = useState<any[]>([]);
-  const [collDash, setCollDash] = useState<any>(null);
-  const [planVsActual, setPlanVsActual] = useState<any>(null);
+  const agingQuery = useQuery({
+    queryKey: ['finance-aging'],
+    queryFn: () => financeApi.getReceivablesAging().then(unwrap<ReceivableAgingResponse>),
+  });
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [agingRes, tasksRes, dashRes, pvaRes] = await Promise.allSettled([
-        financeApi.getReceivablesAging(),
-        financeApi.getCollectionTasks({ limit: 20 }),
-        financeApi.getCollectionDashboard(),
-        financeApi.getPlanVsActual(),
-      ]);
-      if (agingRes.status === 'fulfilled') setAging(agingRes.value.data);
-      if (tasksRes.status === 'fulfilled') setTasks(tasksRes.value.data?.items || tasksRes.value.data || []);
-      if (dashRes.status === 'fulfilled') setCollDash(dashRes.value.data);
-      if (pvaRes.status === 'fulfilled') setPlanVsActual(pvaRes.value.data);
-    } catch (err) {
-      message.error('加载财务数据失败');
-    } finally {
-      setLoading(false);
-    }
+  const tasksQuery = useQuery({
+    queryKey: ['finance-collection-tasks'],
+    queryFn: () => financeApi.getCollectionTasks({ limit: 20 }).then(unwrap<CollectionTask[] | { items: CollectionTask[] }>),
+  });
+
+  const dashboardQuery = useQuery({
+    queryKey: ['finance-collection-dashboard'],
+    queryFn: () => financeApi.getCollectionDashboard().then(unwrap<CollectionDashboard>),
+  });
+
+  const planQuery = useQuery({
+    queryKey: ['finance-plan-vs-actual'],
+    queryFn: () => financeApi.getPlanVsActual().then(unwrap<PaymentPlanComparison>),
+  });
+
+  const isLoading = [agingQuery, tasksQuery, dashboardQuery, planQuery].some((q) => q.isLoading);
+  const isFetching = [agingQuery, tasksQuery, dashboardQuery, planQuery].some((q) => q.isFetching);
+  const error = agingQuery.error || tasksQuery.error || dashboardQuery.error || planQuery.error;
+  const errorMessage = error
+    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载财务数据失败'
+    : '';
+
+  const handleRefresh = async () => {
+    await Promise.all([
+      agingQuery.refetch(),
+      tasksQuery.refetch(),
+      dashboardQuery.refetch(),
+      planQuery.refetch(),
+    ]);
   };
 
-  useEffect(() => { loadData(); }, []);
+  const aging = agingQuery.data;
+  const tasksPayload = tasksQuery.data;
+  const tasks = useMemo(() => {
+    if (!tasksPayload) return [] as CollectionTask[];
+    if (Array.isArray(tasksPayload)) return tasksPayload as CollectionTask[];
+    if (Array.isArray(tasksPayload.items)) return tasksPayload.items as CollectionTask[];
+    return [] as CollectionTask[];
+  }, [tasksPayload]);
 
-  const taskColumns = [
-    { title: '客户', dataIndex: 'customer_name', key: 'customer', ellipsis: true,
-      render: (v: string) => v || '-' },
-    { title: '金额', dataIndex: 'amount', key: 'amount',
-      render: (v: number) => v ? `¥${v.toLocaleString()}` : '-' },
-    { title: '优先级', dataIndex: 'priority', key: 'priority',
-      render: (v: string) => <Tag color={priorityColors[v]}>{v === 'urgent' ? '紧急' : v === 'high' ? '高' : v === 'medium' ? '中' : '低'}</Tag> },
-    { title: '状态', dataIndex: 'status', key: 'status',
-      render: (v: string) => <Tag color={taskStatusColors[v]}>{taskStatusLabels[v] || v}</Tag> },
-    { title: '到期日', dataIndex: 'due_date', key: 'due',
-      render: (v: string) => v ? new Date(v).toLocaleDateString('zh-CN') : '-' },
-    { title: '负责人', dataIndex: 'assigned_to_name', key: 'assigned',
-      render: (v: string) => v || '-' },
-  ];
+  const collDash = dashboardQuery.data;
+  const planVsActual = planQuery.data;
 
   const agingBuckets = aging?.buckets || aging?.aging_buckets || [];
-  const totalReceivable = aging?.total_receivable || aging?.total || 0;
-  const overdueAmount = aging?.overdue_amount || aging?.total_overdue || 0;
-  const taskCount = collDash?.total_tasks || collDash?.by_status?.pending || 0;
+  const totalReceivable = aging?.total_receivable ?? aging?.summary?.total_outstanding ?? 0;
+  const overdueAmount = aging?.overdue_amount ?? aging?.summary?.total_overdue ?? 0;
+  const taskCount = collDash?.total_tasks ?? tasks.length;
+  const collectionRate = planVsActual?.collection_rate ?? planVsActual?.rate ?? collDash?.collection_rate ?? 0;
+
+  const taskColumns = [
+    {
+      title: '客户',
+      dataIndex: 'customer_name',
+      key: 'customer',
+      ellipsis: true,
+      render: (v: string) => v || '-',
+    },
+    {
+      title: '金额',
+      dataIndex: 'amount',
+      key: 'amount',
+      render: (v: number) => v ? `¥${v.toLocaleString()}` : '-',
+    },
+    {
+      title: '优先级',
+      dataIndex: 'priority',
+      key: 'priority',
+      render: (v: string) => {
+        const meta = statusTag(COLLECTION_PRIORITY, v as keyof typeof COLLECTION_PRIORITY);
+        return <Tag color={meta.color}>{meta.label}</Tag>;
+      },
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      render: (v: string) => {
+        const meta = statusTag(COLLECTION_TASK_STATUS, v as keyof typeof COLLECTION_TASK_STATUS);
+        return <Tag color={meta.color}>{meta.label}</Tag>;
+      },
+    },
+    {
+      title: '到期日',
+      dataIndex: 'due_date',
+      key: 'due',
+      render: (v: string) => v ? new Date(v).toLocaleDateString('zh-CN') : '-',
+    },
+    {
+      title: '负责人',
+      dataIndex: 'assigned_to_name',
+      key: 'assigned',
+      render: (v: string) => v || '-',
+    },
+  ];
 
   return (
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ margin: 0 }}>财务应收</h1>
-        <Button icon={<ReloadOutlined />} onClick={loadData}>刷新</Button>
+        <Button icon={<ReloadOutlined />} loading={isFetching} onClick={handleRefresh}>刷新</Button>
       </div>
 
-      <Spin spinning={loading}>
-        {/* KPI Cards */}
+      {errorMessage && (
+        <ErrorAlert message={errorMessage} onRetry={handleRefresh} />
+      )}
+
+      <Spin spinning={isLoading}>
         <Row gutter={16} style={{ marginBottom: 24 }}>
           <Col span={6}><Card><Statistic title="应收总额" value={totalReceivable} prefix="¥" precision={2} /></Card></Col>
           <Col span={6}><Card><Statistic title="逾期金额" value={overdueAmount} prefix="¥" precision={2} valueStyle={{ color: overdueAmount > 0 ? '#ff4d4f' : '#52c41a' }} /></Card></Col>
           <Col span={6}><Card><Statistic title="催收任务" value={taskCount} suffix="项" /></Card></Col>
-          <Col span={6}><Card><Statistic title="回款率" value={planVsActual?.collection_rate || planVsActual?.rate || '-'} suffix="%" /></Card></Col>
+          <Col span={6}><Card><Statistic title="回款率" value={collectionRate || 0} suffix="%" /></Card></Col>
         </Row>
 
-        {/* Aging Buckets */}
-        {agingBuckets.length > 0 && (
+        {Array.isArray(agingBuckets) && agingBuckets.length > 0 && (
           <Card title="账龄分析" size="small" style={{ marginBottom: 24 }}>
             <Row gutter={16}>
               {agingBuckets.map((b: any, i: number) => (
@@ -99,9 +149,15 @@ export default function FinanceDashboard() {
           </Card>
         )}
 
-        {/* Collection Tasks */}
         <Card title="催收任务" size="small" extra={<DollarOutlined />}>
-          <Table dataSource={tasks} columns={taskColumns} rowKey="id" size="small" pagination={{ pageSize: 10 }} />
+          <Table
+            dataSource={tasks}
+            columns={taskColumns}
+            rowKey="id"
+            size="small"
+            pagination={{ pageSize: 10 }}
+            locale={{ emptyText: <EmptyState description="暂无催收任务" /> }}
+          />
         </Card>
       </Spin>
     </div>
