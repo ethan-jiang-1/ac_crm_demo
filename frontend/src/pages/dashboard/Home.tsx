@@ -5,7 +5,6 @@ import {
   ShoppingOutlined,
   FileTextOutlined,
   DollarOutlined,
-  BarChartOutlined,
 } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { customerApi, productApi, orderApi } from '../../services/api';

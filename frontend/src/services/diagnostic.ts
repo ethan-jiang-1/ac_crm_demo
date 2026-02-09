@@ -408,7 +408,8 @@ export async function apiRequest(
   options: RequestInit = {}
 ): Promise<Response> {
   const method = options.method || 'GET';
-  const fullUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
+  const base = localStorage.getItem('apiBaseOverride') || import.meta.env.VITE_API_BASE || '/api/v1';
+  const fullUrl = url.startsWith('http') ? url : `${base}${url}`;
   
   // Log request
   const requestId = diagnostic.logRequest(
