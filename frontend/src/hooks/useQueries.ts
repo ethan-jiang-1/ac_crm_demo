@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query';
-import { customerApi, orderApi, quoteApi } from '@/services/api';
-import type { ApiResponse, Customer, ListParams, Order, PaginatedResponse, Quote } from '@/types/models';
+import { customerApi, orderApi, productApi, quoteApi } from '@/services/api';
+import type { ApiResponse, Customer, ListParams, Order, PaginatedResponse, Product, ProductCategory, Quote } from '@/types/models';
 
 type QueryOptions<T> = Omit<UseQueryOptions<T, unknown, T, QueryKey>, 'queryKey' | 'queryFn'>;
 
@@ -109,5 +109,34 @@ export function useCreateOrder() {
   return useMutation({
     mutationFn: (data: Partial<Order>) => orderApi.create(data).then(r => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['orders'] }),
+  });
+}
+
+export function useProducts(params?: ListParams, options?: QueryOptions<PaginatedResponse<Product>>) {
+  return useQuery({
+    queryKey: ['products', ...buildListKey(params)],
+    queryFn: () => productApi.list(params).then(r => r.data as PaginatedResponse<Product>),
+    ...options,
+  });
+}
+
+export function useProductCategories(options?: QueryOptions<ProductCategory[]>) {
+  return useQuery({
+    queryKey: ['product-categories'],
+    queryFn: () => productApi.getCategories().then(r => {
+      const payload = r.data as ApiResponse<ProductCategory[]> | ProductCategory[];
+      if (Array.isArray(payload)) return payload;
+      return payload.data || [];
+    }),
+    ...options,
+  });
+}
+
+export function useUpdateProductStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      productApi.updateStatus(id, status).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['products'] }),
   });
 }

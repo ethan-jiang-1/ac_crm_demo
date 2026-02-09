@@ -1,76 +1,72 @@
-import { useState, useEffect } from 'react';
-import { Card, Table, Tag, Button, Badge, Statistic, Row, Col } from 'antd';
-import { 
-  CheckCircleOutlined, 
+import { useMemo } from 'react';
+import { Badge, Button, Card, Table, Tag, message } from 'antd';
+import {
+  AppstoreOutlined,
+  CheckCircleOutlined,
   StopOutlined,
   TagOutlined,
-  AppstoreOutlined
 } from '@ant-design/icons';
-import { productApi } from '../../services/api';
+import StatsRow from '@/components/StatsRow';
+import { EmptyState, ErrorAlert } from '@/components/PageStatus';
+import { usePagination } from '@/hooks/usePagination';
+import { useProductCategories, useProducts, useUpdateProductStatus } from '@/hooks/useQueries';
+import {
+  PRICING_MODEL_LABELS,
+  PRODUCT_STATUS,
+  PRODUCT_TYPE_ICONS,
+  PRODUCT_TYPE_LABELS,
+  statusTag,
+} from '@/types/constants';
+import type { Product, ProductStatus } from '@/types/models';
 
-
-
-const statusLabels: Record<string, string> = {
-  active: '上架',
-  inactive: '下架',
-  draft: '草稿',
-};
-
-const typeIcons: Record<string, string> = {
-  software: '💻',
-  hardware: '🔧',
-  service: '📋',
-};
+// TRACE: FE-MODERN-001
 
 export default function ProductList() {
-  const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [stats, setStats] = useState({ total: 0, active: 0, inactive: 0 });
+  const { page, pageSize, apiParams, onChange } = usePagination(10);
+  const { data, isLoading, error, refetch } = useProducts(apiParams);
+  const { data: categories = [] } = useProductCategories();
+  const updateStatus = useUpdateProductStatus();
 
-  const loadProducts = async () => {
-    setLoading(true);
+  const products = data?.items ?? [];
+  const total = data?.total ?? products.length;
+
+  const stats = useMemo(() => {
+    const activeCount = products.filter((p) => p.status === 'active').length;
+    const inactiveCount = products.filter((p) => p.status === 'inactive').length;
+    return {
+      total: products.length,
+      active: activeCount,
+      inactive: inactiveCount,
+      categories: categories.length,
+    };
+  }, [products, categories]);
+
+  const errorMessage = error
+    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载失败'
+    : '';
+
+  const handleToggleStatus = async (record: Product) => {
+    if (!record?.id) return;
+    const nextStatus: ProductStatus = record.status === 'active' ? 'inactive' : 'active';
     try {
-      const res = await productApi.list();
-      const items = res.data.items || [];
-      setProducts(items);
-      setStats({
-        total: items.length,
-        active: items.filter((p: any) => p.status === 'active').length,
-        inactive: items.filter((p: any) => p.status === 'inactive').length,
-      });
-    } catch (err) {
-      console.error('加载产品失败', err);
-    } finally {
-      setLoading(false);
+      await updateStatus.mutateAsync({ id: record.id, status: nextStatus });
+      message.success(nextStatus === 'active' ? '产品已上架' : '产品已下架');
+    } catch (err: any) {
+      message.error(err?.response?.data?.detail || err?.message || '状态更新失败');
     }
   };
-
-  const loadCategories = async () => {
-    try {
-      const res = await productApi.getCategories();
-      setCategories(res.data.data || []);
-    } catch (err) {
-      console.error('加载分类失败', err);
-    }
-  };
-
-  useEffect(() => {
-    loadProducts();
-    loadCategories();
-  }, []);
 
   const columns = [
     {
       title: '产品',
       dataIndex: 'name',
       key: 'name',
-      render: (name: string, record: any) => (
+      render: (name: string, record: Product) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 24 }}>{typeIcons[record.product_type] || '📦'}</span>
+          <span style={{ fontSize: 24 }}>{PRODUCT_TYPE_ICONS[record.product_type || ''] || '📦'}</span>
           <div>
             <div style={{ fontWeight: 500 }}>{name}</div>
-            <div style={{ fontSize: 12, color: '#999' }}>{record.code}</div>
+            <div style={{ fontSize: 12, color: '#999' }}>{record.code || '-'}</div>
           </div>
         </div>
       ),
@@ -80,21 +76,16 @@ export default function ProductList() {
       dataIndex: 'product_type',
       key: 'type',
       render: (type: string) => (
-        <Tag>{type === 'software' ? '软件' : type === 'hardware' ? '硬件' : '服务'}</Tag>
+        <Tag>{PRODUCT_TYPE_LABELS[type] || type || '-'}</Tag>
       ),
     },
     {
       title: '定价模式',
       dataIndex: 'pricing_model',
       key: 'pricing',
-      render: (model: string) => {
-        const labels: Record<string, string> = {
-          one_time: '一次性',
-          subscription: '订阅制',
-          usage_based: '按量计费',
-        };
-        return <Tag color="blue">{labels[model] || model}</Tag>;
-      },
+      render: (model: string) => (
+        <Tag color="blue">{PRICING_MODEL_LABELS[model] || model || '-'}</Tag>
+      ),
     },
     {
       title: '价格',
@@ -102,7 +93,7 @@ export default function ProductList() {
       key: 'price',
       render: (price: number) => (
         <span style={{ fontWeight: 500, color: '#f5222d' }}>
-          ¥{price?.toLocaleString()}
+          ¥{price?.toLocaleString() || 0}
         </span>
       ),
     },
@@ -110,92 +101,71 @@ export default function ProductList() {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
-      render: (status: string) => (
-        <Badge 
-          status={status === 'active' ? 'success' : 'default'} 
-          text={statusLabels[status]}
-        />
-      ),
+      render: (status: ProductStatus) => {
+        const meta = status ? statusTag(PRODUCT_STATUS, status) : { label: '-', color: 'default' };
+        return <Badge status={status === 'active' ? 'success' : 'default'} text={meta.label} />;
+      },
     },
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: any) => (
-        <Button type="link" size="small">
+      render: (_: any, record: Product) => (
+        <Button
+          type="link"
+          size="small"
+          loading={updateStatus.isPending}
+          onClick={() => handleToggleStatus(record)}
+        >
           {record.status === 'active' ? '下架' : '上架'}
         </Button>
       ),
     },
   ];
 
+  const statItems = [
+    { title: '产品总数', value: stats.total, prefix: <AppstoreOutlined /> },
+    { title: '已上架', value: stats.active, color: '#52c41a', prefix: <CheckCircleOutlined /> },
+    { title: '已下架', value: stats.inactive, color: '#999', prefix: <StopOutlined /> },
+    { title: '分类数量', value: stats.categories, prefix: <TagOutlined /> },
+  ];
+
   return (
     <div style={{ padding: 24 }}>
       <h1 style={{ marginBottom: 24 }}>产品管理</h1>
 
-      {/* Statistics */}
-      <Row gutter={16} style={{ marginBottom: 24 }}>
-        <Col span={6}>
-          <Card>
-            <Statistic 
-              title="产品总数" 
-              value={stats.total}
-              prefix={<AppstoreOutlined />}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic 
-              title="已上架" 
-              value={stats.active}
-              valueStyle={{ color: '#52c41a' }}
-              prefix={<CheckCircleOutlined />}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic 
-              title="已下架" 
-              value={stats.inactive}
-              valueStyle={{ color: '#999' }}
-              prefix={<StopOutlined />}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic 
-              title="分类数量" 
-              value={categories.length}
-              prefix={<TagOutlined />}
-            />
-          </Card>
-        </Col>
-      </Row>
+      {errorMessage && (
+        <ErrorAlert message={errorMessage} onRetry={refetch} />
+      )}
 
-      {/* Categories */}
+      <StatsRow items={statItems} loading={isLoading} />
+
       <Card title="产品分类" style={{ marginBottom: 24 }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          {categories.map((cat: any) => (
-            <Tag key={cat.id} color="blue" style={{ padding: '4px 12px', fontSize: 14 }}>
-              {cat.name}
-            </Tag>
-          ))}
+          {categories.length ? (
+            categories.map((cat) => (
+              <Tag key={cat.id} color="blue" style={{ padding: '4px 12px', fontSize: 14 }}>
+                {cat.name}
+              </Tag>
+            ))
+          ) : (
+            <span style={{ color: '#999' }}>暂无分类</span>
+          )}
         </div>
       </Card>
 
-      {/* Products Table */}
-      <Card
-        title="产品列表"
-        extra={<Button type="primary">+ 新建产品</Button>}
-      >
+      <Card title="产品列表" extra={<Button type="primary">+ 新建产品</Button>}>
         <Table
           dataSource={products}
           columns={columns}
           rowKey="id"
-          loading={loading}
-          pagination={{ pageSize: 10 }}
+          loading={isLoading}
+          pagination={{
+            current: page,
+            pageSize,
+            total,
+            onChange,
+          }}
+          locale={{ emptyText: <EmptyState description="暂无产品数据" /> }}
         />
       </Card>
     </div>

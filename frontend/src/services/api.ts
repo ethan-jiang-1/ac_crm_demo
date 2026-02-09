@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { diagnostic } from './diagnostic';
-import type { ApiResponse, Customer, ListParams, Order, PaginatedResponse, Quote } from '../types/models';
+import type { ApiResponse, Customer, ListParams, Order, PaginatedResponse, Product, ProductCategory, Quote } from '../types/models';
 
 const getApiBase = () =>
   localStorage.getItem('apiBaseOverride')
@@ -132,14 +132,14 @@ export const customerApi = {
 
 // Product API
 export const productApi = {
-  list: (params?: any) => api.get('/products', { params }),
-  create: (data: any) => api.post('/products', data),
-  get: (id: string) => api.get(`/products/${id}`),
-  update: (id: string, data: any) => api.put(`/products/${id}`, data),
-  updateStatus: (id: string, status: string) => api.patch(`/products/${id}/status?status=${status}`),
+  list: (params?: ListParams) => api.get<PaginatedResponse<Product>>('/products', { params }),
+  create: (data: Partial<Product>) => api.post<ApiResponse<Product>>('/products', data),
+  get: (id: string) => api.get<ApiResponse<Product>>(`/products/${id}`),
+  update: (id: string, data: Partial<Product>) => api.put<ApiResponse<Product>>(`/products/${id}`, data),
+  updateStatus: (id: string, status: string) => api.patch<ApiResponse<Product>>(`/products/${id}/status?status=${status}`),
   delete: (id: string) => api.delete(`/products/${id}`),
-  getCategories: () => api.get('/products/categories/list'),
-  getCategoryTree: () => api.get('/products/categories/tree'),
+  getCategories: () => api.get<ApiResponse<ProductCategory[]>>('/products/categories/list'),
+  getCategoryTree: () => api.get<ApiResponse<ProductCategory[]>>('/products/categories/tree'),
 };
 
 // Quote API

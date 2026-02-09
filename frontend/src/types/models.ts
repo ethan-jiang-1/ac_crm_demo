@@ -60,6 +60,43 @@ export interface Customer {
   follow_ups?: FollowUp[];
 }
 
+export type ProductStatus = 'active' | 'inactive' | 'draft';
+export type PricingModel = 'one_time' | 'subscription' | 'usage_based';
+export type ProductType = 'software' | 'hardware' | 'service' | 'custom';
+
+export interface ProductCategory {
+  id: string;
+  name: string;
+  code?: string;
+  path?: string;
+  level?: number;
+  parent_id?: string | null;
+  sort_order?: number;
+  icon?: string | null;
+  description?: string | null;
+  is_active?: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  code?: string;
+  description?: string;
+  short_description?: string;
+  category_id?: string | null;
+  product_type?: ProductType;
+  pricing_model?: PricingModel;
+  base_price?: number;
+  currency?: string;
+  attributes?: string | Record<string, any> | null;
+  version?: string;
+  status?: ProductStatus;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export type QuoteStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'sent' | 'accepted' | 'declined' | 'expired' | 'converted';
 
 export interface QuoteItem {

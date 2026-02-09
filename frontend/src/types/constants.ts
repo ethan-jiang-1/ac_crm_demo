@@ -48,6 +48,32 @@ export const PAYMENT_STATUS = {
   refunded: { label: '已退款', color: 'purple' },
 } as const;
 
+export const PRODUCT_STATUS = {
+  active: { label: '上架', color: 'success' },
+  inactive: { label: '下架', color: 'default' },
+  draft: { label: '草稿', color: 'warning' },
+} as const;
+
+export const PRODUCT_TYPE_LABELS: Record<string, string> = {
+  software: '软件',
+  hardware: '硬件',
+  service: '服务',
+  custom: '定制',
+};
+
+export const PRODUCT_TYPE_ICONS: Record<string, string> = {
+  software: '💻',
+  hardware: '🔧',
+  service: '📋',
+  custom: '✨',
+};
+
+export const PRICING_MODEL_LABELS: Record<string, string> = {
+  one_time: '一次性',
+  subscription: '订阅制',
+  usage_based: '按量计费',
+};
+
 export function statusTag<T extends string>(
   map: Record<T, { label: string; color: string }>,
   value: T
