@@ -4,6 +4,7 @@ import { DollarOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { financeApi } from '@/services/api';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
+import PageHeader from '@/components/PageHeader';
 import { COLLECTION_PRIORITY, COLLECTION_TASK_STATUS, statusTag } from '@/types/constants';
 import type { CollectionDashboard, CollectionTask, PaymentPlanComparison, ReceivableAgingResponse } from '@/types/models';
 
@@ -114,28 +115,33 @@ export default function FinanceDashboard() {
 
   return (
     <div style={{ padding: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h1 style={{ margin: 0 }}>财务应收</h1>
-        <Button icon={<ReloadOutlined />} loading={isFetching} onClick={handleRefresh}>刷新</Button>
-      </div>
+      <PageHeader
+        title="财务应收"
+        subtitle="账龄分析、催收任务与回款进度"
+        actions={(
+          <Button icon={<ReloadOutlined />} loading={isFetching} onClick={handleRefresh}>
+            刷新
+          </Button>
+        )}
+      />
 
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={handleRefresh} />
       )}
 
       <Spin spinning={isLoading}>
-        <Row gutter={16} style={{ marginBottom: 24 }}>
-          <Col span={6}><Card><Statistic title="应收总额" value={totalReceivable} prefix="¥" precision={2} /></Card></Col>
-          <Col span={6}><Card><Statistic title="逾期金额" value={overdueAmount} prefix="¥" precision={2} valueStyle={{ color: overdueAmount > 0 ? '#ff4d4f' : '#52c41a' }} /></Card></Col>
-          <Col span={6}><Card><Statistic title="催收任务" value={taskCount} suffix="项" /></Card></Col>
-          <Col span={6}><Card><Statistic title="回款率" value={collectionRate || 0} suffix="%" /></Card></Col>
+        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+          <Col xs={12} md={6}><Card><Statistic title="应收总额" value={totalReceivable} prefix="¥" precision={2} /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="逾期金额" value={overdueAmount} prefix="¥" precision={2} valueStyle={{ color: overdueAmount > 0 ? '#ff4d4f' : '#52c41a' }} /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="催收任务" value={taskCount} suffix="项" /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="回款率" value={collectionRate || 0} suffix="%" /></Card></Col>
         </Row>
 
         {Array.isArray(agingBuckets) && agingBuckets.length > 0 && (
           <Card title="账龄分析" size="small" style={{ marginBottom: 24 }}>
-            <Row gutter={16}>
+            <Row gutter={[16, 16]}>
               {agingBuckets.map((b: any, i: number) => (
-                <Col key={i} span={4}>
+                <Col key={i} xs={12} sm={8} md={4}>
                   <div style={{ textAlign: 'center', padding: '8px 0' }}>
                     <div style={{ fontSize: 18, fontWeight: 600, color: i >= 3 ? '#ff4d4f' : i >= 2 ? '#faad14' : '#333' }}>
                       ¥{(b.amount || 0).toLocaleString()}

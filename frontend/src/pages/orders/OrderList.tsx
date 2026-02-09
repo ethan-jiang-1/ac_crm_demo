@@ -11,6 +11,7 @@ import {
 } from 'antd';
 import { EyeOutlined, PlusOutlined, ShoppingOutlined } from '@ant-design/icons';
 import DetailDrawer from '@/components/DetailDrawer';
+import PageHeader from '@/components/PageHeader';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
 import StatsRow from '@/components/StatsRow';
 import { useOrder, useOrders } from '@/hooks/useQueries';
@@ -115,15 +116,15 @@ export default function OrderList() {
 
   return (
     <div style={{ padding: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <div>
-          <h1 style={{ margin: 0 }}>🛒 订单管理</h1>
-          <p style={{ color: '#666', marginTop: 8 }}>管理客户订单、支付和交付流程</p>
-        </div>
-        <Button type="primary" icon={<PlusOutlined />} disabled>
-          新建订单
-        </Button>
-      </div>
+      <PageHeader
+        title="订单管理"
+        subtitle="管理客户订单、支付与交付流程"
+        actions={(
+          <Button type="primary" icon={<PlusOutlined />} disabled>
+            新建订单
+          </Button>
+        )}
+      />
 
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={refetch} />

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Button, Card, Col, Progress, Row, Space, Spin, Table, Tag, message } from 'antd';
 import { CheckCircleOutlined, ReloadOutlined, WarningOutlined } from '@ant-design/icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import PageHeader from '../../components/PageHeader';
 import StatsRow from '../../components/StatsRow';
 import { EmptyState, ErrorAlert } from '../../components/PageStatus';
 import { riskApi } from '../../services/api';
@@ -254,24 +255,21 @@ export default function RiskDashboard() {
 
   return (
     <div style={{ padding: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <div>
-          <h1 style={{ margin: 0 }}>风险预警</h1>
-          {asOf && (
-            <div style={{ color: '#999', fontSize: 12, marginTop: 4 }}>
-              数据更新: {new Date(asOf).toLocaleString('zh-CN')}
-            </div>
-          )}
-        </div>
-        <Space>
-          <Button icon={<WarningOutlined />} loading={runDetectionMutation.isPending} onClick={handleRunDetection}>
-            运行风险检测
-          </Button>
-          <Button icon={<ReloadOutlined />} loading={isFetching} onClick={handleRefresh}>
-            刷新
-          </Button>
-        </Space>
-      </div>
+      <PageHeader
+        title="风险预警"
+        subtitle="客户健康度评分、预警与处置"
+        meta={asOf ? `数据更新: ${new Date(asOf).toLocaleString('zh-CN')}` : undefined}
+        actions={(
+          <Space>
+            <Button icon={<WarningOutlined />} loading={runDetectionMutation.isPending} onClick={handleRunDetection}>
+              运行风险检测
+            </Button>
+            <Button icon={<ReloadOutlined />} loading={isFetching} onClick={handleRefresh}>
+              刷新
+            </Button>
+          </Space>
+        )}
+      />
 
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={handleRefresh} />

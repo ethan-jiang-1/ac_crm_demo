@@ -17,6 +17,7 @@ import {
 import { ArrowRightOutlined, BellOutlined, CloseCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
+import PageHeader from '@/components/PageHeader';
 import { useAdvanceOpportunity, useMarkOpportunityLost, useOpportunities } from '@/hooks/useQueries';
 import { usePagination } from '@/hooks/usePagination';
 import { OPPORTUNITY_STAGE, statusTag } from '@/types/constants';
@@ -137,22 +138,22 @@ export default function OpportunityBoard() {
 
   return (
     <div style={{ padding: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24 }}>
-        <div>
-          <h1 style={{ margin: 0 }}>销售商机</h1>
-          <p style={{ color: '#666', marginTop: 8 }}>商机推进、丢单记录与跟进提醒</p>
-        </div>
-        <Button type="primary" icon={<PlusOutlined />} disabled>
-          新建商机
-        </Button>
-      </div>
+      <PageHeader
+        title="销售商机"
+        subtitle="商机推进、丢单记录与跟进提醒"
+        actions={(
+          <Button type="primary" icon={<PlusOutlined />} disabled>
+            新建商机
+          </Button>
+        )}
+      />
 
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={refetch} />
       )}
 
-      <Row gutter={16} style={{ marginBottom: 24 }}>
-        <Col span={8}>
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={24} lg={8}>
           <Card title="今日提醒" size="small" extra={<BellOutlined />}>
             <List
               size="small"
@@ -170,7 +171,7 @@ export default function OpportunityBoard() {
             />
           </Card>
         </Col>
-        <Col span={16}>
+        <Col xs={24} lg={16}>
           <Card title="商机列表" size="small">
             <Table
               columns={columns}

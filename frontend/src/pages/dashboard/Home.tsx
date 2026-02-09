@@ -9,6 +9,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import StatsRow from '@/components/StatsRow';
+import PageHeader from '@/components/PageHeader';
 import { ErrorAlert } from '@/components/PageStatus';
 import { customerApi, orderApi, productApi } from '@/services/api';
 import DiagnosticPanel from '@/components/DiagnosticPanel';
@@ -76,24 +77,15 @@ export default function Home() {
         <ErrorAlert message={errorMessage} onRetry={refetch} />
       )}
 
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ margin: 0 }}>欢迎使用 CRM 系统</h1>
-          <p style={{ color: '#666', margin: '8px 0 0 0' }}>
-            智能客户关系管理平台
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="欢迎使用 CRM 系统"
+        subtitle="智能客户关系管理平台"
+      />
 
       <StatsRow items={statItems} loading={isLoading} />
 
       <Row gutter={16} style={{ marginBottom: 24 }}>
-        <Col span={8}>
+        <Col xs={24} md={8}>
           <Link to="/customers">
             <Card hoverable>
               <h3>客户管理</h3>
@@ -101,7 +93,7 @@ export default function Home() {
             </Card>
           </Link>
         </Col>
-        <Col span={8}>
+        <Col xs={24} md={8}>
           <Link to="/products">
             <Card hoverable>
               <h3>产品管理</h3>
@@ -109,7 +101,7 @@ export default function Home() {
             </Card>
           </Link>
         </Col>
-        <Col span={8}>
+        <Col xs={24} md={8}>
           <Link to="/analytics">
             <Card hoverable>
               <h3>数据分析</h3>

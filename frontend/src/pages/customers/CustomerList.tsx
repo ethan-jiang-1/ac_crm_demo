@@ -25,6 +25,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import DetailDrawer from '@/components/DetailDrawer';
+import PageHeader from '@/components/PageHeader';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
 import StatsRow from '@/components/StatsRow';
 import { useCreateCustomer, useCustomer, useCustomers } from '@/hooks/useQueries';
@@ -183,7 +184,15 @@ export default function CustomerList() {
 
   return (
     <div style={{ padding: 24 }}>
-      <h1 style={{ marginBottom: 24 }}>客户管理</h1>
+      <PageHeader
+        title="客户管理"
+        subtitle="客户画像、跟进记录与分层标签"
+        actions={(
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
+            新建客户
+          </Button>
+        )}
+      />
 
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={refetch} />
@@ -205,18 +214,7 @@ export default function CustomerList() {
         </div>
       </Card>
 
-      <Card
-        title="客户列表"
-        extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => setIsModalOpen(true)}
-          >
-            新建客户
-          </Button>
-        }
-      >
+      <Card title="客户列表">
         <Table
           dataSource={customers}
           columns={columns}

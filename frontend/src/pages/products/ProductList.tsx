@@ -7,6 +7,7 @@ import {
   TagOutlined,
 } from '@ant-design/icons';
 import StatsRow from '@/components/StatsRow';
+import PageHeader from '@/components/PageHeader';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
 import { usePagination } from '@/hooks/usePagination';
 import { useProductCategories, useProducts, useUpdateProductStatus } from '@/hooks/useQueries';
@@ -131,7 +132,13 @@ export default function ProductList() {
 
   return (
     <div style={{ padding: 24 }}>
-      <h1 style={{ marginBottom: 24 }}>产品管理</h1>
+      <PageHeader
+        title="产品管理"
+        subtitle="维护产品目录、分类与定价策略"
+        actions={(
+          <Button type="primary">+ 新建产品</Button>
+        )}
+      />
 
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={refetch} />
@@ -153,7 +160,7 @@ export default function ProductList() {
         </div>
       </Card>
 
-      <Card title="产品列表" extra={<Button type="primary">+ 新建产品</Button>}>
+      <Card title="产品列表">
         <Table
           dataSource={products}
           columns={columns}

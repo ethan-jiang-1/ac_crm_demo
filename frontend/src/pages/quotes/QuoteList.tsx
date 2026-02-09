@@ -26,6 +26,7 @@ import {
 } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import DetailDrawer from '@/components/DetailDrawer';
+import PageHeader from '@/components/PageHeader';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
 import StatsRow from '@/components/StatsRow';
 import { useCreateQuote, useCustomers, useQuote, useQuoteVersions, useQuotes } from '@/hooks/useQueries';
@@ -267,15 +268,15 @@ export default function QuoteList() {
 
   return (
     <div style={{ padding: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <div>
-          <h1 style={{ margin: 0 }}>📄 报价管理</h1>
-          <p style={{ color: '#666', marginTop: 8 }}>创建和管理客户报价单</p>
-        </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateVisible(true)}>
-          新建报价
-        </Button>
-      </div>
+      <PageHeader
+        title="报价管理"
+        subtitle="创建与管理客户报价单"
+        actions={(
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateVisible(true)}>
+            新建报价
+          </Button>
+        )}
+      />
 
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={refetch} />

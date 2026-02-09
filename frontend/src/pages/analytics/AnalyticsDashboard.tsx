@@ -11,6 +11,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { analyticsApi } from '@/services/api';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
+import PageHeader from '@/components/PageHeader';
 
 // TRACE: FE-MODERN-001
 
@@ -284,13 +285,20 @@ export default function AnalyticsDashboard() {
 
   return (
     <div style={{ padding: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h1 style={{ margin: 0 }}>数据分析</h1>
-        <Space>
-          <Button icon={<DownloadOutlined />} onClick={() => window.open('/api/v1/analytics/reports/sales?format=csv')}>导出报表</Button>
-          <Button icon={<ReloadOutlined />} loading={isFetching} onClick={handleRefresh}>刷新</Button>
-        </Space>
-      </div>
+      <PageHeader
+        title="数据分析"
+        subtitle="销售漏斗、客户分布与业绩洞察"
+        actions={(
+          <Space>
+            <Button icon={<DownloadOutlined />} onClick={() => window.open('/api/v1/analytics/reports/sales?format=csv')}>
+              导出报表
+            </Button>
+            <Button icon={<ReloadOutlined />} loading={isFetching} onClick={handleRefresh}>
+              刷新
+            </Button>
+          </Space>
+        )}
+      />
 
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={handleRefresh} />
