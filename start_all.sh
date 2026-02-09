@@ -21,9 +21,17 @@ NC='\033[0m'
 
 # 解析参数
 DEV_MODE=false
-if [ "$1" = "--dev" ] || [ "$1" = "-d" ]; then
-    DEV_MODE=true
-fi
+DETACH_MODE=false
+for arg in "$@"; do
+    case "$arg" in
+        --dev|-d)
+            DEV_MODE=true
+            ;;
+        --detach|-b)
+            DETACH_MODE=true
+            ;;
+    esac
+done
 
 # 查找空闲端口
 find_free_port() {
@@ -109,7 +117,9 @@ cleanup() {
     exit 0
 }
 
-trap cleanup INT TERM
+if [ "$DETACH_MODE" = false ]; then
+    trap cleanup INT TERM
+fi
 
 mkdir -p "$LOGS_DIR"
 
@@ -143,8 +153,13 @@ else
     export SKIP_AUTH=false
 fi
 
-python -m uvicorn app.main:app --reload --host 0.0.0.0 --port $BACKEND_PORT --log-level info \
-    > "$LOGS_DIR/backend_console.log" 2>&1 &
+if [ "$DETACH_MODE" = true ]; then
+    nohup python -m uvicorn app.main:app --reload --host 0.0.0.0 --port $BACKEND_PORT --log-level info \
+        > "$LOGS_DIR/backend_console.log" 2>&1 &
+else
+    python -m uvicorn app.main:app --reload --host 0.0.0.0 --port $BACKEND_PORT --log-level info \
+        > "$LOGS_DIR/backend_console.log" 2>&1 &
+fi
 BACKEND_PID=$!
 
 echo -e "  ${GREEN}Backend PID: $BACKEND_PID, Port: $BACKEND_PORT${NC}"
@@ -190,7 +205,11 @@ fi
 
 export VITE_API_BASE="$FRONTEND_API_BASE"
 
-npm run dev -- --host 0.0.0.0 --port $FRONTEND_PORT > "$LOGS_DIR/frontend_console.log" 2>&1 &
+if [ "$DETACH_MODE" = true ]; then
+    nohup npm run dev -- --host 0.0.0.0 --port $FRONTEND_PORT > "$LOGS_DIR/frontend_console.log" 2>&1 &
+else
+    npm run dev -- --host 0.0.0.0 --port $FRONTEND_PORT > "$LOGS_DIR/frontend_console.log" 2>&1 &
+fi
 FRONTEND_PID=$!
 
 echo -e "  ${GREEN}Frontend PID: $FRONTEND_PID, Port: $FRONTEND_PORT${NC}"
@@ -266,6 +285,11 @@ echo ""
 echo "  Logs: $LOGS_DIR/"
 echo "  Stop: ./stop_all.sh or Ctrl+C"
 echo "========================================"
+
+if [ "$DETACH_MODE" = true ]; then
+    echo "  Detached mode: processes will keep running in background."
+    exit 0
+fi
 
 # 等待进程
 wait $BACKEND_PID $FRONTEND_PID
