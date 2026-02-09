@@ -18,7 +18,7 @@ if (!window.matchMedia) {
 
 window.getComputedStyle = () => ({
   getPropertyValue: () => '0px',
-}) as CSSStyleDeclaration
+}) as unknown as CSSStyleDeclaration
 
 if (!('ResizeObserver' in globalThis)) {
   globalThis.ResizeObserver = class ResizeObserver {

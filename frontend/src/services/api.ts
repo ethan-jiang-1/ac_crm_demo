@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { diagnostic } from './diagnostic';
+import type { ApiResponse, Customer, ListParams, PaginatedResponse, Quote } from '../types/models';
 
 const getApiBase = () =>
   localStorage.getItem('apiBaseOverride')
@@ -120,10 +121,10 @@ export const authApi = {
 
 // Customer API
 export const customerApi = {
-  list: (params?: any) => api.get('/customers', { params }),
-  create: (data: any) => api.post('/customers', data),
-  get: (id: string) => api.get(`/customers/${id}`),
-  update: (id: string, data: any) => api.put(`/customers/${id}`, data),
+  list: (params?: ListParams) => api.get<PaginatedResponse<Customer>>('/customers', { params }),
+  create: (data: Partial<Customer>) => api.post<ApiResponse<Customer>>('/customers', data),
+  get: (id: string) => api.get<ApiResponse<Customer>>(`/customers/${id}`),
+  update: (id: string, data: Partial<Customer>) => api.put<ApiResponse<Customer>>(`/customers/${id}`, data),
   delete: (id: string) => api.delete(`/customers/${id}`),
   addFollowUp: (id: string, data: any) => api.post(`/customers/${id}/follow-ups`, data),
   getFollowUps: (id: string) => api.get(`/customers/${id}/follow-ups`),
@@ -144,10 +145,10 @@ export const productApi = {
 // Quote API
 export const quoteApi = {
   // GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001 | US-QUOT-001,US-QUOT-002 | SC-QUOT-001
-  list: (params?: any) => api.get('/quotes', { params }),
-  create: (data: any) => api.post('/quotes', data),
-  get: (id: string) => api.get(`/quotes/${id}`),
-  update: (id: string, data: any) => api.put(`/quotes/${id}`, data),
+  list: (params?: ListParams) => api.get<PaginatedResponse<Quote>>('/quotes', { params }),
+  create: (data: Partial<Quote>) => api.post<ApiResponse<Quote>>('/quotes', data),
+  get: (id: string) => api.get<ApiResponse<Quote>>(`/quotes/${id}`),
+  update: (id: string, data: Partial<Quote>) => api.put<ApiResponse<Quote>>(`/quotes/${id}`, data),
   delete: (id: string) => api.delete(`/quotes/${id}`),
   submit: (id: string) => api.post(`/quotes/${id}/submit`),
   approve: (id: string, data?: any) => api.post(`/quotes/${id}/approve`, data),
@@ -157,9 +158,9 @@ export const quoteApi = {
   decline: (id: string, data?: any) => api.post(`/quotes/${id}/decline`, data),
   downloadPdf: (id: string) => api.get(`/quotes/${id}/pdf`, { responseType: 'blob' }),
   generateShare: (id: string) => api.post(`/quotes/${id}/share`),
-  getVersions: (id: string) => api.get(`/quotes/${id}/versions`),
-  createVersion: (id: string) => api.post(`/quotes/${id}/versions`),
-  getShared: (token: string) => api.get(`/quotes/share/${token}`),
+  getVersions: (id: string) => api.get<ApiResponse<Quote[]>>(`/quotes/${id}/versions`),
+  createVersion: (id: string) => api.post<ApiResponse<Quote>>(`/quotes/${id}/versions`),
+  getShared: (token: string) => api.get<ApiResponse<Quote>>(`/quotes/share/${token}`),
   downloadSharedPdf: (token: string) => api.get(`/quotes/share/${token}/pdf`, { responseType: 'blob' }),
   getTemplates: () => api.get('/quotes/templates/list'),
   createFromTemplate: (templateId: string, data: any) => 

@@ -1,0 +1,85 @@
+// TRACE: FE-MODERN-001
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { QueryKey, UseQueryOptions } from '@tanstack/react-query';
+import { customerApi, quoteApi } from '@/services/api';
+import type { ApiResponse, Customer, ListParams, PaginatedResponse, Quote } from '@/types/models';
+
+type QueryOptions<T> = Omit<UseQueryOptions<T, unknown, T, QueryKey>, 'queryKey' | 'queryFn'>;
+
+const buildListKey = (params?: ListParams) => {
+  if (!params) return [];
+  return Object.entries(params)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}:${String(value)}`);
+};
+
+export function useCustomers(params?: ListParams, options?: QueryOptions<PaginatedResponse<Customer>>) {
+  return useQuery({
+    queryKey: ['customers', ...buildListKey(params)],
+    queryFn: () => customerApi.list(params).then(r => r.data as PaginatedResponse<Customer>),
+    ...options,
+  });
+}
+
+export function useCustomer(id: string | null, options?: QueryOptions<Customer>) {
+  return useQuery({
+    queryKey: ['customer', id],
+    queryFn: () => customerApi.get(id as string).then(r => {
+      const payload = r.data as ApiResponse<Customer> | Customer;
+      return 'data' in payload ? payload.data : payload;
+    }),
+    enabled: !!id,
+    ...options,
+  });
+}
+
+export function useCreateCustomer() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<Customer>) => customerApi.create(data).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['customers'] }),
+  });
+}
+
+export function useQuotes(params?: ListParams, options?: QueryOptions<PaginatedResponse<Quote>>) {
+  return useQuery({
+    queryKey: ['quotes', ...buildListKey(params)],
+    queryFn: () => quoteApi.list(params).then(r => r.data as PaginatedResponse<Quote>),
+    ...options,
+  });
+}
+
+export function useQuote(id: string | null, options?: QueryOptions<Quote>) {
+  return useQuery({
+    queryKey: ['quote', id],
+    queryFn: () => quoteApi.get(id as string).then(r => {
+      const payload = r.data as ApiResponse<Quote> | Quote;
+      return 'data' in payload ? payload.data : payload;
+    }),
+    enabled: !!id,
+    ...options,
+  });
+}
+
+export function useQuoteVersions(id: string | null, options?: QueryOptions<Quote[]>) {
+  return useQuery({
+    queryKey: ['quote-versions', id],
+    queryFn: () => quoteApi.getVersions(id as string).then(r => {
+      const payload = r.data as ApiResponse<Quote[]> | Quote[];
+      if (Array.isArray(payload)) return payload;
+      return payload.data || [];
+    }),
+    enabled: !!id,
+    ...options,
+  });
+}
+
+export function useCreateQuote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<Quote>) => quoteApi.create(data).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['quotes'] }),
+  });
+}
