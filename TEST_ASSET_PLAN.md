@@ -120,9 +120,11 @@ Exit criteria:
 
 Goal: Keep coverage >= 70% while adding high-signal tests.
 
+Status: completed (2026-02-09)
+
 Tasks:
-- E1: Remove low-signal unit tests only when replaced by integration/E2E.
-- E2: Track coverage trend in progress page.
+- [x] E1: Remove low-signal unit tests only when replaced by integration/E2E (none removed this iteration).
+- [x] E2: Track coverage trend in progress page.
 
 Commands:
 - `backend/venv/bin/python -m pytest backend/tests -q`
