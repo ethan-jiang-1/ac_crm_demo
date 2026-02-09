@@ -28,7 +28,7 @@ const moduleData: ModuleStatus[] = [
     status: 'completed',
     progress: 100,
     features: ['SMS登录', 'JWT Token', 'WeChat OAuth', 'RBAC权限', '审计日志'],
-    tests: '26 tests',
+    tests: '单元 + API',
   },
   {
     key: 'WS02',
@@ -37,7 +37,7 @@ const moduleData: ModuleStatus[] = [
     status: 'completed',
     progress: 100,
     features: ['客户CRUD', '360°视图', '跟进记录', 'RFM评分', '客户分群'],
-    tests: '18+ tests',
+    tests: '单元 + 集成',
   },
   {
     key: 'WS03',
@@ -46,7 +46,7 @@ const moduleData: ModuleStatus[] = [
     status: 'completed',
     progress: 100,
     features: ['产品CRUD', '分类树', '版本控制', 'JSONB属性', '多定价模型'],
-    tests: '34 tests',
+    tests: '单元 + API',
   },
   {
     key: 'WS04',
@@ -55,7 +55,7 @@ const moduleData: ModuleStatus[] = [
     status: 'completed',
     progress: 100,
     features: ['报价单CRUD', '报价模板', '审批流程', '客户确认', '多收费模型'],
-    tests: '30+ tests',
+    tests: '单元 + 工作流',
   },
   {
     key: 'WS05',
@@ -64,7 +64,7 @@ const moduleData: ModuleStatus[] = [
     status: 'completed',
     progress: 100,
     features: ['订单CRUD', '9步工作流', '合同管理', '收款计划', '付款跟踪'],
-    tests: '50 tests',
+    tests: '单元 + 流程集成',
   },
   {
     key: 'WS06',
@@ -73,7 +73,7 @@ const moduleData: ModuleStatus[] = [
     status: 'completed',
     progress: 100,
     features: ['销售漏斗', 'RFM分析', '产品趋势', '报表导出', '数据导出'],
-    tests: '49 tests',
+    tests: '单元 + 指标校验',
   },
   // Phase 2: Advanced Features
   {
@@ -83,7 +83,7 @@ const moduleData: ModuleStatus[] = [
     status: 'completed',
     progress: 100,
     features: ['账龄分析', '回款计划', '催收任务', '智能提醒', '催收升级'],
-    tests: '33 tests',
+    tests: '单元 + 场景回归',
   },
   {
     key: 'VS-RISK',
@@ -92,7 +92,7 @@ const moduleData: ModuleStatus[] = [
     status: 'completed',
     progress: 100,
     features: ['健康度评分', '风险预警', '信号检测', '催收升级', '预警仪表盘'],
-    tests: '25 tests',
+    tests: '单元 + 场景回归',
   },
   // Phase 3: Mobile
   {
@@ -104,6 +104,101 @@ const moduleData: ModuleStatus[] = [
     features: ['GPS签到', '拜访拍照', '语音转文字', '离线模式', '轨迹记录'],
     tests: 'Pending',
   },
+];
+
+const testRunSummary = {
+  lastRunAt: '2026-02-09 14:57',
+  backend: {
+    total: 237,
+    passed: 237,
+    failed: 0,
+    duration: '22.07s',
+    coverage: '71%',
+  },
+  frontend: {
+    total: 6,
+    passed: 6,
+    failed: 0,
+    duration: '0.97s',
+  },
+  breakdown: {
+    backendIntegration: 1,
+    backendE2E: 1,
+    backendUnit: 235,
+  },
+};
+
+const testAssetRows = [
+  {
+    key: 'backend-unit',
+    layer: '后端单元/服务',
+    scope: '业务服务、规则引擎、模型约束',
+    total: 235,
+    passed: 235,
+    tool: 'pytest',
+    note: '覆盖核心业务与边界条件',
+  },
+  {
+    key: 'backend-integration',
+    layer: '后端集成',
+    scope: 'Auth → Customer → Product',
+    total: 1,
+    passed: 1,
+    tool: 'pytest',
+    note: '跨模块真实数据库链路',
+  },
+  {
+    key: 'backend-e2e',
+    layer: '后端E2E',
+    scope: 'CRM 全链路流程回归',
+    total: 1,
+    passed: 1,
+    tool: 'pytest',
+    note: '关键业务路径守门',
+  },
+  {
+    key: 'frontend-vitest',
+    layer: '前端 Vitest',
+    scope: 'Smoke + 工具函数',
+    total: 6,
+    passed: 6,
+    tool: 'vitest',
+    note: '关键页面渲染与基础工具',
+  },
+  {
+    key: 'frontend-e2e',
+    layer: '前端 E2E',
+    scope: 'Playwright 场景',
+    total: 0,
+    passed: 0,
+    tool: 'playwright',
+    note: '规划中（目标：关键路径覆盖）',
+  },
+];
+
+const testAssetColumns = [
+  { title: '资产层', dataIndex: 'layer', key: 'layer', width: 140 },
+  { title: '覆盖范围', dataIndex: 'scope', key: 'scope' },
+  { title: '数量', dataIndex: 'total', key: 'total', width: 80 },
+  { title: '通过', dataIndex: 'passed', key: 'passed', width: 80 },
+  {
+    title: '通过率',
+    key: 'passRate',
+    width: 90,
+    render: (_: any, row: any) => (
+      row.total > 0 ? `${Math.round((row.passed / row.total) * 100)}%` : '—'
+    ),
+  },
+  { title: '工具', dataIndex: 'tool', key: 'tool', width: 90 },
+  { title: '说明', dataIndex: 'note', key: 'note' },
+];
+
+const testInvestment = [
+  '优先覆盖高风险链路：认证、报价→订单、回款→催收→预警。',
+  '以“场景驱动”组织用例：用同一客户贯穿报价、订单、回款与风险。',
+  '单元测试做广覆盖，集成/E2E做关键路径守门与回归。',
+  '覆盖率以“稳定 70%+”为底线，持续用高价值用例替代低信噪比用例。',
+  '持续维护最小可用前端 E2E，避免 UI 回归遗漏。',
 ];
 
 const getStatusColor = (status: ModuleStatus['status']) => {
@@ -129,13 +224,10 @@ export default function Progress() {
   const overallProgress = Math.round(
     moduleData.reduce((sum, m) => sum + m.progress, 0) / moduleData.length
   );
-  
-  const totalTests = moduleData
-    .filter(m => m.tests && m.tests !== 'Pending')
-    .reduce((sum, m) => {
-      const match = m.tests?.match(/(\d+)/);
-      return sum + (match ? parseInt(match[1]) : 0);
-    }, 0);
+
+  const totalTests = testRunSummary.backend.total + testRunSummary.frontend.total;
+  const totalPassed = testRunSummary.backend.passed + testRunSummary.frontend.passed;
+  const passRate = totalTests > 0 ? Math.round((totalPassed / totalTests) * 100) : 0;
 
   const columns = [
     {
@@ -238,11 +330,14 @@ export default function Progress() {
             <Statistic 
               title="总测试数" 
               value={totalTests}
-              suffix="+"
+              suffix="项"
               valueStyle={{ color: '#722ed1' }} 
             />
             <div style={{ marginTop: 8 }}>
-              <Badge status="processing" text="单元测试覆盖" />
+              <Badge status="success" text={`${totalPassed}/${totalTests} 通过 · ${passRate}%`} />
+              <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>
+                后端覆盖率 {testRunSummary.backend.coverage} · 最新运行 {testRunSummary.lastRunAt}
+              </div>
             </div>
           </Card>
         </Col>
@@ -271,6 +366,40 @@ export default function Progress() {
         />
       </Card>
 
+      {/* Test Assets */}
+      <Card title="🧪 测试资产与投资策略" style={{ marginBottom: 24 }}>
+        <Row gutter={16} style={{ marginBottom: 16 }}>
+          <Col span={12}>
+            <Card type="inner" title="测试资产盘点">
+              <ul style={{ paddingLeft: 20, margin: 0 }}>
+                <li>后端 pytest：{testRunSummary.backend.passed}/{testRunSummary.backend.total} 通过 · {testRunSummary.backend.duration}</li>
+                <li>后端覆盖率：{testRunSummary.backend.coverage}（全量测试）</li>
+                <li>后端集成：{testRunSummary.breakdown.backendIntegration} 条 · E2E：{testRunSummary.breakdown.backendE2E} 条</li>
+                <li>前端 Vitest：{testRunSummary.frontend.passed}/{testRunSummary.frontend.total} 通过 · {testRunSummary.frontend.duration}</li>
+                <li>前端 E2E：0 条（Playwright 规划中）</li>
+                <li>最近一次全量运行：{testRunSummary.lastRunAt}</li>
+              </ul>
+            </Card>
+          </Col>
+          <Col span={12}>
+            <Card type="inner" title="测试资产投资思路">
+              <ul style={{ paddingLeft: 20, margin: 0 }}>
+                {testInvestment.map(item => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </Card>
+          </Col>
+        </Row>
+        <Table
+          dataSource={testAssetRows}
+          columns={testAssetColumns}
+          pagination={false}
+          size="small"
+          rowKey="key"
+        />
+      </Card>
+
       {/* Timeline */}
       <Card title="📅 开发里程碑" style={{ marginBottom: 24 }}>
         <Timeline mode="alternate">
@@ -282,7 +411,7 @@ export default function Progress() {
             <p style={{ color: '#666', fontSize: 12 }}>
               认证授权、客户管理、产品管理、报价管理、订单管理、数据分析
               <br/>
-              <Tag color="success">6个模块 · 200+ tests</Tag>
+              <Tag color="success">6个模块 · 测试覆盖见下方</Tag>
             </p>
           </Timeline.Item>
           <Timeline.Item 
@@ -293,7 +422,7 @@ export default function Progress() {
             <p style={{ color: '#666', fontSize: 12 }}>
               应收应付全景视图、账龄分析、智能回款催收、催收任务管理
               <br/>
-              <Tag color="success">33 tests</Tag>
+              <Tag color="success">核心链路已覆盖</Tag>
             </p>
           </Timeline.Item>
           <Timeline.Item 
@@ -304,7 +433,7 @@ export default function Progress() {
             <p style={{ color: '#666', fontSize: 12 }}>
               客户健康度评分、风险信号检测、AI风险预警、催收升级
               <br/>
-              <Tag color="success">25 tests</Tag>
+              <Tag color="success">核心链路已覆盖</Tag>
             </p>
           </Timeline.Item>
           <Timeline.Item 
@@ -349,8 +478,8 @@ export default function Progress() {
               <li>React 18 + TypeScript + Vite</li>
               <li>Ant Design + React Router</li>
               <li>Docker + Docker Compose</li>
-              <li>pytest 单元测试覆盖</li>
-              <li>9 个模块 · 340+ 测试</li>
+              <li>pytest + vitest 测试覆盖</li>
+              <li>8/9 模块 · 243 tests (后端 237 / 前端 6)</li>
               <li>Materialized Path 分类树</li>
             </ul>
           </Card>
@@ -394,7 +523,7 @@ export default function Progress() {
       <div style={{ textAlign: 'center', marginTop: 48, padding: '24px 0', color: '#999' }}>
         <p>智能 CRM 管理系统 © 2025</p>
         <p style={{ fontSize: 12 }}>
-          已完成 8/9 模块 (89%) · 340+ 测试覆盖 · 持续集成 · 持续交付
+          已完成 8/9 模块 (89%) · 243 tests 全量通过 · 后端覆盖率 71% · 持续集成 · 持续交付
         </p>
       </div>
     </div>
