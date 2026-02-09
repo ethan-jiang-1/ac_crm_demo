@@ -13,6 +13,48 @@ from app.auth.dependencies import get_current_user, require_permissions
 from app.core.database import get_db
 from app.services.finance.receivable_service import ReceivableService
 from app.services.finance.collection_service import CollectionService
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from app.models.finance.models import CollectionTask as TaskModel
+
+SALES_NAME_MAP = {
+    "sales-001": "张三",
+    "sales-002": "李四",
+    "sales-003": "王五",
+    "dev-user-001": "开发用户",
+}
+
+
+def _task_payload(task) -> dict:
+    """Normalize collection task payload for API responses."""
+    data = task.to_dict(include_customer=True) if hasattr(task, "to_dict") else {
+        "id": task.id,
+        "order_id": task.order_id,
+        "customer_id": task.customer_id,
+        "assigned_to": task.assigned_to,
+        "amount_due": task.amount_due,
+        "amount_collected": task.amount_collected,
+        "status": task.status,
+        "priority": task.priority,
+        "due_date": task.due_date,
+        "promised_date": task.promised_date,
+        "next_follow_up_date": task.next_follow_up_date,
+        "follow_up_count": task.follow_up_count,
+        "notes": task.notes,
+        "created_at": task.created_at,
+    }
+    data["customer_name"] = data.get("customer_name")
+    data["assigned_to_name"] = SALES_NAME_MAP.get(task.assigned_to, task.assigned_to)
+    data["amount"] = task.amount_due
+    return data
+
+
+async def _fetch_task(db, task_id: str):
+    """Load collection task with related customer."""
+    result = await db.execute(
+        select(TaskModel).options(selectinload(TaskModel.customer)).where(TaskModel.id == task_id)
+    )
+    return result.scalar_one_or_none()
 
 router = APIRouter(prefix="/api/v1/finance", tags=["财务应收"])
 
@@ -22,6 +64,9 @@ class ReceivableAgingResponse(BaseModel):
     summary: dict
     aging_buckets: dict
     aging_percentages: dict
+    total_receivable: Optional[float] = None
+    overdue_amount: Optional[float] = None
+    buckets: Optional[list] = None
 
 
 class ReceivableByCustomer(BaseModel):
@@ -73,6 +118,9 @@ class CollectionTaskResponse(BaseModel):
     follow_up_count: int
     notes: Optional[str]
     created_at: datetime
+    customer_name: Optional[str] = None
+    assigned_to_name: Optional[str] = None
+    amount: Optional[float] = None
     
     class Config:
         from_attributes = True
@@ -161,7 +209,8 @@ async def create_collection_task(
         priority=data.priority,
         notes=data.notes,
     )
-    return task
+    loaded = await _fetch_task(db, task.id)
+    return _task_payload(loaded or task)
 
 
 @router.get("/collection-tasks", response_model=List[CollectionTaskResponse])
@@ -191,75 +240,7 @@ async def get_collection_tasks(
         limit=limit,
         offset=offset,
     )
-    return tasks
-
-
-@router.get("/collection-tasks/{task_id}", response_model=CollectionTaskResponse)
-async def get_collection_task(
-    task_id: str,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    """Get a specific collection task."""
-    from sqlalchemy import select
-    from app.models.finance.models import CollectionTask as TaskModel
-    
-    result = await db.execute(select(TaskModel).where(TaskModel.id == task_id))
-    task = result.scalar_one_or_none()
-    
-    if not task:
-        raise HTTPException(status_code=404, detail="Collection task not found")
-    
-    # Check permission
-    user_permissions = current_user.get("permissions", [])
-    user_role = current_user.get("role", "")
-    user_id = current_user.get("sub")
-    if (task.assigned_to != user_id and
-        task.escalated_to != user_id and
-        "finance_view" not in user_permissions and "*" not in user_permissions and
-        user_role != "admin"):
-        raise HTTPException(status_code=403, detail="Permission denied")
-    
-    return task
-
-
-@router.patch("/collection-tasks/{task_id}", response_model=CollectionTaskResponse)
-async def update_collection_task(
-    task_id: str,
-    data: CollectionTaskUpdate,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    """Update collection task with follow-up information.
-    
-    AC-FIN-004: 催收任务跟踪
-    """
-    service = CollectionService(db)
-    
-    # Verify ownership
-    from sqlalchemy import select
-    from app.models.finance.models import CollectionTask as TaskModel
-    result = await db.execute(select(TaskModel).where(TaskModel.id == task_id))
-    task = result.scalar_one_or_none()
-    
-    if not task:
-        raise HTTPException(status_code=404, detail="Collection task not found")
-    
-    if (task.assigned_to != current_user.get("sub") and
-        "finance_manage" not in current_user.get("permissions", []) and "*" not in current_user.get("permissions", []) and
-        current_user.get("role") != "admin"):
-        raise HTTPException(status_code=403, detail="Permission denied")
-    
-    updated = await service.update_collection_task(
-        task_id=task_id,
-        status=data.status,
-        promised_date=data.promised_date,
-        next_follow_up=data.next_follow_up,
-        notes=data.notes,
-        refusal_reason=data.refusal_reason,
-        amount_collected=data.amount_collected,
-    )
-    return updated
+    return [_task_payload(task) for task in tasks]
 
 
 @router.post("/collection-tasks/process-reminders")
@@ -284,6 +265,68 @@ async def get_collection_dashboard(
     """Get collection dashboard summary."""
     service = CollectionService(db)
     return await service.get_collection_dashboard()
+
+
+@router.get("/collection-tasks/{task_id}", response_model=CollectionTaskResponse)
+async def get_collection_task(
+    task_id: str,
+    db=Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Get a specific collection task."""
+    task = await _fetch_task(db, task_id)
+    
+    if not task:
+        raise HTTPException(status_code=404, detail="Collection task not found")
+    
+    # Check permission
+    user_permissions = current_user.get("permissions", [])
+    user_role = current_user.get("role", "")
+    user_id = current_user.get("sub")
+    if (task.assigned_to != user_id and
+        task.escalated_to != user_id and
+        "finance_view" not in user_permissions and "*" not in user_permissions and
+        user_role != "admin"):
+        raise HTTPException(status_code=403, detail="Permission denied")
+    
+    return _task_payload(task)
+
+
+@router.patch("/collection-tasks/{task_id}", response_model=CollectionTaskResponse)
+async def update_collection_task(
+    task_id: str,
+    data: CollectionTaskUpdate,
+    db=Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Update collection task with follow-up information.
+    
+    AC-FIN-004: 催收任务跟踪
+    """
+    service = CollectionService(db)
+    
+    # Verify ownership
+    task = await _fetch_task(db, task_id)
+    
+    if not task:
+        raise HTTPException(status_code=404, detail="Collection task not found")
+    
+    if (task.assigned_to != current_user.get("sub") and
+        "finance_manage" not in current_user.get("permissions", []) and "*" not in current_user.get("permissions", []) and
+        current_user.get("role") != "admin"):
+        raise HTTPException(status_code=403, detail="Permission denied")
+    
+    updated = await service.update_collection_task(
+        task_id=task_id,
+        status=data.status,
+        promised_date=data.promised_date,
+        next_follow_up=data.next_follow_up,
+        notes=data.notes,
+        refusal_reason=data.refusal_reason,
+        amount_collected=data.amount_collected,
+    )
+    loaded = await _fetch_task(db, updated.id)
+    return _task_payload(loaded or updated)
 
 
 # Reminder Endpoints

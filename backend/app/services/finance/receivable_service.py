@@ -55,6 +55,7 @@ class ReceivableService:
             "days_91_180": 0.0,
             "days_over_180": 0.0,
         }
+        bucket_counts = {k: 0 for k in aging.keys()}
         
         total_outstanding = 0.0
         total_orders = 0
@@ -78,24 +79,50 @@ class ReceivableService:
             
             # Categorize into buckets
             if days_overdue <= 0:
-                aging["current"] += remaining
+                bucket_key = "current"
             elif days_overdue <= 30:
-                aging["days_1_30"] += remaining
+                bucket_key = "days_1_30"
             elif days_overdue <= 60:
-                aging["days_31_60"] += remaining
+                bucket_key = "days_31_60"
             elif days_overdue <= 90:
-                aging["days_61_90"] += remaining
+                bucket_key = "days_61_90"
             elif days_overdue <= 180:
-                aging["days_91_180"] += remaining
+                bucket_key = "days_91_180"
             else:
-                aging["days_over_180"] += remaining
+                bucket_key = "days_over_180"
+
+            aging[bucket_key] += remaining
+            bucket_counts[bucket_key] += 1
+
+        overdue_amount = max(0.0, total_outstanding - aging["current"])
+        bucket_labels = [
+            ("current", "当前"),
+            ("days_1_30", "1-30天"),
+            ("days_31_60", "31-60天"),
+            ("days_61_90", "61-90天"),
+            ("days_91_180", "91-180天"),
+            ("days_over_180", "180天以上"),
+        ]
+        buckets = [
+            {
+                "bucket": key,
+                "label": label,
+                "amount": round(aging[key], 2),
+                "count": bucket_counts[key],
+                "range": label,
+            }
+            for key, label in bucket_labels
+        ]
         
         return {
             "summary": {
                 "total_outstanding": round(total_outstanding, 2),
                 "total_orders": total_orders,
+                "total_overdue": round(overdue_amount, 2),
                 "as_of": now.isoformat(),
             },
+            "total_receivable": round(total_outstanding, 2),
+            "overdue_amount": round(overdue_amount, 2),
             "aging_buckets": {
                 k: round(v, 2) for k, v in aging.items()
             },
@@ -103,6 +130,7 @@ class ReceivableService:
                 k: round(v / total_outstanding * 100, 2) if total_outstanding > 0 else 0
                 for k, v in aging.items()
             },
+            "buckets": buckets,
         }
     
     async def get_receivable_by_customer(self) -> List[Dict[str, Any]]:

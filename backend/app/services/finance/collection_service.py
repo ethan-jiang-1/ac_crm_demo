@@ -9,6 +9,7 @@ from typing import Optional, List, Dict, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, desc
+from sqlalchemy.orm import selectinload
 
 from app.models.order.models import Order, PaymentStatus
 from app.models.finance.models import (
@@ -74,7 +75,7 @@ class CollectionService:
         offset: int = 0,
     ) -> List[CollectionTask]:
         """Get collection tasks with filters."""
-        query = select(CollectionTask)
+        query = select(CollectionTask).options(selectinload(CollectionTask.customer))
         
         if assigned_to:
             query = query.where(CollectionTask.assigned_to == assigned_to)
@@ -316,6 +317,7 @@ class CollectionService:
                 )
             )
             status_counts[status.value] = result.scalar()
+        total_tasks = sum(status_counts.values())
         
         # Overdue tasks
         overdue_result = await self.db.execute(
@@ -349,6 +351,8 @@ class CollectionService:
         
         return {
             "task_summary": status_counts,
+            "by_status": status_counts,
+            "total_tasks": total_tasks,
             "overdue_tasks": overdue_count,
             "total_due": round(amounts.total_due or 0, 2),
             "total_collected": round(amounts.total_collected or 0, 2),

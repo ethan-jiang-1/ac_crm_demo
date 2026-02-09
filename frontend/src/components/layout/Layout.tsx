@@ -77,22 +77,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           borderRight: '1px solid #ddd',
           padding: '20px 0'
         }}>
-          {/* 公开页面 - 不需要登录 */}
-          <Link
-            to="/progress"
-            style={{
-              display: 'block',
-              padding: '12px 20px',
-              color: location.pathname === '/progress' ? '#1976d2' : '#333',
-              background: location.pathname === '/progress' ? '#e3f2fd' : 'transparent',
-              textDecoration: 'none',
-              fontWeight: location.pathname === '/progress' ? 'bold' : 'normal',
-              borderLeft: location.pathname === '/progress' ? '3px solid #1976d2' : '3px solid transparent'
-            }}
-          >
-            📊 项目进度
-          </Link>
-
           {!isLoggedIn && (
             <Link
               to="/login"
