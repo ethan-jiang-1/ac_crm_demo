@@ -111,6 +111,7 @@ export default function RiskDashboard() {
   const highAlerts = dashboard?.by_level?.high || 0;
   const recent24h = dashboard?.recent_24h || 0;
   const avgScoreValue = typeof summary?.average_score === 'number' ? summary.average_score : null;
+  const asOf = dashboard?.as_of || summary?.as_of;
 
   const stats = [
     {
@@ -254,7 +255,14 @@ export default function RiskDashboard() {
   return (
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h1 style={{ margin: 0 }}>风险预警</h1>
+        <div>
+          <h1 style={{ margin: 0 }}>风险预警</h1>
+          {asOf && (
+            <div style={{ color: '#999', fontSize: 12, marginTop: 4 }}>
+              数据更新: {new Date(asOf).toLocaleString('zh-CN')}
+            </div>
+          )}
+        </div>
         <Space>
           <Button icon={<WarningOutlined />} loading={runDetectionMutation.isPending} onClick={handleRunDetection}>
             运行风险检测
@@ -273,7 +281,7 @@ export default function RiskDashboard() {
 
       <Spin spinning={isLoading}>
         <Row gutter={16} style={{ marginBottom: 24 }}>
-          <Col span={12}>
+          <Col xs={24} lg={12}>
             <Card title="健康度分布" size="small">
               <div style={{ display: 'flex', gap: 24 }}>
                 {Object.entries(HEALTH_LEVEL).map(([key, meta]) => (
@@ -287,7 +295,7 @@ export default function RiskDashboard() {
               </div>
             </Card>
           </Col>
-          <Col span={12}>
+          <Col xs={24} lg={12}>
             <Card title="预警级别分布" size="small">
               <div style={{ display: 'flex', gap: 24 }}>
                 {Object.entries(RISK_ALERT_LEVEL).map(([key, meta]) => (
@@ -304,7 +312,7 @@ export default function RiskDashboard() {
         </Row>
 
         <Row gutter={16}>
-          <Col span={14}>
+          <Col xs={24} lg={14}>
             <Card title="预警列表" size="small">
               <Table
                 dataSource={alerts}
@@ -316,7 +324,7 @@ export default function RiskDashboard() {
               />
             </Card>
           </Col>
-          <Col span={10}>
+          <Col xs={24} lg={10}>
             <Card title="风险客户" size="small" extra={<CheckCircleOutlined />}>
               <Table
                 dataSource={atRisk}
