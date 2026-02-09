@@ -1,11 +1,13 @@
 # 前端现代化改造计划
 
 > 目标：用现代 React 手段重构前端，代码量减少 ~40%，UX 体验质的提升。
-> 原则：**简洁、一致、快**。不加新页面，只改造现有架构和交互模式。
+> 原则：**简洁、一致、快**，且 **前后端 Schema 严格对齐**。不加新页面，只改造现有架构和交互模式。
 
 ---
 
 ## 现状数据
+
+> 注：以下为改造前估算值，上线前需按实际代码再复核一次。
 
 | 指标 | 当前值 |
 |------|--------|
@@ -42,8 +44,14 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 30_000,        // 30s 内认为数据新鲜，不重新请求
       gcTime: 5 * 60_000,       // 5 分钟后清理缓存（原 cacheTime）
-      retry: 2,                 // 失败自动重试 2 次
-      refetchOnWindowFocus: true, // 切回 tab 自动刷新
+      // 避免 4xx 无意义重试；仅对网络错误/5xx 重试
+      retry: (failureCount, error: any) => {
+        const status = error?.response?.status;
+        if (status && status < 500) return false;
+        return failureCount < 2;
+      },
+      // Dashboard 切回 tab 不抖动，必要时在单页覆盖为 true
+      refetchOnWindowFocus: false,
     },
   },
 });
@@ -58,6 +66,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 ### 0.2 创建类型系统
 
 新建 `src/types/` 目录，从后端 Pydantic schema 镜像出前端 interface。
+
+**强约束：** 枚举值必须与后端模型/接口一致（禁止“猜测”或自创状态）。若后端变更，前端类型必须同步更新。
 
 **新建文件：`src/types/models.ts`**
 
@@ -205,8 +215,9 @@ export interface Opportunity {
 }
 
 // ---- 风控 ----
-export type AlertLevel = 'low' | 'medium' | 'high' | 'critical';
-export type AlertStatus = 'active' | 'acknowledged' | 'resolved' | 'dismissed';
+// 注意：与 backend/app/models/risk/models.py 对齐
+export type AlertLevel = 'low' | 'medium' | 'high';
+export type AlertStatus = 'active' | 'acknowledged' | 'resolved' | 'ignored';
 export type HealthLevel = 'healthy' | 'attention' | 'risk' | 'high_risk';
 
 export interface RiskAlert {
@@ -379,8 +390,14 @@ import type { ListParams } from '@/types/models';
 
 // ---- 客户 ----
 export function useCustomers(params?: ListParams) {
+  const paramsKey = [
+    params?.limit ?? null,
+    params?.offset ?? null,
+    params?.search ?? null,
+    params?.status ?? null,
+  ];
   return useQuery({
-    queryKey: ['customers', params],
+    queryKey: ['customers', ...paramsKey],
     queryFn: () => customerApi.list(params).then(r => r.data),
   });
 }
@@ -404,16 +421,28 @@ export function useCreateCustomer() {
 
 // ---- 产品 ----
 export function useProducts(params?: ListParams) {
+  const paramsKey = [
+    params?.limit ?? null,
+    params?.offset ?? null,
+    params?.search ?? null,
+    params?.status ?? null,
+  ];
   return useQuery({
-    queryKey: ['products', params],
+    queryKey: ['products', ...paramsKey],
     queryFn: () => productApi.list(params).then(r => r.data),
   });
 }
 
 // ---- 报价 ----
 export function useQuotes(params?: ListParams) {
+  const paramsKey = [
+    params?.limit ?? null,
+    params?.offset ?? null,
+    params?.search ?? null,
+    params?.status ?? null,
+  ];
   return useQuery({
-    queryKey: ['quotes', params],
+    queryKey: ['quotes', ...paramsKey],
     queryFn: () => quoteApi.list(params).then(r => r.data),
   });
 }
@@ -439,8 +468,14 @@ export function useQuoteVersions(id: string | null) {
 
 // ---- 订单 ----
 export function useOrders(params?: ListParams) {
+  const paramsKey = [
+    params?.limit ?? null,
+    params?.offset ?? null,
+    params?.search ?? null,
+    params?.status ?? null,
+  ];
   return useQuery({
-    queryKey: ['orders', params],
+    queryKey: ['orders', ...paramsKey],
     queryFn: () => orderApi.list(params).then(r => r.data),
   });
 }
@@ -455,6 +490,8 @@ export function useOrder(id: string | null) {
 
 // 其他领域 (analytics, risk, finance, opportunity) 同理
 ```
+
+**注意：** `params` 应来自 `usePagination` 或 `useMemo` 产生的稳定对象，避免每次 render 造成 queryKey 变化与重复请求。
 
 **效果对比 — CustomerList 数据获取：**
 
@@ -485,9 +522,10 @@ export function usePagination(defaultPageSize = 10) {
 
   const onChange = (p: number, ps: number) => {
     setSearchParams(prev => {
-      prev.set('page', String(p));
-      prev.set('pageSize', String(ps));
-      return prev;
+      const next = new URLSearchParams(prev);
+      next.set('page', String(p));
+      next.set('pageSize', String(ps));
+      return next;
     });
   };
 
@@ -780,9 +818,10 @@ const { data } = useQuotes({ ...apiParams, status: statusFilter });
 <Select
   value={statusFilter || 'all'}
   onChange={(v) => setSearchParams(prev => {
-    v === 'all' ? prev.delete('status') : prev.set('status', v);
-    prev.set('page', '1'); // 切筛选回第一页
-    return prev;
+    const next = new URLSearchParams(prev);
+    v === 'all' ? next.delete('status') : next.set('status', v);
+    next.set('page', '1'); // 切筛选回第一页
+    return next;
   })}
   style={{ width: 120 }}
 >
@@ -819,6 +858,8 @@ const { data } = useQuotes({ ...apiParams, status: statusFilter });
 
 对每个页面执行以下检查清单：
 
+- [ ] 确保 queryKey 稳定（参数来自 useMemo/usePagination，避免重复请求）
+- [ ] 枚举/状态值与后端模型一致（不新增前端自造值）
 - [ ] 替换 `useState + useEffect + try/catch` → `useQuery` / `useMutation`
 - [ ] 替换手写统计卡片 → `<StatsRow>`
 - [ ] 替换手写 Drawer + Spin → `<DetailDrawer>` (骨架屏)
@@ -991,6 +1032,8 @@ Phase 5 (全局体验)         ← 可独立执行
 - [ ] 页面间切换时已访问过的数据秒显（缓存命中），后台静默刷新
 - [ ] 所有统计卡片在手机端（<768px）显示为每行 2 个
 - [ ] 分页和筛选状态在 URL 中，刷新不丢失
+- [ ] 前端枚举与后端 schema 全对齐（无 `critical`/`dismissed` 等虚构值）
+- [ ] 列表页 queryKey 稳定，切换不产生重复请求抖动
 - [ ] `any` 类型使用 < 10 处（目前 ~120 处）
 - [ ] 无硬编码颜色/标签映射散落在页面组件中
 - [ ] 加载中显示骨架屏而非空白 + 转圈
