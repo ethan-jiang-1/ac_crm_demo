@@ -107,13 +107,13 @@ const moduleData: ModuleStatus[] = [
 ];
 
 const testRunSummary = {
-  lastRunAt: '2026-02-09 15:30',
+  lastRunAt: '2026-02-09 15:43',
   backend: {
-    total: 243,
-    passed: 243,
+    total: 245,
+    passed: 245,
     failed: 0,
-    duration: '23.63s',
-    coverage: '72%',
+    duration: '27.12s',
+    coverage: '73%',
   },
   frontend: {
     total: 6,
@@ -123,7 +123,7 @@ const testRunSummary = {
   },
   breakdown: {
     backendIntegration: 7,
-    backendE2E: 1,
+    backendE2E: 3,
     backendUnit: 235,
   },
 };
@@ -151,8 +151,8 @@ const testAssetRows = [
     key: 'backend-e2e',
     layer: '后端E2E',
     scope: 'CRM 全链路流程回归',
-    total: 1,
-    passed: 1,
+    total: 3,
+    passed: 3,
     tool: 'pytest',
     note: '关键业务路径守门',
   },

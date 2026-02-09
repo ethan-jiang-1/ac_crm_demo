@@ -195,6 +195,16 @@ async def get_alerts(
     return alerts
 
 
+@router.get("/alerts/dashboard", response_model=AlertDashboard)
+async def get_alert_dashboard(
+    db=Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Get alert dashboard summary."""
+    service = AlertService(db)
+    return await service.get_alert_dashboard()
+
+
 @router.get("/alerts/{alert_id}", response_model=AlertResponse)
 async def get_alert(
     alert_id: str,
@@ -245,17 +255,6 @@ async def run_risk_detection(
     service = AlertService(db)
     results = await service.run_risk_detection()
     return results
-
-
-@router.get("/alerts/dashboard", response_model=AlertDashboard)
-async def get_alert_dashboard(
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    """Get alert dashboard summary."""
-    service = AlertService(db)
-    return await service.get_alert_dashboard()
-
 
 # Legacy endpoint for receivable aging (redirects to finance module)
 @router.get("/receivables/aging")

@@ -5,11 +5,11 @@ Owner: Codex + Team
 
 ## 0) Baseline (Current State)
 
-- Backend tests: 243 passed (pytest)
+- Backend tests: 245 passed (pytest)
 - Frontend tests: 6 passed (vitest)
-- Backend coverage: 72% (full suite)
+- Backend coverage: 73% (full suite)
 - Integration tests: 7
-- Backend E2E: 1
+- Backend E2E: 3
 - Frontend E2E: 0
 
 ## 1) Target Distribution (Next 2 Iterations)
@@ -80,10 +80,12 @@ Exit criteria:
 
 Goal: 2-3 E2E tests (HTTP flow).
 
+Status: completed (2026-02-09)
+
 Targets:
-- C1: Auth -> create customer -> create quote -> approve -> create order
-- C2: Finance dashboard endpoint returns expected totals
-- C3: Risk dashboard endpoint returns at least 1 alert
+- [x] C1: Auth -> create customer -> create quote -> approve -> create order
+- [x] C2: Finance dashboard endpoint returns expected totals
+- [x] C3: Risk dashboard endpoint returns at least 1 alert
 
 Expected test count: +2
 
