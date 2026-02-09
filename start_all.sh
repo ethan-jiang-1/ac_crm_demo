@@ -190,7 +190,7 @@ fi
 
 export VITE_API_BASE="$FRONTEND_API_BASE"
 
-npm run dev -- --port $FRONTEND_PORT > "$LOGS_DIR/frontend_console.log" 2>&1 &
+npm run dev -- --host 0.0.0.0 --port $FRONTEND_PORT > "$LOGS_DIR/frontend_console.log" 2>&1 &
 FRONTEND_PID=$!
 
 echo -e "  ${GREEN}Frontend PID: $FRONTEND_PID, Port: $FRONTEND_PORT${NC}"

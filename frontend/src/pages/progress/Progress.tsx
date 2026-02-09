@@ -107,19 +107,19 @@ const moduleData: ModuleStatus[] = [
 ];
 
 const testRunSummary = {
-  lastRunAt: '2026-02-09 23:10',
+  lastRunAt: '2026-02-10 00:51',
   backend: {
     total: 245,
     passed: 245,
     failed: 0,
-    duration: '33.47s',
+    duration: '24.03s',
     coverage: '73%',
   },
   frontend: {
     total: 8,
     passed: 8,
     failed: 0,
-    duration: '3.27s',
+    duration: '2.84s',
   },
   frontendE2E: {
     total: 6,
