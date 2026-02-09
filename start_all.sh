@@ -11,6 +11,7 @@ cd "$(dirname "$0")"
 PROJECT_ROOT=$(pwd)
 LOGS_DIR="$PROJECT_ROOT/logs"
 PIDS_FILE="$PROJECT_ROOT/.pids"
+HTTP_STARTUP_TIMEOUT=20
 
 # Colors
 GREEN='\033[0;32m'
@@ -35,6 +36,60 @@ find_free_port() {
         fi
     done
     return 1
+}
+
+# 等待 HTTP 服务就绪
+wait_for_http() {
+    local url=$1
+    local name=$2
+    local timeout=${3:-$HTTP_STARTUP_TIMEOUT}
+    local start_ts
+    start_ts=$(date +%s)
+
+    while true; do
+        local code
+        code=$(curl -s -o /dev/null -w "%{http_code}" "$url" || true)
+        if [[ "$code" =~ ^2|^3 ]]; then
+            echo -e "  ${GREEN}${name} ready (${code})${NC}"
+            return 0
+        fi
+
+        local now_ts
+        now_ts=$(date +%s)
+        if [ $((now_ts - start_ts)) -ge "$timeout" ]; then
+            echo -e "${RED}${name} failed to respond within ${timeout}s${NC}"
+            return 1
+        fi
+        sleep 1
+    done
+}
+
+# 读取前端 API_BASE 配置
+resolve_frontend_api_base() {
+    local env_file="$PROJECT_ROOT/frontend/.env"
+    local base="${VITE_API_BASE:-}"
+
+    if [ -z "$base" ] && [ -f "$env_file" ]; then
+        base=$(grep -E '^VITE_API_BASE=' "$env_file" | tail -n 1 | sed 's/^VITE_API_BASE=//' | tr -d '"')
+    fi
+
+    if [ -z "$base" ]; then
+        base="/api/v1"
+    fi
+
+    echo "$base"
+}
+
+# 推导健康检查 URL
+resolve_health_url() {
+    local base="$1"
+    if [[ "$base" == */api/v1 ]]; then
+        echo "${base%/api/v1}/health"
+    elif [[ "$base" == */api ]]; then
+        echo "${base%/api}/health"
+    else
+        echo "${base%/}/health"
+    fi
 }
 
 # 清理函数
@@ -97,10 +152,15 @@ if [ "$DEV_MODE" = true ]; then
     echo -e "  ${YELLOW}Auth: DISABLED (SKIP_AUTH=true)${NC}"
 fi
 
-# 等待后端启动
-sleep 2
+# 等待后端启动并健康检查
+sleep 1
 if ! kill -0 $BACKEND_PID 2>/dev/null; then
     echo -e "${RED}Backend failed to start. Check $LOGS_DIR/backend_console.log${NC}"
+    exit 1
+fi
+if ! wait_for_http "http://localhost:$BACKEND_PORT/health" "Backend"; then
+    tail -n 60 "$LOGS_DIR/backend_console.log" | sed 's/^/  /'
+    kill $BACKEND_PID 2>/dev/null
     exit 1
 fi
 echo ""
@@ -117,11 +177,58 @@ fi
 echo "Starting Frontend on port $FRONTEND_PORT..."
 cd "$PROJECT_ROOT/frontend"
 export BACKEND_PORT=$BACKEND_PORT
+FRONTEND_API_BASE=$(resolve_frontend_api_base)
+
+# 如果 VITE_API_BASE 指向本机但端口不一致，则自动修正为当前后端端口
+if [[ "$FRONTEND_API_BASE" =~ ^http://(localhost|127\.0\.0\.1|0\.0\.0\.0):([0-9]+) ]]; then
+    FRONTEND_API_PORT="${BASH_REMATCH[2]}"
+    if [ "$FRONTEND_API_PORT" != "$BACKEND_PORT" ]; then
+        echo -e "${YELLOW}  Detected VITE_API_BASE port mismatch (${FRONTEND_API_PORT} != ${BACKEND_PORT}); overriding for this run${NC}"
+        FRONTEND_API_BASE="http://localhost:${BACKEND_PORT}/api/v1"
+    fi
+fi
+
+export VITE_API_BASE="$FRONTEND_API_BASE"
+
 npm run dev -- --port $FRONTEND_PORT > "$LOGS_DIR/frontend_console.log" 2>&1 &
 FRONTEND_PID=$!
 
 echo -e "  ${GREEN}Frontend PID: $FRONTEND_PID, Port: $FRONTEND_PORT${NC}"
 echo -e "  ${GREEN}Proxy /api -> http://localhost:$BACKEND_PORT${NC}"
+
+# 等待前端启动并健康检查
+sleep 1
+if ! kill -0 $FRONTEND_PID 2>/dev/null; then
+    echo -e "${RED}Frontend failed to start. Check $LOGS_DIR/frontend_console.log${NC}"
+    kill $BACKEND_PID 2>/dev/null
+    exit 1
+fi
+if ! wait_for_http "http://localhost:$FRONTEND_PORT/" "Frontend"; then
+    tail -n 60 "$LOGS_DIR/frontend_console.log" | sed 's/^/  /'
+    kill $FRONTEND_PID 2>/dev/null
+    kill $BACKEND_PID 2>/dev/null
+    exit 1
+fi
+
+# 验证前端能够访问后端
+if [[ "$VITE_API_BASE" == /* ]]; then
+    if ! wait_for_http "http://localhost:$FRONTEND_PORT/api/v1/health" "Frontend->Backend"; then
+        echo -e "${RED}Frontend cannot reach backend via proxy (/api)${NC}"
+        tail -n 60 "$LOGS_DIR/frontend_console.log" | sed 's/^/  /'
+        kill $FRONTEND_PID 2>/dev/null
+        kill $BACKEND_PID 2>/dev/null
+        exit 1
+    fi
+else
+    API_HEALTH_URL=$(resolve_health_url "$VITE_API_BASE")
+    if ! wait_for_http "$API_HEALTH_URL" "API Base"; then
+        echo -e "${RED}API Base unreachable: $API_HEALTH_URL${NC}"
+        tail -n 60 "$LOGS_DIR/frontend_console.log" | sed 's/^/  /'
+        kill $FRONTEND_PID 2>/dev/null
+        kill $BACKEND_PID 2>/dev/null
+        exit 1
+    fi
+fi
 
 # 写入 PID 文件
 cat > "$PIDS_FILE" <<EOF

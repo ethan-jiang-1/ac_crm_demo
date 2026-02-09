@@ -53,6 +53,12 @@ async def health_check():
     }
 
 
+@app.get("/api/v1/health", tags=["Health"])
+async def api_health_check():
+    """Health check endpoint (API base)."""
+    return await health_check()
+
+
 @app.get("/", tags=["Root"])
 async def root():
     """Root endpoint."""
