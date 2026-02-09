@@ -251,7 +251,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   borderLeft: location.pathname === '/risk' ? '3px solid #1976d2' : '3px solid transparent'
                 }}
               >
-                风险预警
+                ⚠️ 风险预警
               </Link>
               <Link
                 to="/finance"
@@ -265,7 +265,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   borderLeft: location.pathname === '/finance' ? '3px solid #1976d2' : '3px solid transparent'
                 }}
               >
-                财务应收
+                💰 财务应收
               </Link>
             </>
           )}
