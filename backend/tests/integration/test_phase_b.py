@@ -3,11 +3,12 @@
 TRACE: GOAL-FIN-001, GOAL-RISK-001, GOAL-SALE-001, GOAL-ANALYTICS-001
 SUBPLAN: WS05_TEST_ASSET_PHASE_B
 """
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from sqlalchemy import select, func, and_
 
+from app.core.time import utcnow
 from app.models.order.models import Order, PaymentStatus
 from app.services.analytics.sales_funnel import SalesFunnelAnalytics
 from app.services.finance.collection_service import CollectionService
@@ -115,7 +116,7 @@ async def test_sales_funnel_summary_counts(story_data, db_session):
     order = story_data["strategic_upgrade"]["order"]
     assert order is not None
 
-    end_date = datetime.utcnow()
+    end_date = utcnow()
     start_date = end_date - timedelta(days=30)
 
     service = SalesFunnelAnalytics(db_session)

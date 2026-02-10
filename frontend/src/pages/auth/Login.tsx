@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { authApi } from '../../services/api';
-import { Card, Tabs, Button, Input, Alert, Tag, Space, Typography } from 'antd';
+import { Card, Tabs, Button, Input, Alert, Tag, Space, Typography, Checkbox, message } from 'antd';
 import {
   MobileOutlined,
   SafetyOutlined,
@@ -54,13 +54,16 @@ const DEV_ROLES = [
 ];
 
 export default function Login() {
-  const [activeTab, setActiveTab] = useState<'dev' | 'sms'>('dev');
+  const [activeTab, setActiveTab] = useState<'dev' | 'sms' | 'biometric'>('dev');
   const [phone, setPhone] = useState('13800138000');
   const [code, setCode] = useState('123456');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [step, setStep] = useState<'phone' | 'code'>('phone');
   const [isDevMode, setIsDevMode] = useState(false);
+  const [enableBiometric, setEnableBiometric] = useState(false);
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
+  const [biometricFails, setBiometricFails] = useState(0);
 
   // 检测是否为开发环境
   useEffect(() => {
@@ -72,6 +75,14 @@ export default function Login() {
     } else {
       setActiveTab('sms');
     }
+  }, []);
+
+  useEffect(() => {
+    const enabled = localStorage.getItem('biometricEnabled') === 'true';
+    const failCount = Number(localStorage.getItem('biometricFailCount') || 0);
+    setBiometricEnabled(enabled);
+    setEnableBiometric(enabled);
+    setBiometricFails(Number.isNaN(failCount) ? 0 : failCount);
   }, []);
 
   // 开发环境快速登录
@@ -118,12 +129,57 @@ export default function Login() {
       } catch (e) {
         // 忽略获取用户信息失败
       }
+
+      if (enableBiometric) {
+        localStorage.setItem('biometricEnabled', 'true');
+        localStorage.setItem('biometricFailCount', '0');
+        setBiometricEnabled(true);
+        setBiometricFails(0);
+      } else {
+        localStorage.removeItem('biometricEnabled');
+        localStorage.removeItem('biometricFailCount');
+        setBiometricEnabled(false);
+        setBiometricFails(0);
+      }
       
       window.location.href = '/dashboard';
     } catch (err: any) {
       setError(err.response?.data?.detail?.message || '登录失败');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleBiometricLogin = () => {
+    if (biometricFails >= 3) {
+      message.error('生物识别失败次数过多，请使用短信登录');
+      setActiveTab('sms');
+      return;
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+      message.warning('请先使用短信登录并开启生物识别');
+      setActiveTab('sms');
+      return;
+    }
+
+    const ok = window.confirm('模拟生物识别验证？');
+    if (ok) {
+      localStorage.setItem('biometricFailCount', '0');
+      setBiometricFails(0);
+      window.location.href = '/dashboard';
+      return;
+    }
+
+    const nextFails = biometricFails + 1;
+    localStorage.setItem('biometricFailCount', String(nextFails));
+    setBiometricFails(nextFails);
+    if (nextFails >= 3) {
+      message.error('生物识别失败次数过多，请使用短信登录');
+      setActiveTab('sms');
+    } else {
+      message.warning(`生物识别失败，还剩 ${3 - nextFails} 次机会`);
     }
   };
 
@@ -193,6 +249,49 @@ export default function Login() {
         </div>
       ),
     },
+    ...(biometricEnabled ? [
+      {
+        key: 'biometric',
+        label: (
+          <span>
+            <SafetyOutlined /> 生物识别
+          </span>
+        ),
+        children: (
+          <div>
+            <Alert
+              message="生物识别登录（模拟）"
+              description="用于演示二次验证流程，失败 3 次将回退到短信登录。"
+              type="info"
+              showIcon
+              style={{ marginBottom: 16 }}
+            />
+            <Space direction="vertical" style={{ width: '100%' }} size="middle">
+              <Button type="primary" size="large" block onClick={handleBiometricLogin}>
+                使用生物识别登录
+              </Button>
+              <Button
+                size="large"
+                block
+                onClick={() => {
+                  localStorage.removeItem('biometricEnabled');
+                  localStorage.removeItem('biometricFailCount');
+                  setBiometricEnabled(false);
+                  setEnableBiometric(false);
+                  setBiometricFails(0);
+                  setActiveTab('sms');
+                }}
+              >
+                关闭生物识别
+              </Button>
+            </Space>
+            <div style={{ marginTop: 16, fontSize: 12, color: '#999' }}>
+              已失败 {biometricFails} 次
+            </div>
+          </div>
+        ),
+      },
+    ] : []),
     {
       key: 'sms',
       label: (
@@ -263,6 +362,17 @@ export default function Login() {
               >
                 登录
               </Button>
+              <div>
+                <Checkbox
+                  checked={enableBiometric}
+                  onChange={(e) => setEnableBiometric(e.target.checked)}
+                >
+                  登录后启用生物识别（模拟）
+                </Checkbox>
+                <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>
+                  失败 3 次将回退到短信登录
+                </div>
+              </div>
               <Button
                 size="large"
                 block
@@ -291,8 +401,10 @@ export default function Login() {
     },
   ];
 
-  // 生产环境只显示 SMS 登录
-  const visibleItems = isDevMode ? items : items.filter(i => i.key === 'sms');
+  // 生产环境显示 SMS + 生物识别（如已启用）
+  const visibleItems = isDevMode
+    ? items
+    : items.filter(i => i.key === 'sms' || i.key === 'biometric');
 
   return (
     <div style={{ 
@@ -311,7 +423,7 @@ export default function Login() {
 
         <Tabs
           activeKey={activeTab}
-          onChange={(key) => setActiveTab(key as 'dev' | 'sms')}
+          onChange={(key) => setActiveTab(key as 'dev' | 'sms' | 'biometric')}
           items={visibleItems}
           centered
         />

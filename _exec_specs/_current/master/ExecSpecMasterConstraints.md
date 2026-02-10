@@ -51,7 +51,7 @@
 
 ### Decision Policy（同类问题一致性）
 - 横切问题统一口径：日志(结构化JSON)、配置(pydantic-settings)、错误处理(统一异常类)、DTO(Pydantic BaseModel)
-- 例外登记与裁决入口：Dashboard TODO / HITL
+- 例外登记与裁决入口：`_exec_specs/_current/master/ExecSpecMasterDashboard.md`
 
 ### Approved Set（本轮预先批准）
 - FastAPI 0.104+ / React 18+ / TypeScript 5.x
@@ -73,3 +73,4 @@
 
 ## Change Log
 - 2026-02-06 — 初始生成 ExecSpec 编译产物 (Evidence: Build_Exec_Spec_Plans.md Step 5)
+- 2026-02-10 — 更新例外登记入口指向 Dashboard

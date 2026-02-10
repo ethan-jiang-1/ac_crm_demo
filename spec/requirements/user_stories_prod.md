@@ -26,12 +26,12 @@ sn: PROD
 - **Valuable（有价值）**: 统一产品信息源，减少信息不同步
 - **Estimable（可估算）**: 规模 M，2周左右
 - **Small（小）**: 标准管理功能
-- **Testable（可测试）**: （AC待补充）
+- **Testable（可测试）**: 通过 AC-PROD-001~004 验证
 
 **规模**: M  
 **依赖**: 无  
-**相关 AC**: （待补充）
+**相关 AC**: AC-PROD-001, AC-PROD-002, AC-PROD-003, AC-PROD-004
 
 ---
 
-*文档: user_stories_prod.md | US数量: 1 | 最后更新: 2026-02-05 18:35:00*
+*文档: user_stories_prod.md | US数量: 1 | 最后更新: 2026-02-10 11:00:00*

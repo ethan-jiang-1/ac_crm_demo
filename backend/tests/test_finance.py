@@ -4,9 +4,10 @@ GOAL/TRACE: GOAL-FIN-001 | VS-FIN-001
 AC-FIN-001, AC-FIN-002, AC-FIN-003, AC-FIN-004
 """
 import pytest
-from datetime import datetime, timedelta
+from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from app.core.time import utcnow
 from app.services.finance.receivable_service import ReceivableService
 from app.services.finance.collection_service import CollectionService
 from app.models.finance.models import CollectionStatus, CollectionPriority
@@ -353,11 +354,11 @@ class TestACScenarios:
         Then 系统要求填写原因，并自动升级风险等级，通知财务和主管
         """
         collection_record = {
-            "collection_time": datetime.utcnow().isoformat(),
+            "collection_time": utcnow().isoformat(),
             "communication_method": "phone",  # phone, email, visit
             "customer_feedback": "承诺下周付款",
-            "promised_payment_date": (datetime.utcnow() + timedelta(days=7)).isoformat(),
-            "next_follow_up": (datetime.utcnow() + timedelta(days=3)).isoformat(),
+            "promised_payment_date": (utcnow() + timedelta(days=7)).isoformat(),
+            "next_follow_up": (utcnow() + timedelta(days=3)).isoformat(),
         }
         
         assert "collection_time" in collection_record
@@ -411,7 +412,7 @@ def test_summary():
     print(f"  - AC-FIN-003: 智能回款催收提醒")
     print(f"  - AC-FIN-004: 催收任务跟踪")
     
-    return total_tests
+    assert total_tests > 0
 
 
 if __name__ == "__main__":

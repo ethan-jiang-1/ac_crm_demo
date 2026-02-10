@@ -9,6 +9,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.core.time import utcnow
 
 class UserRole(str, Enum):
     """User roles for RBAC."""
@@ -27,8 +28,8 @@ class User(BaseModel):
     avatar_url: Optional[str] = None
     wechat_openid: Optional[str] = None
     is_active: bool = True
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
 
 
 class TokenPayload(BaseModel):
@@ -37,7 +38,7 @@ class TokenPayload(BaseModel):
     role: UserRole
     permissions: list[str] = Field(default_factory=list)
     exp: Optional[datetime] = None
-    iat: datetime = Field(default_factory=datetime.utcnow)
+    iat: datetime = Field(default_factory=utcnow)
 
 
 class TokenResponse(BaseModel):

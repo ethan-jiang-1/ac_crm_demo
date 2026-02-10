@@ -5,14 +5,14 @@ GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001
 from typing import Optional, List
 
 import io
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.time import utcnow
 from app.auth.dependencies import get_current_user, require_role
 from app.auth.models import UserRole
 from app.services.quote_service import QuoteService
@@ -68,8 +68,7 @@ class QuoteResponse(BaseModel):
     status: str
     created_at: str
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QuoteListResponse(BaseModel):
@@ -256,7 +255,7 @@ async def get_shared_quote(
     if not quote:
         raise HTTPException(status_code=404, detail="分享链接无效")
 
-    if quote.valid_until and quote.valid_until < datetime.utcnow():
+    if quote.valid_until and quote.valid_until < utcnow():
         await service.record_expired_share_access(quote, token)
         raise HTTPException(status_code=410, detail="报价单已过期")
 
@@ -281,7 +280,7 @@ async def get_shared_quote_pdf(
     if not quote:
         raise HTTPException(status_code=404, detail="分享链接无效")
 
-    if quote.valid_until and quote.valid_until < datetime.utcnow():
+    if quote.valid_until and quote.valid_until < utcnow():
         await service.record_expired_share_access(quote, token)
         raise HTTPException(status_code=410, detail="报价单已过期")
 

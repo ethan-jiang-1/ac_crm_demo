@@ -89,6 +89,14 @@ export default function ProductList() {
       ),
     },
     {
+      title: '版本',
+      dataIndex: 'version',
+      key: 'version',
+      render: (version: string) => (
+        <Tag color="geekblue">{version || '-'}</Tag>
+      ),
+    },
+    {
       title: '价格',
       dataIndex: 'base_price',
       key: 'price',

@@ -4,12 +4,13 @@ GOAL/TRACE: GOAL-SALE-001 | VS-SALE-001 | US-SALE-001,US-SALE-002,US-SALE-003 | 
 Primary: US-SALE-003
 Slice: VS-SALE-001
 """
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Dict, Any, List
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.time import utcnow
 from app.models.opportunity import Opportunity, OpportunityStage, OpportunityStatus
 
 
@@ -24,7 +25,7 @@ class ReminderService:
 
     async def get_daily_reminders(self, owner_id: str) -> Dict[str, Any]:
         """Get daily reminders for a sales rep."""
-        now = datetime.utcnow()
+        now = utcnow()
         start_of_day = now.replace(hour=0, minute=0, second=0, microsecond=0)
         end_of_day = start_of_day + timedelta(days=1)
 

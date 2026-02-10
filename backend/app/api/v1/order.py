@@ -5,7 +5,7 @@ GOAL/TRACE: GOAL-ORDER-001 | VS-ORDER-001
 from typing import Optional, List
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -72,8 +72,7 @@ class OrderResponse(BaseModel):
     payment_status: str
     created_at: str
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OrderListResponse(BaseModel):

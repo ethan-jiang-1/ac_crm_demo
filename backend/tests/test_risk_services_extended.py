@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer, FollowUpRecord
 from app.models.order.models import Order, OrderStatus, PaymentStatus
 from app.models.risk.models import CustomerHealthScore, HealthLevel, AlertLevel, AlertStatus
@@ -51,7 +52,7 @@ async def _create_order(
         total_amount=total_amount,
         paid_amount=0,
         remaining_amount=total_amount,
-        created_at=created_at or datetime.utcnow(),
+        created_at=created_at or utcnow(),
     )
     db_session.add(order)
     await db_session.commit()
@@ -106,7 +107,7 @@ async def test_health_score_calculation_and_update(db_session):
         follow_up_type="phone",
         content="Recent check-in",
         sales_id="sales-001",
-        created_at=datetime.utcnow() - timedelta(days=2),
+        created_at=utcnow() - timedelta(days=2),
     )
     db_session.add(follow_up)
     await db_session.commit()

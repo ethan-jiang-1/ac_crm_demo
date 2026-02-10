@@ -7,7 +7,6 @@ sc_ref: SC-ORDER-001
 ac_ref: AC-ORDER-001, AC-ORDER-002, AC-ORDER-003
 slice_id: VS-ORDER-001
 """
-from datetime import datetime
 from enum import Enum
 from typing import Optional
 
@@ -15,6 +14,7 @@ from sqlalchemy import Column, String, DateTime, Text, Float, Integer, ForeignKe
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.time import utcnow
 
 
 class OrderStatus(str, Enum):
@@ -108,8 +108,8 @@ class Order(Base):
     tracking_number = Column(String(100), comment="物流单号")
     
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     created_by = Column(String(36), comment="创建人ID")
     updated_by = Column(String(36), comment="更新人ID")
     
@@ -215,7 +215,7 @@ class OrderItem(Base):
     product_snapshot = Column(Text, comment="产品数据快照(JSON)")
     
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
     
     # Relationships
     order = relationship("Order", back_populates="items")
@@ -277,7 +277,7 @@ class Payment(Base):
     notes = Column(Text, comment="备注")
     
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
     created_by = Column(String(36), comment="记录人ID")
     
     # Relationships

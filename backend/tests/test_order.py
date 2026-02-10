@@ -10,6 +10,7 @@ slice_id: VS-ORDER-001
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.time import utcnow
 from app.main import app
 
 
@@ -403,13 +404,12 @@ class TestOrderModels:
     def test_order_number_generation(self):
         """Test order number generation format."""
         import re
-        from datetime import datetime
         
         # Expected format: O-YYYYMMDD-XXXX
         pattern = r'^O-\d{8}-\d{4}$'
         
         # Mock order number
-        date_str = datetime.utcnow().strftime("%Y%m%d")
+        date_str = utcnow().strftime("%Y%m%d")
         order_number = f"O-{date_str}-0001"
         
         assert re.match(pattern, order_number)
@@ -418,13 +418,12 @@ class TestOrderModels:
     def test_payment_number_generation(self):
         """Test payment number generation format."""
         import re
-        from datetime import datetime
         
         # Expected format: P-YYYYMMDD-XXXX
         pattern = r'^P-\d{8}-\d{4}$'
         
         # Mock payment number
-        date_str = datetime.utcnow().strftime("%Y%m%d")
+        date_str = utcnow().strftime("%Y%m%d")
         payment_number = f"P-{date_str}-0001"
         
         assert re.match(pattern, payment_number)

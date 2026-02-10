@@ -14,6 +14,9 @@ export default defineConfig({
   },
   test: {
     exclude: ['e2e/**'],
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
   },
   server: {
     port: 3000,

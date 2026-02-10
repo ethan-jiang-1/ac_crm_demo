@@ -7,7 +7,6 @@ sc_ref: SC-CUST-001
 ac_ref: AC-CUST-001, AC-CUST-002, AC-CUST-003, AC-CUST-004
 slice_id: VS-CUST-001
 """
-from datetime import datetime
 from enum import Enum
 from typing import Optional
 
@@ -15,6 +14,7 @@ from sqlalchemy import Column, String, DateTime, Text, Float, Integer, ForeignKe
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.time import utcnow
 
 
 class CustomerStatus(str, Enum):
@@ -77,8 +77,8 @@ class Customer(Base):
     team_id = Column(String(36), index=True, comment="所属团队ID")
     
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     last_contact_at = Column(DateTime, comment="最后联系时间")
     
     # Relationships
@@ -142,7 +142,7 @@ class FollowUpRecord(Base):
     sales_id = Column(String(36), comment="跟进销售ID")
     
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
     
     # Relationships
     customer = relationship("Customer", back_populates="follow_ups")

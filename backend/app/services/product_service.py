@@ -8,13 +8,13 @@ slice_id: VS-PROD-001
 """
 import uuid
 import json
-from datetime import datetime
 from typing import Optional, List, Tuple
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc, asc
 from sqlalchemy.orm import selectinload
 
+from app.core.time import utcnow
 from app.models.product.models import Product, ProductCategory, ProductStatus, PricingModel, ProductVersion
 
 
@@ -165,7 +165,7 @@ class ProductService:
             changes.append("attributes updated")
         
         product.updated_by = updated_by
-        product.updated_at = datetime.utcnow()
+        product.updated_at = utcnow()
         
         await self.db.commit()
         await self.db.refresh(product)
@@ -310,7 +310,7 @@ class ProductService:
             if hasattr(category, key) and value is not None:
                 setattr(category, key, value)
         
-        category.updated_at = datetime.utcnow()
+        category.updated_at = utcnow()
         
         await self.db.commit()
         await self.db.refresh(category)

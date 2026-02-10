@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer
 from app.models.finance.models import CollectionStatus, CollectionPriority
 from app.models.order.models import Order, OrderStatus, PaymentStatus, Payment
@@ -55,7 +56,7 @@ async def _create_order(
         total_amount=total_amount,
         paid_amount=paid_amount,
         remaining_amount=remaining_amount,
-        created_at=created_at or datetime.utcnow(),
+        created_at=created_at or utcnow(),
     )
     db_session.add(order)
     await db_session.commit()
@@ -148,8 +149,8 @@ async def test_receivable_grouping_and_plan_vs_actual(db_session):
     by_sales = await service.get_receivable_by_sales()
     assert len(by_sales) == 2
 
-    start_date = datetime.utcnow() - timedelta(days=10)
-    end_date = datetime.utcnow() + timedelta(days=10)
+    start_date = utcnow() - timedelta(days=10)
+    end_date = utcnow() + timedelta(days=10)
 
     order_for_payment = await _create_order(
         db_session,
@@ -168,7 +169,7 @@ async def test_receivable_grouping_and_plan_vs_actual(db_session):
         payment_number="PAY-PLAN-1",
         amount=1000,
         status="planned",
-        scheduled_date=datetime.utcnow(),
+        scheduled_date=utcnow(),
     )
     actual_payment = Payment(
         id=_new_id(),
@@ -176,7 +177,7 @@ async def test_receivable_grouping_and_plan_vs_actual(db_session):
         payment_number="PAY-ACT-1",
         amount=950,
         status="completed",
-        paid_at=datetime.utcnow(),
+        paid_at=utcnow(),
     )
     db_session.add_all([planned_payment, actual_payment])
     await db_session.commit()
@@ -187,8 +188,8 @@ async def test_receivable_grouping_and_plan_vs_actual(db_session):
     assert comparison["status"] == "on_track"
 
     behind = await service.get_payment_plan_vs_actual(
-        datetime.utcnow() - timedelta(days=1),
-        datetime.utcnow() + timedelta(days=1),
+        utcnow() - timedelta(days=1),
+        utcnow() + timedelta(days=1),
     )
     assert behind["status"] in {"on_track", "at_risk", "behind"}
 
@@ -222,7 +223,7 @@ async def test_collection_task_lifecycle_and_dashboard(db_session):
 
     updated = await service.update_collection_task(
         task_id=task.id,
-        promised_date=datetime.utcnow() + timedelta(days=7),
+        promised_date=utcnow() + timedelta(days=7),
         notes="Promised payment",
     )
     assert updated.status == CollectionStatus.PROMISED.value
@@ -264,7 +265,7 @@ async def test_collection_reminders_processing(db_session):
         remaining_amount=500,
     )
 
-    base_now = datetime.utcnow()
+    base_now = utcnow()
     due_soon_task = await CollectionService(db_session).create_collection_task(
         order_id=order.id,
         assigned_to="collector-002",

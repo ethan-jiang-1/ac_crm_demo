@@ -4,7 +4,6 @@ GOAL/TRACE: GOAL-RISK-001 | VS-RISK-001
 AC-RISK-001, AC-RISK-002, AC-RISK-003, AC-RISK-004
 """
 import pytest
-from datetime import datetime, timedelta
 
 from app.services.risk.health_score_service import HealthScoreService
 from app.services.risk.alert_service import AlertService
@@ -355,7 +354,7 @@ def test_summary():
     print(f"  - AC-RISK-003: 应收账款账龄分析")
     print(f"  - AC-RISK-004: 逾期账款催收升级")
     
-    return total_tests
+    assert total_tests > 0
 
 
 if __name__ == "__main__":

@@ -3,10 +3,11 @@
 GOAL/TRACE: GOAL-SALE-001 | VS-SALE-001 | US-SALE-001,US-SALE-002,US-SALE-003 | SC-SALE-001
 """
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer
 from app.models.opportunity import Opportunity, OpportunityStage, OpportunityStatus
 from app.services.opportunity_service import OpportunityService
@@ -121,7 +122,7 @@ async def test_prediction_data_sufficient(db_session):
     db_session.add(customer)
     await db_session.flush()
 
-    now = datetime.utcnow()
+    now = utcnow()
     for idx in range(20):
         opp = Opportunity(
             id=str(uuid.uuid4()),
@@ -180,10 +181,10 @@ async def test_reminders_overdue_and_stagnant(db_session):
         title="提醒商机",
         stage=OpportunityStage.QUOTE.value,
         status=OpportunityStatus.OPEN.value,
-        stage_entered_at=datetime.utcnow() - timedelta(days=16),
-        last_follow_up_at=datetime.utcnow() - timedelta(days=8),
-        next_follow_up_at=datetime.utcnow(),
-        created_at=datetime.utcnow() - timedelta(days=20),
+        stage_entered_at=utcnow() - timedelta(days=16),
+        last_follow_up_at=utcnow() - timedelta(days=8),
+        next_follow_up_at=utcnow(),
+        created_at=utcnow() - timedelta(days=20),
     )
     db_session.add(opportunity)
     await db_session.flush()

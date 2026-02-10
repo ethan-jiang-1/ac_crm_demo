@@ -3,10 +3,11 @@
 GOAL/TRACE: GOAL-REPT-001 | VS-REPT-001 | US-REPT-001,US-REPT-002 | SC-REPT-001
 """
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer
 from app.models.order.models import Order, OrderStatus, PaymentStatus
 from app.models.quoting.models import Quote, QuoteStatus
@@ -16,7 +17,7 @@ from app.services.analytics.executive_insights import ExecutiveInsightService
 @pytest.mark.asyncio
 async def test_executive_overview_kpis_and_insights(db_session):
     """AC-REPT-001/002: executive KPIs and AI insights payload."""
-    now = datetime.utcnow()
+    now = utcnow()
     customer = Customer(
         id=str(uuid.uuid4()),
         name="洞察客户",
@@ -71,7 +72,7 @@ async def test_executive_overview_kpis_and_insights(db_session):
 @pytest.mark.asyncio
 async def test_leaderboard_and_radar_payloads(db_session):
     """AC-REPT-004/005: leaderboard and ability radar payloads."""
-    now = datetime.utcnow()
+    now = utcnow()
 
     customer1 = Customer(
         id=str(uuid.uuid4()),

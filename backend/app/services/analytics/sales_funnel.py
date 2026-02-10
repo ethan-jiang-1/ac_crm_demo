@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, or_
 from sqlalchemy.orm import aliased
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer, CustomerStatus
 from app.models.quoting.models import Quote, QuoteStatus
 from app.models.order.models import Order, OrderStatus
@@ -27,7 +28,7 @@ class SalesFunnelAnalytics:
     ) -> Dict[str, Any]:
         """Get sales funnel overview data."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=30)
         
@@ -269,7 +270,7 @@ class SalesFunnelAnalytics:
     ) -> Dict[str, Any]:
         """Get sales performance over time."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=30)
         

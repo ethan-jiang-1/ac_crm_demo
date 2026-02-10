@@ -1,0 +1,15 @@
+"""Time helpers.
+
+TRACE: STRUCT-001
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+
+def utcnow() -> datetime:
+    """Return a naive UTC datetime for legacy DB columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+__all__ = ["utcnow"]

@@ -8,12 +8,12 @@ ac_ref: AC-CUST-001, AC-CUST-002
 slice_id: VS-CUST-001
 """
 import uuid
-from datetime import datetime, timezone
 from typing import Optional, List
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer, CustomerStatus, CustomerTier, FollowUpRecord
 from app.auth.models import UserRole
 
@@ -153,7 +153,7 @@ class CustomerService:
             if hasattr(customer, key) and value is not None:
                 setattr(customer, key, value)
         
-        customer.updated_at = datetime.utcnow()
+        customer.updated_at = utcnow()
         
         await self.db.commit()
         await self.db.refresh(customer)
@@ -193,7 +193,7 @@ class CustomerService:
         # Update customer's last contact time
         customer = await self.get_customer(customer_id)
         if customer:
-            customer.last_contact_at = datetime.utcnow()
+            customer.last_contact_at = utcnow()
         
         await self.db.commit()
         await self.db.refresh(follow_up)
@@ -226,7 +226,7 @@ class CustomerService:
         
         customer.score = score
         customer.tier = tier
-        customer.updated_at = datetime.now(timezone.utc)
+        customer.updated_at = utcnow()
         
         await self.db.commit()
         await self.db.refresh(customer)

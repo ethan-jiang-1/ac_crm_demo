@@ -7,6 +7,7 @@ from typing import Dict, List, Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, desc
 
+from app.core.time import utcnow
 from app.models.product.models import Product, ProductCategory, ProductStatus
 from app.models.order.models import OrderItem, Order, OrderStatus
 
@@ -25,7 +26,7 @@ class ProductAnalytics:
     ) -> Dict[str, Any]:
         """Get top performing products."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=30)
         
@@ -120,7 +121,7 @@ class ProductAnalytics:
     ) -> Dict[str, Any]:
         """Get product sales trends over time."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=90)
         

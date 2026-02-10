@@ -6,7 +6,6 @@ ac_ref: AC-QUOT-005
 """
 import io
 import os
-from datetime import datetime
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -19,6 +18,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 from app.core.logging import logger
+from app.core.time import utcnow
 
 # Try to register a Chinese font; fall back to Helvetica if unavailable
 _CN_FONT = "Helvetica"
@@ -51,7 +51,7 @@ def generate_quote_pdf(quote: dict) -> bytes:
     Returns:
         PDF file content as bytes.
     """
-    start_time = datetime.utcnow()
+    start_time = utcnow()
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf, pagesize=A4,
@@ -89,7 +89,7 @@ def generate_quote_pdf(quote: dict) -> bytes:
     elements.append(header_table)
     elements.append(Paragraph(quote.get("title", "报价单"), styles["CSub"]))
     elements.append(Paragraph(
-        f"报价单号: {quote.get('quote_number', '-')}  |  日期: {datetime.utcnow().strftime('%Y-%m-%d')}",
+        f"报价单号: {quote.get('quote_number', '-')}  |  日期: {utcnow().strftime('%Y-%m-%d')}",
         styles["CSub"],
     ))
     elements.append(Spacer(1, 8 * mm))
@@ -198,12 +198,12 @@ def generate_quote_pdf(quote: dict) -> bytes:
     # ── Footer ──
     elements.append(Spacer(1, 6 * mm))
     elements.append(Paragraph(
-        f"本报价单由系统自动生成 | {datetime.utcnow().strftime('%Y-%m-%d %H:%M')} UTC",
+        f"本报价单由系统自动生成 | {utcnow().strftime('%Y-%m-%d %H:%M')} UTC",
         styles["CSmall"],
     ))
 
     doc.build(elements)
-    elapsed = (datetime.utcnow() - start_time).total_seconds()
+    elapsed = (utcnow() - start_time).total_seconds()
     if elapsed > 3:
         logger.warning("QUOTE_PDF_SLOW: %.2fs for quote %s", elapsed, quote.get("quote_number"))
     return buf.getvalue()

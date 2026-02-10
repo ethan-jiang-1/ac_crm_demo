@@ -10,6 +10,7 @@ from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, or_
 
+from app.core.time import utcnow
 from app.models.order.models import Order, PaymentStatus
 from app.models.finance.models import ReceivableAging, AgingBucket
 
@@ -60,7 +61,7 @@ class ReceivableService:
         total_outstanding = 0.0
         total_orders = 0
         
-        now = datetime.utcnow()
+        now = utcnow()
         
         for order in orders:
             remaining = order.remaining_amount or (order.total_amount - order.paid_amount)
@@ -268,7 +269,7 @@ class ReceivableService:
     
     async def get_monthly_collection_forecast(self, months: int = 3) -> List[Dict[str, Any]]:
         """Get monthly collection forecast."""
-        now = datetime.utcnow()
+        now = utcnow()
         forecasts = []
         
         for i in range(months):

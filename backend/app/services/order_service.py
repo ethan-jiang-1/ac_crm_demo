@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc, func
 from sqlalchemy.orm import selectinload
 
+from app.core.time import utcnow
 from app.models.order.models import (
     Order, OrderItem, Payment,
     OrderStatus, PaymentStatus, PaymentMethod
@@ -279,7 +280,7 @@ class OrderService:
             raise ValueError(f"Cannot ship order in status: {order.status}")
         
         order.status = OrderStatus.SHIPPED.value
-        order.shipped_at = datetime.utcnow()
+        order.shipped_at = utcnow()
         order.tracking_number = tracking_number
         
         await self.db.flush()
@@ -297,7 +298,7 @@ class OrderService:
             raise ValueError(f"Cannot deliver order in status: {order.status}")
         
         order.status = OrderStatus.DELIVERED.value
-        order.delivered_at = datetime.utcnow()
+        order.delivered_at = utcnow()
         
         await self.db.flush()
         await self.db.commit()
@@ -394,7 +395,7 @@ class OrderService:
         
         payment.status = PaymentStatus.PAID.value
         payment.transaction_id = transaction_id
-        payment.paid_at = paid_at or datetime.utcnow()
+        payment.paid_at = paid_at or utcnow()
         
         await self.db.flush()
         
@@ -464,7 +465,7 @@ class OrderService:
     async def _generate_order_number(self) -> str:
         """Generate unique order number."""
         # Format: O-YYYYMMDD-XXXX
-        date_str = datetime.utcnow().strftime("%Y%m%d")
+        date_str = utcnow().strftime("%Y%m%d")
         
         # Get count of orders today
         result = await self.db.execute(
@@ -478,7 +479,7 @@ class OrderService:
     async def _generate_payment_number(self) -> str:
         """Generate unique payment number."""
         # Format: P-YYYYMMDD-XXXX
-        date_str = datetime.utcnow().strftime("%Y%m%d")
+        date_str = utcnow().strftime("%Y%m%d")
         
         result = await self.db.execute(
             select(func.count(Payment.id))

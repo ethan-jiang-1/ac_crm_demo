@@ -10,6 +10,7 @@ from typing import Optional, Dict, Any, List
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.time import utcnow
 from app.models.opportunity import Opportunity, OpportunityStatus
 
 
@@ -37,7 +38,7 @@ class AIPredictionService:
         if not opportunities:
             return self._empty_prediction()
 
-        now = datetime.utcnow()
+        now = utcnow()
         earliest = min([o.created_at for o in opportunities if o.created_at] or [now])
         history_days = (now - earliest).days
         history_months = history_days / 30.0
@@ -87,7 +88,7 @@ class AIPredictionService:
 
     def _empty_prediction(self) -> Dict[str, Any]:
         """Return empty prediction payload."""
-        now = datetime.utcnow()
+        now = utcnow()
         return {
             "data_sufficient": False,
             "confidence": 0.0,

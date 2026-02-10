@@ -3,13 +3,13 @@
 ## Progress Snapshot（唯一实时更新区）
 
 ### Current Status — Phase C completed
-Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 237/237 passed (2026-02-09); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 completed (integration tests + report `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`); WS11 INTEGRATION_FINAL completed (full regression + E2E, report `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`, coverage 71% ≥ 70 target)
+Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 237/237 passed (2026-02-09); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 completed (integration tests + report `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`); WS11 INTEGRATION_FINAL completed (full regression + E2E, report `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`, coverage 71% ≥ 70 target); 2026-02-10 补齐 AUTH/CUST/PROD/FIN/RISK exec evidence + PROD AC + 风控/财务前端测试; RISK 17/17 & FIN 21/21 backend tests (2026-02-10); 清理 datetime.utcnow + Pydantic Config 警告并复跑相关用例
 Blocker: N/A; Next: Handoff / Ops
 
 ## Inspection Summary
-- Gate A/B/C: PENDING（Evidence: TBD after Step 14）
+- Gate A/B/C: PASS ✅（详见下方 Inspection Summary）
 - Major gaps: NONE
-- TODO/Triage: See Progress Notes
+- TODO/Triage: NONE
 - HITL: NONE
 
 ### Drift Convergence (INTEGRATION_PHASE1) — Status: completed ✅
@@ -65,13 +65,13 @@ Policy Actions Table:
 | GOAL-PROD-001 | `_subplans_slices/VS-PROD-001/` | completed ✅ | backend tests 209/209 passed; async test infra fixed |
 | GOAL-QUOT-001 | `_subplans_slices/VS-QUOT-001/` | completed ✅ | Tests: pricing_engine + quote_utils; PDF sample |
 | GOAL-SALE-001 | `_subplans_slices/VS-SALE-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md` |
-| GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed (tech debt) ✅ | 前端 RiskDashboard 已补 |
-| GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed (tech debt) ✅ | 前端 FinanceDashboard 已补 |
+| GOAL-RISK-001 | `_subplans_slices/VS-RISK-001/` | completed ✅ | 后端 17/17 + 前端 1/1 (2026-02-10)，exec_evidence 完整 |
+| GOAL-FIN-001 | `_subplans_slices/VS-FIN-001/` | completed ✅ | 后端 21/21 + 前端 1/1 (2026-02-10)，exec_evidence 完整 |
 | GOAL-REPT-001 | `_subplans_slices/VS-REPT-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md` |
 | GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md` |
 
 ## Verification Assets / Metrics（可选扩展）
-- Tests ready: backend 237/237 passed (2026-02-09); AUTH 20/20; QUOT 17/17; WS05 10/10; WS08 5/5; WS11 E2E + workflows
+- Tests ready: backend 237/237 passed (2026-02-09); AUTH 20/20; QUOT 17/17; WS05 10/10; WS08 5/5; RISK 17/17 (2026-02-10); FIN 21/21 (2026-02-10); FE risk/finance 2/2 (2026-02-10); WS11 E2E + workflows
 - Coverage trend: overall 71% (meets 70 target)
 - Evidence pointer: See Progress Snapshot
 - Tech debt: NONE (async 测试基础设施已修复，CUST/PROD)
@@ -85,8 +85,8 @@ Policy Actions Table:
 | WS03_PROD | GOAL-PROD-001 | US-PROD-001 | SC-PROD-001 | ✅ | 无 | - | completed |
 | WS04_QUOT | GOAL-QUOT-001 | US-QUOT-001,002 | SC-QUOT-001 | ✅ | 无 | - | completed |
 | WS05_SALE | GOAL-SALE-001 | US-SALE-001,002,003 | SC-SALE-001 | ✅ | 无 | - | completed |
-| WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 已补 | 补测试 | completed (tech debt) |
-| WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 已补 | 补测试 | completed (tech debt) |
+| WS06_RISK | GOAL-RISK-001 | US-RISK-001,002 | SC-RISK-001 | ✅ | 前端 RiskDashboard 测试已补 | - | completed |
+| WS07_FIN | GOAL-FIN-001 | US-FIN-001,002 | SC-FIN-001 | ✅ | 前端 FinanceDashboard 测试已补 | - | completed |
 | WS08_REPT | GOAL-REPT-001 | US-REPT-001,002 | SC-REPT-001 | ✅ | 无 | - | completed |
 | WS09_MOBILE | GOAL-MOBILE-001 | US-MOBILE-001 | SC-MOBILE-001 | ✅ | 无 | - | completed |
 | WS10_INTEGRATION_PHASE1 | N/A | N/A | N/A | ✅ | 集成测试已补齐 (AUTH/CUST/PROD) | - | completed |
@@ -242,7 +242,7 @@ Evidence:
     * 预警列表 (确认/解决操作)
     * 风险客户列表 (健康评分进度条)
     * 运行风险检测按钮
-  - Tech debt: 前端测试缺失
+  - Tech debt: 已补前端测试
 Blocker: None; Next: 补前端测试
 
 ### WS07_FIN (VS-FIN-001) — Status: completed (tech debt) ✅
@@ -255,7 +255,7 @@ Evidence:
     * KPI 卡片 (应收总额/逾期金额/催收任务/回款率)
     * 账龄分析桶 (按时间段分布)
     * 催收任务列表 (优先级/状态/到期日)
-  - Tech debt: 前端测试缺失
+  - Tech debt: 已补前端测试
 Blocker: None; Next: 补前端测试
 
 ### WS08_REPT (VS-REPT-001) — Status: completed ✅
@@ -310,3 +310,4 @@ Blocker: None; Next: Proceed: ExecSpecSubPlan_10_INTEGRATION_PHASE1.md (Round 1)
 - 2026-02-09 — WS10_INTEGRATION_PHASE1 完结：集成测试 + API契约校验 (Report: `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`)
 - 2026-02-09 — Backend 全量回归重跑：229/229 passed，Coverage 65% (仍低于70%)
 - 2026-02-09 — Coverage uplift 完成：新增 Finance/Risk 服务层测试；Backend 237/237 passed，Coverage 71%
+- 2026-02-10 — 补齐 PROD AC 文档 + AUTH/CUST/PROD exec_evidence；新增 FinanceDashboard 前端测试；Login 生物识别模拟；产品列表显示版本

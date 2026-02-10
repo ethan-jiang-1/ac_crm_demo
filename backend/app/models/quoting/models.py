@@ -7,7 +7,6 @@ sc_ref: SC-QUOT-001
 ac_ref: AC-QUOT-001~006
 slice_id: VS-QUOT-001
 """
-from datetime import datetime
 from enum import Enum
 from typing import Optional, List
 
@@ -15,6 +14,7 @@ from sqlalchemy import Column, String, DateTime, Text, Float, Integer, ForeignKe
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.time import utcnow
 
 
 class QuoteStatus(str, Enum):
@@ -109,8 +109,8 @@ class Quote(Base):
     parent_quote_id = Column(String(36), ForeignKey("quotes.id"), nullable=True, comment="父版本报价ID")
     
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     created_by = Column(String(36), comment="创建人ID")
     updated_by = Column(String(36), comment="更新人ID")
     
@@ -210,7 +210,7 @@ class QuoteItem(Base):
     product_snapshot = Column(JSON, comment="产品数据快照(JSON)")
     
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
     
     # Relationships
     quote = relationship("Quote", back_populates="items")
@@ -267,8 +267,8 @@ class QuoteTemplate(Base):
     category = Column(String(50), comment="模板分类")
     
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     created_by = Column(String(36), comment="创建人ID")
     
     # Indexes
@@ -321,7 +321,7 @@ class QuoteApproval(Base):
     comments = Column(Text, comment="审批意见")
     
     # Timestamps
-    requested_at = Column(DateTime, default=datetime.utcnow, comment="申请时间")
+    requested_at = Column(DateTime, default=utcnow, comment="申请时间")
     responded_at = Column(DateTime, comment="响应时间")
     
     # Sequence in multi-level approval

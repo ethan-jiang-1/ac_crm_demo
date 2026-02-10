@@ -5,13 +5,13 @@ primary_us: US-RISK-001, US-RISK-002
 ac_ref: AC-RISK-001, AC-RISK-002, AC-RISK-003, AC-RISK-004
 slice_id: VS-RISK-001
 """
-from datetime import datetime
 from enum import Enum
 
 from sqlalchemy import Column, String, DateTime, Text, Float, Integer, ForeignKey, Index, Boolean, JSON
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.time import utcnow
 
 
 class HealthLevel(str, Enum):
@@ -77,7 +77,7 @@ class CustomerHealthScore(Base):
     score_change = Column(Integer, default=0, comment="分数变化")
     
     # Calculation timestamp
-    calculated_at = Column(DateTime, default=datetime.utcnow, comment="计算时间")
+    calculated_at = Column(DateTime, default=utcnow, comment="计算时间")
     next_calculation = Column(DateTime, comment="下次计算时间")
     
     # Relationships
@@ -149,7 +149,7 @@ class RiskAlert(Base):
     related_payment_id = Column(String(36), comment="关联付款ID")
     
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
     created_by = Column(String(36), comment="创建人/系统")
     
     # Relationships
@@ -218,8 +218,8 @@ class RiskRule(Base):
     priority = Column(Integer, default=0, comment="优先级")
     
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     created_by = Column(String(36), comment="创建人")
     
     # Indexes

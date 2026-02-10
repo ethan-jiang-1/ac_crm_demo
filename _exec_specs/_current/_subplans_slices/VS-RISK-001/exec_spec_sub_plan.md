@@ -328,7 +328,7 @@ source_us:
 ## Runtime Variables Binding（Execution Phase｜执行期）
 > Keys must match AICTXT `Config Contract (Env Vars)` via Dashboard `EFFECTIVE_POLICY`
 - Reference: Dashboard `EFFECTIVE_POLICY` (TBD)
-- Policy Notes (from AICTXT, if any): 待补充
+- Policy Notes (from AICTXT, if any): 无
 - Policy Actions Table（覆写 AICTXT 表中每个 key）:
   | AICTXT Key | Action | Rationale / Evidence Pointer |
   |------------|--------|------------------------------|

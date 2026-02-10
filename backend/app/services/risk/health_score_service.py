@@ -4,12 +4,13 @@ GOAL/TRACE: GOAL-RISK-001 | VS-RISK-001
 AC-RISK-001
 """
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Optional, List, Dict, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer, FollowUpRecord
 from app.models.order.models import Order, PaymentStatus
 from app.models.risk.models import CustomerHealthScore, HealthLevel
@@ -102,8 +103,8 @@ class HealthScoreService:
             existing.risk_factors = risk_factors
             existing.positive_factors = positive_factors
             existing.score_change = overall_score - (existing.previous_score or overall_score)
-            existing.calculated_at = datetime.utcnow()
-            existing.next_calculation = datetime.utcnow() + timedelta(days=1)
+            existing.calculated_at = utcnow()
+            existing.next_calculation = utcnow() + timedelta(days=1)
             
             await self.db.commit()
             await self.db.refresh(existing)
@@ -121,8 +122,8 @@ class HealthScoreService:
                 health_level=health_level,
                 risk_factors=risk_factors,
                 positive_factors=positive_factors,
-                calculated_at=datetime.utcnow(),
-                next_calculation=datetime.utcnow() + timedelta(days=1),
+                calculated_at=utcnow(),
+                next_calculation=utcnow() + timedelta(days=1),
             )
             
             self.db.add(score_record)
@@ -162,7 +163,7 @@ class HealthScoreService:
     async def _calculate_interaction_score(self, customer_id: str) -> int:
         """Calculate interaction health score (0-100)."""
         # Get recent follow-ups
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        thirty_days_ago = utcnow() - timedelta(days=30)
         
         result = await self.db.execute(
             select(FollowUpRecord).where(
@@ -185,7 +186,7 @@ class HealthScoreService:
         if not last_followup:
             return 40  # No interaction = low score
         
-        days_since_last = (datetime.utcnow() - last_followup.created_at).days
+        days_since_last = (utcnow() - last_followup.created_at).days
         
         # Score based on recency
         if days_since_last <= 7:
@@ -204,7 +205,7 @@ class HealthScoreService:
     async def _calculate_growth_score(self, customer_id: str) -> int:
         """Calculate growth health score (0-100)."""
         # Compare order volume this quarter vs last quarter
-        now = datetime.utcnow()
+        now = utcnow()
         this_quarter_start = now.replace(month=((now.month - 1) // 3) * 3 + 1, day=1)
         last_quarter_start = (this_quarter_start - timedelta(days=1)).replace(day=1)
         last_quarter_start = last_quarter_start.replace(month=((last_quarter_start.month - 1) // 3) * 3 + 1)
@@ -293,7 +294,7 @@ class HealthScoreService:
             "distribution": summary,
             "average_score": round(float(avg_score), 2),
             "total_scored": total_scored,
-            "as_of": datetime.utcnow().isoformat(),
+            "as_of": utcnow().isoformat(),
         }
     
     async def get_at_risk_customers(

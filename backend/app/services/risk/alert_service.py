@@ -4,12 +4,13 @@ GOAL/TRACE: GOAL-RISK-001 | VS-RISK-001
 AC-RISK-002
 """
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Optional, List, Dict, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer
 from app.models.order.models import Order, PaymentStatus
 from app.models.risk.models import (
@@ -50,7 +51,7 @@ class AlertService:
             related_order_id=related_order_id,
             related_payment_id=related_payment_id,
             status=AlertStatus.ACTIVE.value,
-            created_at=datetime.utcnow(),
+            created_at=utcnow(),
         )
         
         self.db.add(alert)
@@ -137,7 +138,7 @@ class AlertService:
         )
         important_customers = result.scalars().all()
         
-        forty_five_days_ago = datetime.utcnow() - timedelta(days=45)
+        forty_five_days_ago = utcnow() - timedelta(days=45)
         
         for customer in important_customers:
             # Check last interaction
@@ -166,7 +167,7 @@ class AlertService:
                 continue
             
             days_inactive = 45 if not last_interaction else (
-                datetime.utcnow() - last_interaction.created_at
+                utcnow() - last_interaction.created_at
             ).days
             
             # Create alert
@@ -189,7 +190,7 @@ class AlertService:
             "overdue_alerts": 0,
             "inactivity_alerts": 0,
             "total_created": 0,
-            "run_at": datetime.utcnow().isoformat(),
+            "run_at": utcnow().isoformat(),
         }
         
         # Detect overdue alerts
@@ -247,7 +248,7 @@ class AlertService:
         
         alert.status = AlertStatus.ACKNOWLEDGED.value
         alert.assigned_to = user_id
-        alert.acknowledged_at = datetime.utcnow()
+        alert.acknowledged_at = utcnow()
         
         await self.db.commit()
         await self.db.refresh(alert)
@@ -269,7 +270,7 @@ class AlertService:
             raise ValueError(f"Alert {alert_id} not found")
         
         alert.status = AlertStatus.RESOLVED.value
-        alert.resolved_at = datetime.utcnow()
+        alert.resolved_at = utcnow()
         
         if resolution_notes:
             alert.description += f"\n\n[解决备注] {resolution_notes}"
@@ -281,7 +282,7 @@ class AlertService:
     
     async def get_alert_dashboard(self) -> Dict[str, Any]:
         """Get alert dashboard summary."""
-        now = datetime.utcnow()
+        now = utcnow()
         
         # Count by status
         status_counts = {}

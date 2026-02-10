@@ -10,6 +10,7 @@ from typing import Optional, Dict, Any, List
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.time import utcnow
 from app.models.opportunity import Opportunity, OpportunityStage, OpportunityStatus
 
 
@@ -78,7 +79,7 @@ class FunnelService:
 
     def _compute_funnel(self, opportunities: List[Opportunity]) -> List[Dict[str, Any]]:
         """Compute funnel metrics."""
-        now = datetime.utcnow()
+        now = utcnow()
         funnel_data = []
         previous_count = None
 

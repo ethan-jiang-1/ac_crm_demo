@@ -10,6 +10,7 @@ from typing import Dict, List, Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+from app.core.time import utcnow
 from app.services.analytics.sales_funnel import SalesFunnelAnalytics
 from app.services.analytics.customer_analytics import CustomerAnalytics
 from app.services.analytics.product_analytics import ProductAnalytics
@@ -32,7 +33,7 @@ class ReportService:
     ) -> Dict[str, Any]:
         """Generate comprehensive sales report."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=30)
         
@@ -43,7 +44,7 @@ class ReportService:
         
         report = {
             "report_type": "sales",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": utcnow().isoformat(),
             "period": {
                 "start_date": start_date.isoformat(),
                 "end_date": end_date.isoformat(),
@@ -67,7 +68,7 @@ class ReportService:
     ) -> Dict[str, Any]:
         """Generate customer analysis report."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=90)
         
@@ -77,7 +78,7 @@ class ReportService:
         
         report = {
             "report_type": "customer",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": utcnow().isoformat(),
             "period": {
                 "start_date": start_date.isoformat(),
                 "end_date": end_date.isoformat(),
@@ -100,7 +101,7 @@ class ReportService:
     ) -> Dict[str, Any]:
         """Generate product performance report."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=30)
         
@@ -109,7 +110,7 @@ class ReportService:
         
         report = {
             "report_type": "product",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": utcnow().isoformat(),
             "period": {
                 "start_date": start_date.isoformat(),
                 "end_date": end_date.isoformat(),

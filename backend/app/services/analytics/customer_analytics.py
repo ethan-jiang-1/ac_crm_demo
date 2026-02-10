@@ -7,6 +7,7 @@ from typing import Dict, List, Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, desc
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer, CustomerTier, CustomerStatus
 from app.models.order.models import Order, OrderStatus
 
@@ -73,7 +74,7 @@ class CustomerAnalytics:
     ) -> Dict[str, Any]:
         """Analyze customer lifetime value."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=365)
         
@@ -157,7 +158,7 @@ class CustomerAnalytics:
     ) -> Dict[str, Any]:
         """Analyze customer acquisition over time."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=90)
         

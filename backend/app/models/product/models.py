@@ -6,7 +6,6 @@ sc_ref: SC-PROD-001
 ac_ref: AC-PROD-001, AC-PROD-002, AC-PROD-003, AC-PROD-004
 slice_id: VS-PROD-001
 """
-from datetime import datetime
 from enum import Enum
 from typing import Optional, List
 
@@ -14,6 +13,7 @@ from sqlalchemy import Column, String, DateTime, Text, Float, Integer, ForeignKe
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.time import utcnow
 
 
 class ProductStatus(str, Enum):
@@ -54,8 +54,8 @@ class ProductCategory(Base):
     is_active = Column(Boolean, default=True, comment="是否启用")
     
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     
     # Relationships
     children = relationship("ProductCategory", backref="parent", remote_side=[id])
@@ -135,8 +135,8 @@ class Product(Base):
     updated_by = Column(String(36), comment="更新人ID")
     
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     
     # Relationships
     category = relationship("ProductCategory", back_populates="products")
@@ -207,7 +207,7 @@ class ProductVersion(Base):
     
     # Audit
     created_by = Column(String(36), comment="创建人ID")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
     
     # Relationships
     product = relationship("Product", back_populates="versions")

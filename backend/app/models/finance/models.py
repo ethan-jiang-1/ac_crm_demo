@@ -5,13 +5,13 @@ primary_us: US-FIN-001, US-FIN-002
 ac_ref: AC-FIN-001, AC-FIN-002, AC-FIN-003, AC-FIN-004
 slice_id: VS-FIN-001
 """
-from datetime import datetime
 from enum import Enum
 
 from sqlalchemy import Column, String, DateTime, Text, Float, Integer, ForeignKey, Index, Boolean
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.time import utcnow
 
 
 class AgingBucket(str, Enum):
@@ -73,7 +73,7 @@ class ReceivableAging(Base):
     risk_level = Column(String(20), default="low", comment="风险等级")
     
     # Calculation timestamp
-    calculated_at = Column(DateTime, default=datetime.utcnow, comment="计算时间")
+    calculated_at = Column(DateTime, default=utcnow, comment="计算时间")
     
     # Relationships
     order = relationship("Order")
@@ -144,8 +144,8 @@ class CollectionTask(Base):
     refusal_reason = Column(Text, comment="拒绝原因")
     
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     created_by = Column(String(36), comment="创建人ID")
     
     # Relationships
@@ -214,7 +214,7 @@ class CollectionReminder(Base):
     read_at = Column(DateTime, comment="阅读时间")
     
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
     
     # Relationships
     task = relationship("CollectionTask")

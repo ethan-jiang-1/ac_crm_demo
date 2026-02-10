@@ -7,8 +7,9 @@ from datetime import datetime, timedelta
 from typing import Optional, List
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
+from app.core.time import utcnow
 from app.auth.dependencies import get_current_user, require_permissions
 from app.core.database import get_db
 from app.services.finance.receivable_service import ReceivableService
@@ -122,8 +123,7 @@ class CollectionTaskResponse(BaseModel):
     assigned_to_name: Optional[str] = None
     amount: Optional[float] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Receivable Endpoints
@@ -175,9 +175,9 @@ async def get_payment_plan_vs_actual(
     AC-FIN-002: 回款计划与实际对比
     """
     if not start_date:
-        start_date = datetime.utcnow().replace(day=1)
+        start_date = utcnow().replace(day=1)
     if not end_date:
-        end_date = datetime.utcnow()
+        end_date = utcnow()
     
     service = ReceivableService(db)
     return await service.get_payment_plan_vs_actual(start_date, end_date)

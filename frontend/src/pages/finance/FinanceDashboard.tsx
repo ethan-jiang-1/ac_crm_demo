@@ -2,11 +2,11 @@ import { useMemo } from 'react';
 import { Card, Table, Tag, Button, Row, Col, Statistic, Spin } from 'antd';
 import { DollarOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { financeApi } from '@/services/api';
-import { EmptyState, ErrorAlert } from '@/components/PageStatus';
-import PageHeader from '@/components/PageHeader';
-import { COLLECTION_PRIORITY, COLLECTION_TASK_STATUS, statusTag } from '@/types/constants';
-import type { CollectionDashboard, CollectionTask, PaymentPlanComparison, ReceivableAgingResponse } from '@/types/models';
+import { financeApi } from '../../services/api';
+import { EmptyState, ErrorAlert } from '../../components/PageStatus';
+import PageHeader from '../../components/PageHeader';
+import { COLLECTION_PRIORITY, COLLECTION_TASK_STATUS, statusTag } from '../../types/constants';
+import type { CollectionDashboard, CollectionTask, PaymentPlanComparison, ReceivableAgingResponse } from '../../types/models';
 
 // TRACE: FE-MODERN-001
 

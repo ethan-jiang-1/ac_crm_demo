@@ -10,6 +10,7 @@ from typing import Dict, Any, Optional, List
 from sqlalchemy import select, func, and_, case
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer
 from app.models.order.models import Order, OrderStatus, PaymentStatus
 from app.models.quoting.models import Quote
@@ -43,7 +44,7 @@ class ExecutiveInsightService:
     ) -> Dict[str, Any]:
         """Get executive KPIs and AI insights."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=30)
 
@@ -83,7 +84,7 @@ class ExecutiveInsightService:
     ) -> Dict[str, Any]:
         """Get sales leaderboard and improvement ranking."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=30)
 
@@ -140,7 +141,7 @@ class ExecutiveInsightService:
     ) -> Dict[str, Any]:
         """Get sales ability radar scores."""
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utcnow()
         if not start_date:
             start_date = end_date - timedelta(days=30)
 

@@ -93,38 +93,34 @@ sn: PROD
 - **Valuable（有价值）**: 统一产品信息源，减少信息不同步
 - **Estimable（可估算）**: 规模 M，2周左右
 - **Small（小）**: 标准管理功能
-- **Testable（可测试）**: （AC待补充）
+- **Testable（可测试）**: 通过 AC-PROD-001~004 验证
 
 **规模**: M  
 **依赖**: 无  
-**相关 AC**: （待补充）
+**相关 AC**: AC-PROD-001, AC-PROD-002, AC-PROD-003, AC-PROD-004
 
 ---
 
 ## Acceptance Criteria (expanded)
-- Source: `spec/requirements/acceptance_criteria_prod.md` (文件待补充)
-- NOTE: 当前基于 goal.md 和 sc.md 中的 DoD/AC 推导，待正式 AC 文件补充后更新
-- Snapshot (基于 Goal/SC 推导的临时 AC):
-  1. **AC-PROD-001**: 产品基本CRUD
+- Source: `spec/requirements/acceptance_criteria_prod.md` (AC-PROD-001~004)
+- Snapshot (full list):
+  1. **AC-PROD-001**: 产品创建与字段校验
      - **Given** 管理员已登录并有产品管理权限
-     - **When** 填写产品信息（名称、分类、价格）并提交
-     - **Then** 系统应创建新产品记录
-     - **And** 产品应在列表中可见
-  2. **AC-PROD-002**: 多级分类支持
-     - **Given** 产品分类已配置多级结构
-     - **When** 查询产品分类树
-     - **Then** 系统应返回完整的树形结构
-     - **And** 应支持按分类筛选产品
-  3. **AC-PROD-003**: 产品上下架
-     - **Given** 管理员在产品管理页面
-     - **When** 切换产品状态为"下架"
-     - **Then** 产品状态应更新为inactive
-     - **And** 销售端不再显示该产品
-  4. **AC-PROD-004**: 版本管理
-     - **Given** 产品已有多个版本
-     - **When** 查看产品详情
-     - **Then** 应显示版本历史
-     - **And** 应支持查看历史版本详情
+     - **When** 填写产品信息（名称、分类、定价模型、基础价格）并提交
+     - **Then** 系统创建产品记录并在产品列表中可见
+     - **And** 异常场景 - 关键字段缺失时提示校验错误
+  2. **AC-PROD-002**: 多级分类与分类树展示
+     - **Given** 系统已配置多级产品分类
+     - **When** 查询分类树或筛选分类
+     - **Then** 系统返回完整树结构并过滤产品
+  3. **AC-PROD-003**: 定价模型与版本信息展示
+     - **Given** 产品配置定价模型及版本号
+     - **When** 查看列表或详情
+     - **Then** 展示定价模型标签与版本信息
+  4. **AC-PROD-004**: 产品上下架与可见性控制
+     - **Given** 管理员切换产品状态
+     - **When** 设置为下架
+     - **Then** 销售端不再显示该产品
 
 ## Scenario Collection (expanded)
 - Source: `spec/verification/VS-PROD-001/sc.md` (SC-PROD-001)

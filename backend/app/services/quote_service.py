@@ -16,6 +16,7 @@ from sqlalchemy import select, and_, or_, desc, func
 from sqlalchemy.orm import selectinload
 
 from app.core.logging import logger
+from app.core.time import utcnow
 from app.models.quoting.models import (
     Quote, QuoteItem, QuoteTemplate, QuoteApproval,
     QuoteStatus, QuoteItemType, ApprovalStatus
@@ -68,7 +69,7 @@ class QuoteService:
             title=title or f"报价单 - {customer.name}",
             description=description,
             terms=terms,
-            valid_until=datetime.utcnow() + timedelta(days=valid_days),
+            valid_until=utcnow() + timedelta(days=valid_days),
             status=QuoteStatus.DRAFT.value,
             created_by=created_by,
         )
@@ -240,7 +241,7 @@ class QuoteService:
         else:
             # Auto-approve for small amounts
             quote.status = QuoteStatus.APPROVED.value
-            quote.approved_at = datetime.utcnow()
+            quote.approved_at = utcnow()
         
         await self.db.flush()
         await self.db.commit()
@@ -278,12 +279,12 @@ class QuoteService:
         if approval:
             approval.status = ApprovalStatus.APPROVED.value
             approval.comments = comments
-            approval.responded_at = datetime.utcnow()
+            approval.responded_at = utcnow()
         
         # Update quote
         quote.status = QuoteStatus.APPROVED.value
         quote.approved_by = approver_id
-        quote.approved_at = datetime.utcnow()
+        quote.approved_at = utcnow()
         quote.approval_notes = comments
         
         await self.db.flush()
@@ -321,7 +322,7 @@ class QuoteService:
         if approval:
             approval.status = ApprovalStatus.REJECTED.value
             approval.comments = reason
-            approval.responded_at = datetime.utcnow()
+            approval.responded_at = utcnow()
         
         # Update quote
         quote.status = QuoteStatus.REJECTED.value
@@ -358,7 +359,7 @@ class QuoteService:
             raise ValueError(f"Quote not sent to customer: {quote.status}")
         
         quote.status = QuoteStatus.ACCEPTED.value
-        quote.customer_response_at = datetime.utcnow()
+        quote.customer_response_at = utcnow()
         quote.customer_notes = notes
         
         await self.db.flush()
@@ -376,7 +377,7 @@ class QuoteService:
             raise ValueError(f"Quote not sent to customer: {quote.status}")
         
         quote.status = QuoteStatus.DECLINED.value
-        quote.customer_response_at = datetime.utcnow()
+        quote.customer_response_at = utcnow()
         quote.customer_notes = reason
         
         await self.db.flush()
@@ -394,7 +395,7 @@ class QuoteService:
             raise ValueError(f"Quote not accepted: {quote.status}")
         
         quote.status = QuoteStatus.CONVERTED.value
-        quote.converted_at = datetime.utcnow()
+        quote.converted_at = utcnow()
         # Note: order_id would be set when actually creating the order
         
         await self.db.flush()
@@ -540,7 +541,7 @@ class QuoteService:
     async def _generate_quote_number(self) -> str:
         """Generate unique quote number."""
         # Format: Q-YYYYMMDD-XXXX
-        date_str = datetime.utcnow().strftime("%Y%m%d")
+        date_str = utcnow().strftime("%Y%m%d")
         
         # Get count of quotes today
         result = await self.db.execute(

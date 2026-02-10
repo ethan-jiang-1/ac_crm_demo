@@ -4,13 +4,13 @@ GOAL/TRACE: GOAL-SALE-001 | VS-SALE-001 | US-SALE-001,US-SALE-002,US-SALE-003 | 
 Primary: US-SALE-001
 Slice: VS-SALE-001
 """
-from datetime import datetime
 from enum import Enum
 
 from sqlalchemy import Column, String, DateTime, Text, Float, Integer, ForeignKey, Index
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.time import utcnow
 
 
 class OpportunityStatus(str, Enum):
@@ -55,7 +55,7 @@ class Opportunity(Base):
 
     stage = Column(String(30), default=OpportunityStage.LEAD.value, comment="当前阶段")
     status = Column(String(20), default=OpportunityStatus.OPEN.value, comment="商机状态")
-    stage_entered_at = Column(DateTime, default=datetime.utcnow, comment="进入当前阶段时间")
+    stage_entered_at = Column(DateTime, default=utcnow, comment="进入当前阶段时间")
 
     expected_amount = Column(Float, default=0.0, comment="预计金额")
     probability = Column(Float, default=0.0, comment="成交概率(0-100)")
@@ -71,8 +71,8 @@ class Opportunity(Base):
     improvement_suggestion = Column(Text, comment="改进建议")
     closed_at = Column(DateTime, comment="关闭时间")
 
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     created_by = Column(String(36), comment="创建人ID")
     updated_by = Column(String(36), comment="更新人ID")
 
@@ -149,7 +149,7 @@ class OpportunityStageHistory(Base):
     from_stage = Column(String(30), comment="原阶段")
     to_stage = Column(String(30), comment="目标阶段")
     changed_by = Column(String(36), comment="操作人ID")
-    changed_at = Column(DateTime, default=datetime.utcnow, comment="变更时间")
+    changed_at = Column(DateTime, default=utcnow, comment="变更时间")
     notes = Column(Text, comment="备注")
 
     opportunity = relationship("Opportunity", back_populates="stage_history")
@@ -186,7 +186,7 @@ class FunnelStats(Base):
     total_amount = Column(Float, default=0.0, comment="商机总金额")
     conversion_rate = Column(Float, default=0.0, comment="阶段转化率")
     avg_days_in_stage = Column(Float, default=0.0, comment="平均停留天数")
-    generated_at = Column(DateTime, default=datetime.utcnow, comment="生成时间")
+    generated_at = Column(DateTime, default=utcnow, comment="生成时间")
 
     __table_args__ = (
         Index("idx_funnel_stats_team", "team_id"),

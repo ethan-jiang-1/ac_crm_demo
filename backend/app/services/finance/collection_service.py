@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, desc
 from sqlalchemy.orm import selectinload
 
+from app.core.time import utcnow
 from app.models.order.models import Order, PaymentStatus
 from app.models.finance.models import (
     CollectionTask, CollectionReminder, 
@@ -55,7 +56,7 @@ class CollectionService:
             amount_due=order.remaining_amount,
             priority=priority,
             status=CollectionStatus.PENDING.value,
-            due_date=datetime.utcnow() + timedelta(days=30),  # Default 30 days
+            due_date=utcnow() + timedelta(days=30),  # Default 30 days
             notes=notes,
         )
         
@@ -86,7 +87,7 @@ class CollectionService:
         if overdue_only:
             query = query.where(
                 and_(
-                    CollectionTask.due_date < datetime.utcnow(),
+                    CollectionTask.due_date < utcnow(),
                     CollectionTask.status.notin_([
                         CollectionStatus.COMPLETED.value,
                         CollectionStatus.REFUSED.value,
@@ -125,7 +126,7 @@ class CollectionService:
         if status:
             task.status = status
             if status == CollectionStatus.COMPLETED.value:
-                task.completed_at = datetime.utcnow()
+                task.completed_at = utcnow()
             elif status == CollectionStatus.REFUSED.value:
                 # Auto-escalate on refusal
                 task.priority = CollectionPriority.CRITICAL.value
@@ -138,7 +139,7 @@ class CollectionService:
             task.next_follow_up_date = next_follow_up
         
         if notes:
-            task.notes = (task.notes or "") + f"\n[{datetime.utcnow().isoformat()}] {notes}"
+            task.notes = (task.notes or "") + f"\n[{utcnow().isoformat()}] {notes}"
         
         if refusal_reason:
             task.refusal_reason = refusal_reason
@@ -149,10 +150,10 @@ class CollectionService:
             task.amount_collected = amount_collected
             if task.amount_collected >= task.amount_due:
                 task.status = CollectionStatus.COMPLETED.value
-                task.completed_at = datetime.utcnow()
+                task.completed_at = utcnow()
         
         task.follow_up_count += 1
-        task.updated_at = datetime.utcnow()
+        task.updated_at = utcnow()
         
         await self.db.commit()
         await self.db.refresh(task)
@@ -207,7 +208,7 @@ class CollectionService:
         
         AC-FIN-003: 智能回款催收提醒
         """
-        now = datetime.utcnow()
+        now = utcnow()
         reminders_created = 0
         escalations = 0
         
@@ -297,7 +298,7 @@ class CollectionService:
             raise ValueError(f"Reminder {reminder_id} not found")
         
         reminder.is_read = True
-        reminder.read_at = datetime.utcnow()
+        reminder.read_at = utcnow()
         
         await self.db.commit()
         await self.db.refresh(reminder)
@@ -306,7 +307,7 @@ class CollectionService:
     
     async def get_collection_dashboard(self) -> Dict[str, Any]:
         """Get collection dashboard summary."""
-        now = datetime.utcnow()
+        now = utcnow()
         
         # Task counts by status
         status_counts = {}

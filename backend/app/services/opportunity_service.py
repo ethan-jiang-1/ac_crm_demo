@@ -5,13 +5,13 @@ Primary: US-SALE-001
 Slice: VS-SALE-001
 """
 import uuid
-from datetime import datetime
 from typing import Optional, Dict, Any, List, Tuple
 
 from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.time import utcnow
 from app.models.customer.models import Customer
 from app.models.opportunity import (
     Opportunity,
@@ -75,7 +75,7 @@ class OpportunityService:
             source=data.get("source"),
             stage=data.get("stage") or OpportunityStage.LEAD.value,
             status=OpportunityStatus.OPEN.value,
-            stage_entered_at=datetime.utcnow(),
+            stage_entered_at=utcnow(),
             expected_amount=data.get("expected_amount", 0.0),
             probability=data.get("probability", 0.0),
             expected_close_date=data.get("expected_close_date"),
@@ -168,7 +168,7 @@ class OpportunityService:
                 setattr(opportunity, field, value)
 
         opportunity.updated_by = updated_by
-        opportunity.updated_at = datetime.utcnow()
+        opportunity.updated_at = utcnow()
 
         await self.db.flush()
         await self.db.commit()
@@ -215,13 +215,13 @@ class OpportunityService:
             raise ValueError("Opportunity is already at final stage") from exc
 
         opportunity.stage = next_stage
-        opportunity.stage_entered_at = datetime.utcnow()
+        opportunity.stage_entered_at = utcnow()
         opportunity.updated_by = changed_by
-        opportunity.updated_at = datetime.utcnow()
+        opportunity.updated_at = utcnow()
 
         if next_stage == OpportunityStage.WON.value:
             opportunity.status = OpportunityStatus.WON.value
-            opportunity.closed_at = datetime.utcnow()
+            opportunity.closed_at = utcnow()
 
         await self.db.flush()
 
@@ -256,9 +256,9 @@ class OpportunityService:
         opportunity.lost_reason = lost_reason
         opportunity.competitor_name = competitor_name
         opportunity.improvement_suggestion = improvement_suggestion
-        opportunity.closed_at = datetime.utcnow()
+        opportunity.closed_at = utcnow()
         opportunity.updated_by = changed_by
-        opportunity.updated_at = datetime.utcnow()
+        opportunity.updated_at = utcnow()
 
         await self.db.flush()
 
@@ -289,7 +289,7 @@ class OpportunityService:
 
     async def _generate_opportunity_number(self) -> str:
         """Generate opportunity number."""
-        now = datetime.utcnow()
+        now = utcnow()
         date_str = now.strftime("%Y%m%d")
         start_of_day = now.replace(hour=0, minute=0, second=0, microsecond=0)
         result = await self.db.execute(

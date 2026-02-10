@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.time import utcnow
 from app.auth.dependencies import get_current_user, require_role
 from app.auth.models import UserRole
 from app.services.analytics.sales_funnel import SalesFunnelAnalytics
@@ -513,7 +514,7 @@ async def get_dashboard_summary(
     insight_service = ExecutiveInsightService(db)
     
     # Get last 30 days data
-    end_date = datetime.utcnow()
+    end_date = utcnow()
     start_date = end_date - timedelta(days=30)
     
     # Filter by sales if needed
