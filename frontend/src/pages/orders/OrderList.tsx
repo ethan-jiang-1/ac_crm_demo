@@ -16,13 +16,12 @@ import { EmptyState, ErrorAlert } from '@/components/PageStatus';
 import StatsRow from '@/components/StatsRow';
 import { useOrder, useOrders } from '@/hooks/useQueries';
 import { usePagination } from '@/hooks/usePagination';
-import { ORDER_STATUS, PAYMENT_STATUS, statusTag } from '@/types/constants';
-import type { Order, OrderStatus, PaymentStatus } from '@/types/models';
+import { ORDER_STATUS, PAYMENT_STATUS, formatCurrency, statusTag } from '@/types/constants';
+import type { Order, OrderItem, OrderStatus, PaymentStatus } from '@/types/models';
+import { getErrorMessage } from '@/utils/errors';
 
 // TRACE: FE-MODERN-001
 
-const formatCurrency = (value?: number | null) =>
-  value === null || value === undefined ? '-' : `¥${Number(value).toLocaleString()}`;
 
 export default function OrderList() {
   const [detailOrderId, setDetailOrderId] = useState<string | null>(null);
@@ -42,9 +41,7 @@ export default function OrderList() {
     return { draftCount, processingCount, completedCount, totalAmount };
   }, [orders]);
 
-  const errorMessage = error
-    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载失败'
-    : '';
+  const errorMessage = error ? getErrorMessage(error, '加载失败') : '';
 
   const columns = [
     {
@@ -97,7 +94,7 @@ export default function OrderList() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: Order) => (
+      render: (_: string, record: Order) => (
         <Space>
           <Button type="link" icon={<EyeOutlined />} size="small" onClick={() => setDetailOrderId(record.id)}>
             查看
@@ -192,7 +189,7 @@ export default function OrderList() {
                   pagination={false}
                   columns={[
                     { title: '名称', dataIndex: 'name', key: 'name' },
-                    { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: any) => `${v} ${r.unit || ''}` },
+                    { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: OrderItem) => `${v} ${r.unit || ''}` },
                     { title: '单价', dataIndex: 'unit_price', key: 'price', render: (v: number) => formatCurrency(v) },
                     { title: '小计', dataIndex: 'total', key: 'total', render: (v: number) => formatCurrency(v) },
                   ]}

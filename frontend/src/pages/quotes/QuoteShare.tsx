@@ -3,35 +3,16 @@ import { useParams, Link } from 'react-router-dom';
 import { Card, Descriptions, Table, Tag, Button, Spin, Alert, Space, message } from 'antd';
 import { DownloadOutlined } from '@ant-design/icons';
 import { quoteApi } from '../../services/api';
+import { QUOTE_STATUS, formatCurrency, statusTag } from '../../types/constants';
+import type { Quote, QuoteItem, QuoteStatus } from '../../types/models';
+import { unwrapApi } from '../../utils/api';
+import { getErrorMessage } from '../../utils/errors';
 
 // GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001 | US-QUOT-001,US-QUOT-002 | SC-QUOT-001
-const statusColors: Record<string, string> = {
-  draft: 'default',
-  pending: 'processing',
-  approved: 'success',
-  rejected: 'error',
-  sent: 'blue',
-  accepted: 'green',
-  declined: 'orange',
-  expired: 'default',
-  converted: 'purple',
-};
-
-const statusLabels: Record<string, string> = {
-  draft: '草稿',
-  pending: '待审批',
-  approved: '已批准',
-  rejected: '已拒绝',
-  sent: '已发送',
-  accepted: '已接受',
-  declined: '已拒绝',
-  expired: '已过期',
-  converted: '已转订单',
-};
 
 export default function QuoteShare() {
   const { token } = useParams();
-  const [quote, setQuote] = useState<any>(null);
+  const [quote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(true);
   const [expired, setExpired] = useState(false);
   const [error, setError] = useState('');
@@ -46,12 +27,13 @@ export default function QuoteShare() {
       setLoading(true);
       try {
         const res = await quoteApi.getShared(token);
-        setQuote(res.data.data || res.data);
-      } catch (err: any) {
-        if (err?.response?.status === 410) {
+        setQuote(unwrapApi<Quote>(res));
+      } catch (err) {
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        if (status === 410) {
           setExpired(true);
         } else {
-          setError('分享链接无效或已失效');
+          setError(getErrorMessage(err, '分享链接无效或已失效'));
         }
       } finally {
         setLoading(false);
@@ -75,10 +57,12 @@ export default function QuoteShare() {
       const res = await quoteApi.downloadSharedPdf(token);
       const filename = `quote_${quote.quote_number || quote.id}.pdf`;
       downloadBlob(res.data, filename);
-    } catch {
-      message.error('PDF 下载失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, 'PDF 下载失败'));
     }
   };
+
+  const items = quote?.items ?? [];
 
   return (
     <div style={{ padding: 24 }}>
@@ -108,27 +92,32 @@ export default function QuoteShare() {
               <Descriptions.Item label="报价单号" span={2}>{quote.quote_number}</Descriptions.Item>
               <Descriptions.Item label="客户">{quote.customer_name}</Descriptions.Item>
               <Descriptions.Item label="联系人">{quote.customer_contact}</Descriptions.Item>
-              <Descriptions.Item label="状态"><Tag color={statusColors[quote.status]}>{statusLabels[quote.status] || quote.status}</Tag></Descriptions.Item>
+              <Descriptions.Item label="状态">
+                {(() => {
+                  const meta = statusTag(QUOTE_STATUS, (quote.status || 'draft') as QuoteStatus);
+                  return <Tag color={meta.color}>{meta.label}</Tag>;
+                })()}
+              </Descriptions.Item>
               <Descriptions.Item label="有效期">{quote.valid_until ? new Date(quote.valid_until).toLocaleDateString('zh-CN') : '-'}</Descriptions.Item>
-              <Descriptions.Item label="小计">¥{quote.subtotal?.toLocaleString()}</Descriptions.Item>
+              <Descriptions.Item label="小计">{formatCurrency(quote.subtotal)}</Descriptions.Item>
               <Descriptions.Item label="税率">{quote.tax_rate}%</Descriptions.Item>
-              <Descriptions.Item label="税额">¥{quote.tax_amount?.toLocaleString()}</Descriptions.Item>
-              <Descriptions.Item label="总金额" span={2}><strong style={{ fontSize: 16, color: '#1890ff' }}>¥{quote.total_amount?.toLocaleString()}</strong></Descriptions.Item>
+              <Descriptions.Item label="税额">{formatCurrency(quote.tax_amount)}</Descriptions.Item>
+              <Descriptions.Item label="总金额" span={2}><strong style={{ fontSize: 16, color: '#1890ff' }}>{formatCurrency(quote.total_amount)}</strong></Descriptions.Item>
               <Descriptions.Item label="说明" span={2}>{quote.description || '-'}</Descriptions.Item>
             </Descriptions>
-            {quote.items?.length > 0 && (
+            {items.length > 0 && (
               <>
                 <h4 style={{ marginTop: 16 }}>报价明细</h4>
                 <Table
-                  dataSource={quote.items}
+                  dataSource={items}
                   rowKey="id"
                   size="small"
                   pagination={false}
                   columns={[
                     { title: '名称', dataIndex: 'name', key: 'name' },
-                    { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: any) => `${v} ${r.unit || ''}` },
-                    { title: '单价', dataIndex: 'unit_price', key: 'price', render: (v: number) => `¥${v?.toLocaleString()}` },
-                    { title: '小计', dataIndex: 'total', key: 'total', render: (v: number) => `¥${v?.toLocaleString()}` },
+                    { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: QuoteItem) => `${v} ${r.unit || ''}` },
+                    { title: '单价', dataIndex: 'unit_price', key: 'price', render: (v: number) => formatCurrency(v) },
+                    { title: '小计', dataIndex: 'total', key: 'total', render: (v: number) => formatCurrency(v) },
                   ]}
                 />
               </>

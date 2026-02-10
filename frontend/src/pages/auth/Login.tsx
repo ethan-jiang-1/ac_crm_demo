@@ -10,6 +10,7 @@ import {
   TeamOutlined,
   CustomerServiceOutlined,
 } from '@ant-design/icons';
+import { getErrorMessage } from '../../utils/errors';
 
 const { Title, Text } = Typography;
 
@@ -104,8 +105,8 @@ export default function Login() {
     try {
       await authApi.sendSMS(phone);
       setStep('code');
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '发送失败');
+    } catch (err) {
+      setError(getErrorMessage(err, '发送失败'));
     } finally {
       setLoading(false);
     }
@@ -143,8 +144,8 @@ export default function Login() {
       }
       
       window.location.href = '/dashboard';
-    } catch (err: any) {
-      setError(err.response?.data?.detail?.message || '登录失败');
+    } catch (err) {
+      setError(getErrorMessage(err, '登录失败'));
     } finally {
       setLoading(false);
     }

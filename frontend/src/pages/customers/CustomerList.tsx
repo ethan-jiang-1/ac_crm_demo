@@ -32,6 +32,7 @@ import { useCreateCustomer, useCustomer, useCustomers } from '@/hooks/useQueries
 import { usePagination } from '@/hooks/usePagination';
 import { CUSTOMER_STATUS, CUSTOMER_TIER_COLORS, statusTag } from '@/types/constants';
 import type { Customer, CustomerStatus } from '@/types/models';
+import { getErrorMessage } from '@/utils/errors';
 
 // TRACE: FE-MODERN-001
 
@@ -75,9 +76,7 @@ export default function CustomerList() {
     { title: '战略客户 (S级)', value: stats.byTier.S || 0, color: '#ff5722' },
   ];
 
-  const errorMessage = error
-    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载失败'
-    : '';
+  const errorMessage = error ? getErrorMessage(error, '加载失败') : '';
 
   const handleCreate = async (values: Partial<Customer>) => {
     try {
@@ -85,9 +84,8 @@ export default function CustomerList() {
       message.success('客户创建成功');
       setIsModalOpen(false);
       form.resetFields();
-    } catch (err: any) {
-      const errorMsg = err?.response?.data?.detail || err?.message || '创建失败';
-      message.error('创建失败: ' + errorMsg);
+    } catch (err) {
+      message.error('创建失败: ' + getErrorMessage(err, '创建失败'));
     }
   };
 
@@ -174,7 +172,7 @@ export default function CustomerList() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: Customer) => (
+      render: (_: string, record: Customer) => (
         <Button type="link" size="small" onClick={() => setSelectedCustomerId(record.id)}>
           查看详情
         </Button>

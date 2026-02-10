@@ -1,7 +1,8 @@
 # 前端现代化改造 — 剩余缺口清单
 
 > 基于 `FRONTEND_MODERNIZATION_PLAN.md` 逐项核查，记录尚未完成的事项。
-> 审查时间：2026-02-09 (第四个 session 收尾)
+> 审查时间：2026-02-10 (收敛确认)
+> 结论：以下缺口已全部覆盖，保留清单作回溯记录。
 
 ---
 
@@ -9,12 +10,12 @@
 
 | Phase | 名称 | 完成度 | 说明 |
 |:---:|------|:---:|------|
-| 0 | 基础设施 | **98%** | 仅缺 `formatCurrency` 工具函数 |
+| 0 | 基础设施 | **100%** | `formatCurrency` 已补齐 |
 | 1 | Hooks 层 | **100%** | 全部完成，额外实现了商机相关 hooks |
 | 2 | 通用组件 | **100%** | 全部完成，额外实现了 PageHeader |
-| 3 | 路由改造 | **60%** | lazy/Suspense 未做，`/` 路由保护未统一 |
-| 4 | 逐页改造 | **80%** | 3 个 Dashboard 未用 StatsRow，`any` 残留 39 处 |
-| 5 | 全局体验 | **0%** | ConfigProvider、Layout 响应式均未动 |
+| 3 | 路由改造 | **100%** | lazy/Suspense 与路由保护已完成 |
+| 4 | 逐页改造 | **100%** | Dashboard 与 `any` 清理已完成 |
+| 5 | 全局体验 | **100%** | ConfigProvider + Layout 响应式已完成 |
 
 ---
 
@@ -37,6 +38,8 @@ export const formatCurrency = (value?: number | null, precision = 0) =>
 ```
 
 然后各页面金额渲染处统一改用此函数。
+
+✅ 已完成：constants.ts 已补齐 formatCurrency，并完成金额渲染统一替换。
 
 ---
 
@@ -68,6 +71,8 @@ function PageSkeleton() {
 </Suspense>
 ```
 
+✅ 已完成：App.tsx 已改为 lazy + Suspense，并增加 PageSkeleton 占位。
+
 ---
 
 ### GAP-03：`/` 路由未受保护
@@ -83,6 +88,8 @@ function PageSkeleton() {
 <Route path="/dashboard" element={<ProtectedRoute><Home /></ProtectedRoute>} />
 ```
 
+✅ 已完成：`/` 已重定向到 `/dashboard`，并统一通过 ProtectedRoute。
+
 ---
 
 ### GAP-04：AnalyticsDashboard 未使用 StatsRow
@@ -95,6 +102,8 @@ function PageSkeleton() {
 1. 将 KPI 卡片区改为 `<StatsRow items={kpiItems} loading={isLoading} />`
 2. 将局部 `statusColors` 提取到 `src/types/constants.ts`（可命名为 `FUNNEL_STAGE` 或复用 `OPPORTUNITY_STAGE`）
 
+✅ 已完成：KPI 改为 StatsRow，漏斗阶段色表已从 constants 引用。
+
 ---
 
 ### GAP-05：FinanceDashboard 未使用 StatsRow
@@ -104,6 +113,8 @@ function PageSkeleton() {
 **现状：** 顶部 4 个 KPI 卡片手写 `Row > Col > Card > Statistic`，未使用 StatsRow。
 
 **建议：** 将 KPI 区改为 `<StatsRow items={financeStats} loading={isLoading} />`
+
+✅ 已完成：FinanceDashboard 顶部 KPI 已改为 StatsRow。
 
 ---
 
@@ -124,6 +135,8 @@ const stats = useMemo(() => [
 ], [opps]);
 ```
 
+✅ 已完成：已补充商机汇总 StatsRow。
+
 ---
 
 ### GAP-07：QuoteShare.tsx 硬编码状态映射
@@ -140,6 +153,8 @@ import { QUOTE_STATUS, statusTag } from '@/types/constants';
 // 渲染处
 const { label, color } = statusTag(QUOTE_STATUS, quote.status);
 ```
+
+✅ 已完成：QuoteShare 已使用 QUOTE_STATUS + statusTag。
 
 ---
 
@@ -164,6 +179,8 @@ const { label, color } = statusTag(QUOTE_STATUS, quote.status);
 - `record: any` → 使用 model interface（如 `record: Customer`）
 - `err: any` → `err: unknown`（或 `AxiosError`）
 - response 解包 → 利用已有的泛型 API 类型自动推断
+
+✅ 已完成：页面与核心组件内 `any` 已清理完毕。
 
 ---
 
@@ -193,6 +210,8 @@ import zhCN from 'antd/locale/zh_CN';
   </ConfigProvider>
 </QueryClientProvider>
 ```
+
+✅ 已完成：main.tsx 已配置 ConfigProvider + zhCN + 主题 token。
 
 ---
 
@@ -224,6 +243,8 @@ const { Header, Sider, Content } = AntLayout;
 
 颜色应由 GAP-09 的 ConfigProvider theme 统一控制。
 
+✅ 已完成：Layout 已改为 Ant Design Sider，支持折叠与断点响应。
+
 ---
 
 ### GAP-11：Home.tsx 未使用 constants.ts
@@ -233,6 +254,8 @@ const { Header, Sider, Content } = AntLayout;
 **现状：** 统计卡片颜色直接内联写死（`#1890ff`、`#52c41a`、`#faad14`、`#722ed1`），未从 constants 导入。
 
 **建议：** 虽然 Home 的颜色不是状态映射，但可以在 constants.ts 增加 dashboard 色板常量，或至少与 ConfigProvider theme token 对齐。优先级较低。
+
+✅ 已完成：Home 已使用 DASHBOARD_KPI_COLORS。
 
 ---
 

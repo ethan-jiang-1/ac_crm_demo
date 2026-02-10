@@ -1,278 +1,203 @@
+import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import {
+  Layout as AntLayout,
+  Menu,
+  Button,
+  Space,
+  Typography,
+  Tag,
+  theme,
+} from 'antd';
+import type { MenuProps } from 'antd';
+import {
+  TeamOutlined,
+  AppstoreOutlined,
+  FileTextOutlined,
+  ShoppingCartOutlined,
+  FundOutlined,
+  FunnelPlotOutlined,
+  LineChartOutlined,
+  BarChartOutlined,
+  MobileOutlined,
+  AlertOutlined,
+  DollarOutlined,
+  LoginOutlined,
+  DashboardOutlined,
+} from '@ant-design/icons';
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+const { Header, Sider, Content, Footer } = AntLayout;
+
+const buildMenuItems = (isLoggedIn: boolean): MenuProps['items'] => {
+  if (!isLoggedIn) {
+    return [
+      {
+        key: '/login',
+        icon: <LoginOutlined />,
+        label: <Link to="/login">登录</Link>,
+      },
+    ];
+  }
+
+  return [
+    {
+      key: '/dashboard',
+      icon: <DashboardOutlined />,
+      label: <Link to="/dashboard">主页</Link>,
+    },
+    {
+      key: '/customers',
+      icon: <TeamOutlined />,
+      label: <Link to="/customers">客户管理</Link>,
+    },
+    {
+      key: '/products',
+      icon: <AppstoreOutlined />,
+      label: <Link to="/products">产品管理</Link>,
+    },
+    {
+      key: '/quotes',
+      icon: <FileTextOutlined />,
+      label: <Link to="/quotes">报价管理</Link>,
+    },
+    {
+      key: '/orders',
+      icon: <ShoppingCartOutlined />,
+      label: <Link to="/orders">订单管理</Link>,
+    },
+    {
+      key: '/sales/opportunities',
+      icon: <FundOutlined />,
+      label: <Link to="/sales/opportunities">商机看板</Link>,
+    },
+    {
+      key: '/sales/funnel',
+      icon: <FunnelPlotOutlined />,
+      label: <Link to="/sales/funnel">漏斗分析</Link>,
+    },
+    {
+      key: '/sales/predictions',
+      icon: <LineChartOutlined />,
+      label: <Link to="/sales/predictions">业绩预测</Link>,
+    },
+    {
+      key: '/analytics',
+      icon: <BarChartOutlined />,
+      label: <Link to="/analytics">数据分析</Link>,
+    },
+    {
+      key: '/mobile',
+      icon: <MobileOutlined />,
+      label: <Link to="/mobile">移动外勤</Link>,
+    },
+    {
+      key: '/risk',
+      icon: <AlertOutlined />,
+      label: <Link to="/risk">风险预警</Link>,
+    },
+    {
+      key: '/finance',
+      icon: <DollarOutlined />,
+      label: <Link to="/finance">财务应收</Link>,
+    },
+  ];
+};
+
+export default function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
+  const { token } = theme.useToken();
   const isLoggedIn = !!localStorage.getItem('token');
   const isDevMode = localStorage.getItem('devMode') === 'true';
-  
+
+  const [collapsed, setCollapsed] = useState(false);
+
+  const menuItems = useMemo(() => buildMenuItems(isLoggedIn), [isLoggedIn]);
+  const selectedKey = useMemo(() => {
+    const path = location.pathname;
+    if (path.startsWith('/sales/opportunities')) return '/sales/opportunities';
+    if (path.startsWith('/sales/funnel')) return '/sales/funnel';
+    if (path.startsWith('/sales/predictions')) return '/sales/predictions';
+    if (path.startsWith('/quotes/share')) return '';
+    return path === '/' ? '/dashboard' : path;
+  }, [location.pathname]);
+
+  const selectedKeys = selectedKey ? [selectedKey] : [];
+
   // 获取用户信息
   const userInfoStr = localStorage.getItem('userInfo');
   const userInfo = userInfoStr ? JSON.parse(userInfoStr) : null;
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.href = '/';
+    window.location.href = '/login';
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Header */}
-      <header style={{ 
-        background: '#1976d2', 
-        color: 'white', 
-        padding: '15px 20px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <div style={{ fontSize: 20, fontWeight: 'bold' }}>
-          <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
-            CRM 管理系统
+    <AntLayout style={{ minHeight: '100vh' }}>
+      <Sider
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        breakpoint="lg"
+        collapsedWidth={64}
+        theme="light"
+      >
+        <div style={{
+          height: 56,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: collapsed ? 'center' : 'flex-start',
+          padding: collapsed ? 0 : '0 16px',
+          fontWeight: 700,
+          color: token.colorPrimary,
+        }}>
+          <Link to="/dashboard" style={{ color: token.colorPrimary, textDecoration: 'none' }}>
+            {collapsed ? 'CRM' : 'CRM 管理系统'}
           </Link>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          {isLoggedIn && userInfo && (
-            <span style={{ fontSize: 14 }}>
-              👤 {userInfo.name}
-              {isDevMode && (
-                <span style={{ 
-                  marginLeft: 8, 
-                  padding: '2px 6px', 
-                  background: '#ff9800', 
-                  borderRadius: 4,
-                  fontSize: 10,
-                }}>
-                  DEV
-                </span>
-              )}
-            </span>
-          )}
-          {isLoggedIn ? (
-            <button 
-              onClick={handleLogout}
-              style={{ 
-                background: 'transparent', 
-                border: '1px solid white', 
-                color: 'white',
-                padding: '5px 15px',
-                borderRadius: 4,
-                cursor: 'pointer'
-              }}
-            >
-              退出登录
-            </button>
-          ) : (
-            <Link to="/login" style={{ color: 'white', textDecoration: 'none' }}>
-              登录
-            </Link>
-          )}
-        </div>
-      </header>
-
-      <div style={{ display: 'flex', flex: 1 }}>
-        {/* Sidebar */}
-        <nav style={{ 
-          width: 220, 
-          background: '#f5f5f5', 
-          borderRight: '1px solid #ddd',
-          padding: '20px 0'
+        <Menu
+          mode="inline"
+          selectedKeys={selectedKeys}
+          items={menuItems}
+        />
+      </Sider>
+      <AntLayout>
+        <Header style={{
+          background: token.colorPrimary,
+          padding: '0 20px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
         }}>
-          {!isLoggedIn && (
-            <Link
-              to="/login"
-              style={{
-                display: 'block',
-                padding: '12px 20px',
-                color: location.pathname === '/login' ? '#1976d2' : '#333',
-                background: location.pathname === '/login' ? '#e3f2fd' : 'transparent',
-                textDecoration: 'none',
-                fontWeight: location.pathname === '/login' ? 'bold' : 'normal',
-                borderLeft: location.pathname === '/login' ? '3px solid #1976d2' : '3px solid transparent'
-              }}
-            >
-              🔐 登录
-            </Link>
-          )}
-
-          {/* 需要登录的页面 */}
-          {isLoggedIn && (
-            <>
-              <Link
-                to="/customers"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname === '/customers' ? '#1976d2' : '#333',
-                  background: location.pathname === '/customers' ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname === '/customers' ? 'bold' : 'normal',
-                  borderLeft: location.pathname === '/customers' ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                👥 客户管理
-              </Link>
-              <Link
-                to="/products"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname === '/products' ? '#1976d2' : '#333',
-                  background: location.pathname === '/products' ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname === '/products' ? 'bold' : 'normal',
-                  borderLeft: location.pathname === '/products' ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                📦 产品管理
-              </Link>
-              <Link
-                to="/quotes"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname === '/quotes' ? '#1976d2' : '#333',
-                  background: location.pathname === '/quotes' ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname === '/quotes' ? 'bold' : 'normal',
-                  borderLeft: location.pathname === '/quotes' ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                📄 报价管理
-              </Link>
-              <Link
-                to="/orders"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname === '/orders' ? '#1976d2' : '#333',
-                  background: location.pathname === '/orders' ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname === '/orders' ? 'bold' : 'normal',
-                  borderLeft: location.pathname === '/orders' ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                🛒 订单管理
-              </Link>
-              <Link
-                to="/sales/opportunities"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname.startsWith('/sales/opportunities') ? '#1976d2' : '#333',
-                  background: location.pathname.startsWith('/sales/opportunities') ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname.startsWith('/sales/opportunities') ? 'bold' : 'normal',
-                  borderLeft: location.pathname.startsWith('/sales/opportunities') ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                🎯 商机看板
-              </Link>
-              <Link
-                to="/sales/funnel"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname.startsWith('/sales/funnel') ? '#1976d2' : '#333',
-                  background: location.pathname.startsWith('/sales/funnel') ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname.startsWith('/sales/funnel') ? 'bold' : 'normal',
-                  borderLeft: location.pathname.startsWith('/sales/funnel') ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                🧭 漏斗分析
-              </Link>
-              <Link
-                to="/sales/predictions"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname.startsWith('/sales/predictions') ? '#1976d2' : '#333',
-                  background: location.pathname.startsWith('/sales/predictions') ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname.startsWith('/sales/predictions') ? 'bold' : 'normal',
-                  borderLeft: location.pathname.startsWith('/sales/predictions') ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                📈 业绩预测
-              </Link>
-              <Link
-                to="/analytics"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname === '/analytics' ? '#1976d2' : '#333',
-                  background: location.pathname === '/analytics' ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname === '/analytics' ? 'bold' : 'normal',
-                  borderLeft: location.pathname === '/analytics' ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                📊 数据分析
-              </Link>
-              <Link
-                to="/mobile"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname === '/mobile' ? '#1976d2' : '#333',
-                  background: location.pathname === '/mobile' ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname === '/mobile' ? 'bold' : 'normal',
-                  borderLeft: location.pathname === '/mobile' ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                📱 移动外勤
-              </Link>
-              <Link
-                to="/risk"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname === '/risk' ? '#1976d2' : '#333',
-                  background: location.pathname === '/risk' ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname === '/risk' ? 'bold' : 'normal',
-                  borderLeft: location.pathname === '/risk' ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                ⚠️ 风险预警
-              </Link>
-              <Link
-                to="/finance"
-                style={{
-                  display: 'block',
-                  padding: '12px 20px',
-                  color: location.pathname === '/finance' ? '#1976d2' : '#333',
-                  background: location.pathname === '/finance' ? '#e3f2fd' : 'transparent',
-                  textDecoration: 'none',
-                  fontWeight: location.pathname === '/finance' ? 'bold' : 'normal',
-                  borderLeft: location.pathname === '/finance' ? '3px solid #1976d2' : '3px solid transparent'
-                }}
-              >
-                💰 财务应收
-              </Link>
-            </>
-          )}
-
-
-        </nav>
-
-        {/* Main Content */}
-        <main style={{ flex: 1, background: '#fafafa' }}>
+          <Typography.Text style={{ color: '#fff', fontSize: 16, fontWeight: 600 }}>
+            智能 CRM 工作台
+          </Typography.Text>
+          <Space align="center" size={16}>
+            {isLoggedIn && userInfo && (
+              <Space size={8}>
+                <Typography.Text style={{ color: '#fff' }}>👤 {userInfo.name}</Typography.Text>
+                {isDevMode && <Tag color="orange">DEV</Tag>}
+              </Space>
+            )}
+            {isLoggedIn ? (
+              <Button size="small" onClick={handleLogout}>
+                退出登录
+              </Button>
+            ) : (
+              <Button size="small" type="primary" href="/login">
+                登录
+              </Button>
+            )}
+          </Space>
+        </Header>
+        <Content style={{ background: token.colorBgLayout }}>
           {children}
-        </main>
-      </div>
-
-      {/* Footer */}
-      <footer style={{ 
-        background: '#333', 
-        color: '#999', 
-        padding: 15, 
-        textAlign: 'center',
-        fontSize: 12 
-      }}>
-        CRM 管理系统 | 智能 CRM 解决方案 | 后端 API: http://localhost:8000
-      </footer>
-    </div>
+        </Content>
+        <Footer style={{ textAlign: 'center', color: token.colorTextSecondary }}>
+          CRM 管理系统 | 智能 CRM 解决方案 | 后端 API: http://localhost:8000
+        </Footer>
+      </AntLayout>
+    </AntLayout>
   );
 }

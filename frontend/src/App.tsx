@@ -1,20 +1,24 @@
+import { lazy, Suspense } from 'react';
+import type { ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Skeleton } from 'antd';
 import Layout from './components/layout/Layout';
-import Home from './pages/dashboard/Home';
-import Progress from './pages/progress/Progress';
-import Login from './pages/auth/Login';
-import CustomerList from './pages/customers/CustomerList';
-import ProductList from './pages/products/ProductList';
-import QuoteList from './pages/quotes/QuoteList';
-import QuoteShare from './pages/quotes/QuoteShare';
-import OrderList from './pages/orders/OrderList';
-import AnalyticsDashboard from './pages/analytics/AnalyticsDashboard';
-import RiskDashboard from './pages/risk/RiskDashboard';
-import FinanceDashboard from './pages/finance/FinanceDashboard';
-import OpportunityBoard from './pages/Sales/OpportunityBoard';
-import FunnelView from './pages/Sales/FunnelView';
-import PredictionView from './pages/Sales/PredictionView';
-import FieldOps from './pages/mobile/FieldOps';
+
+const Home = lazy(() => import('./pages/dashboard/Home'));
+const Progress = lazy(() => import('./pages/progress/Progress'));
+const Login = lazy(() => import('./pages/auth/Login'));
+const CustomerList = lazy(() => import('./pages/customers/CustomerList'));
+const ProductList = lazy(() => import('./pages/products/ProductList'));
+const QuoteList = lazy(() => import('./pages/quotes/QuoteList'));
+const QuoteShare = lazy(() => import('./pages/quotes/QuoteShare'));
+const OrderList = lazy(() => import('./pages/orders/OrderList'));
+const AnalyticsDashboard = lazy(() => import('./pages/analytics/AnalyticsDashboard'));
+const RiskDashboard = lazy(() => import('./pages/risk/RiskDashboard'));
+const FinanceDashboard = lazy(() => import('./pages/finance/FinanceDashboard'));
+const OpportunityBoard = lazy(() => import('./pages/Sales/OpportunityBoard'));
+const FunnelView = lazy(() => import('./pages/Sales/FunnelView'));
+const PredictionView = lazy(() => import('./pages/Sales/PredictionView'));
+const FieldOps = lazy(() => import('./pages/mobile/FieldOps'));
 
 const isLocalhost = () => {
   const host = window.location.hostname;
@@ -49,8 +53,14 @@ const ensureDevLogin = () => {
   return true;
 };
 
+const PageSkeleton = () => (
+  <div style={{ padding: 24 }}>
+    <Skeleton active paragraph={{ rows: 12 }} />
+  </div>
+);
+
 // Protected route component
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
+function ProtectedRoute({ children }: { children: ReactNode }) {
   const token = localStorage.getItem('token');
   if (!token) {
     if (ensureDevLogin()) {
@@ -65,108 +75,110 @@ function App() {
   return (
     <BrowserRouter>
       <Layout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/progress" element={<Progress />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/quotes/share/:token" element={<QuoteShare />} />
-          <Route 
-            path="/dashboard" 
-            element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/customers" 
-            element={
-              <ProtectedRoute>
-                <CustomerList />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/products" 
-            element={
-              <ProtectedRoute>
-                <ProductList />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/quotes" 
-            element={
-              <ProtectedRoute>
-                <QuoteList />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/orders" 
-            element={
-              <ProtectedRoute>
-                <OrderList />
-              </ProtectedRoute>
-            } 
-          />
-          <Route
-            path="/analytics"
-            element={
-              <ProtectedRoute>
-                <AnalyticsDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mobile"
-            element={
-              <ProtectedRoute>
-                <FieldOps />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/risk"
-            element={
-              <ProtectedRoute>
-                <RiskDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/finance"
-            element={
-              <ProtectedRoute>
-                <FinanceDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/sales/opportunities"
-            element={
-              <ProtectedRoute>
-                <OpportunityBoard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/sales/funnel"
-            element={
-              <ProtectedRoute>
-                <FunnelView />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/sales/predictions"
-            element={
-              <ProtectedRoute>
-                <PredictionView />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
+        <Suspense fallback={<PageSkeleton />}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/progress" element={<Progress />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/quotes/share/:token" element={<QuoteShare />} />
+            <Route 
+              path="/dashboard" 
+              element={
+                <ProtectedRoute>
+                  <Home />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/customers" 
+              element={
+                <ProtectedRoute>
+                  <CustomerList />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/products" 
+              element={
+                <ProtectedRoute>
+                  <ProductList />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/quotes" 
+              element={
+                <ProtectedRoute>
+                  <QuoteList />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/orders" 
+              element={
+                <ProtectedRoute>
+                  <OrderList />
+                </ProtectedRoute>
+              } 
+            />
+            <Route
+              path="/analytics"
+              element={
+                <ProtectedRoute>
+                  <AnalyticsDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mobile"
+              element={
+                <ProtectedRoute>
+                  <FieldOps />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/risk"
+              element={
+                <ProtectedRoute>
+                  <RiskDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/finance"
+              element={
+                <ProtectedRoute>
+                  <FinanceDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/sales/opportunities"
+              element={
+                <ProtectedRoute>
+                  <OpportunityBoard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/sales/funnel"
+              element={
+                <ProtectedRoute>
+                  <FunnelView />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/sales/predictions"
+              element={
+                <ProtectedRoute>
+                  <PredictionView />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </Suspense>
       </Layout>
     </BrowserRouter>
   );

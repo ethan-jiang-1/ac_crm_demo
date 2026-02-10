@@ -14,59 +14,61 @@ import type {
   RiskHealthScore,
   RiskHealthSummary,
 } from '../../types/models';
+import { unwrapApi } from '../../utils/api';
+import { getErrorMessage } from '../../utils/errors';
 
 // TRACE: FE-MODERN-001
 
-const unwrap = <T,>(payload: any): T => payload?.data?.data ?? payload?.data ?? payload;
-
-const resolveList = <T,>(payload: any): T[] => {
+const resolveList = <T,>(payload: unknown): T[] => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload as T[];
-  if (Array.isArray(payload.items)) return payload.items as T[];
-  if (Array.isArray(payload.data)) return payload.data as T[];
+  if (typeof payload === 'object' && payload) {
+    const maybeItems = (payload as { items?: unknown }).items;
+    if (Array.isArray(maybeItems)) return maybeItems as T[];
+    const maybeData = (payload as { data?: unknown }).data;
+    if (Array.isArray(maybeData)) return maybeData as T[];
+  }
   return [];
 };
 
 export default function RiskDashboard() {
   const summaryQuery = useQuery({
     queryKey: ['risk-summary'],
-    queryFn: () => riskApi.getHealthSummary().then(unwrap<RiskHealthSummary>),
+    queryFn: () => riskApi.getHealthSummary().then(unwrapApi<RiskHealthSummary>),
   });
 
   const dashboardQuery = useQuery({
     queryKey: ['risk-alert-dashboard'],
-    queryFn: () => riskApi.getAlertDashboard().then(unwrap<RiskAlertDashboard>),
+    queryFn: () => riskApi.getAlertDashboard().then(unwrapApi<RiskAlertDashboard>),
   });
 
   const alertsQuery = useQuery({
     queryKey: ['risk-alerts', 20],
-    queryFn: () => riskApi.getAlerts({ limit: 20 }).then(unwrap<RiskAlert[] | { items: RiskAlert[] }>),
+    queryFn: () => riskApi.getAlerts({ limit: 20 }).then(unwrapApi<RiskAlert[] | { items: RiskAlert[] }>),
   });
 
   const atRiskQuery = useQuery({
     queryKey: ['risk-at-risk', 10],
-    queryFn: () => riskApi.getAtRisk({ limit: 10 }).then(unwrap<RiskHealthScore[] | { items: RiskHealthScore[] }>),
+    queryFn: () => riskApi.getAtRisk({ limit: 10 }).then(unwrapApi<RiskHealthScore[] | { items: RiskHealthScore[] }>),
   });
 
   const runDetectionMutation = useMutation({
-    mutationFn: () => riskApi.runDetection().then(unwrap<RiskDetectionResult>),
+    mutationFn: () => riskApi.runDetection().then(unwrapApi<RiskDetectionResult>),
   });
 
   const acknowledgeMutation = useMutation({
-    mutationFn: (id: string) => riskApi.acknowledgeAlert(id).then(unwrap<RiskAlert>),
+    mutationFn: (id: string) => riskApi.acknowledgeAlert(id).then(unwrapApi<RiskAlert>),
   });
 
   const resolveMutation = useMutation({
-    mutationFn: (id: string) => riskApi.resolveAlert(id).then(unwrap<RiskAlert>),
+    mutationFn: (id: string) => riskApi.resolveAlert(id).then(unwrapApi<RiskAlert>),
   });
 
   const queries = [summaryQuery, dashboardQuery, alertsQuery, atRiskQuery];
   const isLoading = queries.some((q) => q.isLoading);
   const isFetching = queries.some((q) => q.isFetching);
   const error = summaryQuery.error || dashboardQuery.error || alertsQuery.error || atRiskQuery.error;
-  const errorMessage = error
-    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载风控数据失败'
-    : '';
+  const errorMessage = error ? getErrorMessage(error, '加载风控数据失败') : '';
 
   const handleRefresh = async () => {
     await Promise.all(queries.map((q) => q.refetch()));
@@ -77,8 +79,8 @@ export default function RiskDashboard() {
       const data = await runDetectionMutation.mutateAsync();
       message.success(`检测完成: 新增 ${data?.total_created || 0} 条预警`);
       await handleRefresh();
-    } catch (err: any) {
-      message.error(err?.response?.data?.detail || '风险检测失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '风险检测失败'));
     }
   };
 
@@ -87,8 +89,8 @@ export default function RiskDashboard() {
       await acknowledgeMutation.mutateAsync(id);
       message.success('已确认');
       await handleRefresh();
-    } catch (err: any) {
-      message.error(err?.response?.data?.detail || '操作失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '操作失败'));
     }
   };
 
@@ -97,8 +99,8 @@ export default function RiskDashboard() {
       await resolveMutation.mutateAsync(id);
       message.success('已解决');
       await handleRefresh();
-    } catch (err: any) {
-      message.error(err?.response?.data?.detail || '操作失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '操作失败'));
     }
   };
 
@@ -183,7 +185,7 @@ export default function RiskDashboard() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, r: RiskAlert) => (
+      render: (_: string, r: RiskAlert) => (
         <Space size="small">
           {r.status === 'active' && (
             <Button

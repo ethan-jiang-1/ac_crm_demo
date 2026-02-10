@@ -23,6 +23,8 @@ import {
   EnvironmentOutlined,
 } from '@ant-design/icons';
 import { customerApi } from '../../services/api';
+import type { Customer, PaginatedResponse } from '../../types/models';
+import { unwrapApi } from '../../utils/api';
 import {
   buildFollowUpContent,
   buildWatermarkText,
@@ -57,16 +59,22 @@ const generateId = () => {
   return `offline-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 };
 
-const getCustomerItems = (payload: any) => {
-  const data = payload?.data?.data || payload?.data || payload;
-  return data?.items || data || [];
+const getCustomerItems = (payload: unknown): Customer[] => {
+  const data = unwrapApi<PaginatedResponse<Customer> | Customer[] | { items?: Customer[] }>(payload);
+  if (!data) return [];
+  if (Array.isArray(data)) return data;
+  if (typeof data === 'object' && data && 'items' in data) {
+    const items = (data as { items?: Customer[] }).items;
+    return Array.isArray(items) ? items : [];
+  }
+  return [];
 };
 
 export default function FieldOps() {
   const [online, setOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
-  const [customers, setCustomers] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | undefined>();
-  const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [location, setLocation] = useState<GeoSnapshot>({});
   const [addressInput, setAddressInput] = useState('');
   const [loadingLocation, setLoadingLocation] = useState(false);
@@ -88,11 +96,11 @@ export default function FieldOps() {
         await saveCustomerCache(items);
       } catch (err) {
         message.error('加载客户列表失败，尝试使用离线缓存');
-        const cached = await getCustomerCache();
+        const cached = await getCustomerCache<Customer>();
         setCustomers(cached || []);
       }
     } else {
-      const cached = await getCustomerCache();
+      const cached = await getCustomerCache<Customer>();
       setCustomers(cached || []);
     }
   };

@@ -31,16 +31,27 @@ import { EmptyState, ErrorAlert } from '@/components/PageStatus';
 import StatsRow from '@/components/StatsRow';
 import { useCreateQuote, useCustomers, useQuote, useQuoteVersions, useQuotes } from '@/hooks/useQueries';
 import { usePagination } from '@/hooks/usePagination';
-import { QUOTE_STATUS, statusTag } from '@/types/constants';
-import type { Customer, Quote, QuoteStatus } from '@/types/models';
+import { QUOTE_STATUS, formatCurrency, statusTag } from '@/types/constants';
+import type { Customer, Quote, QuoteItem, QuoteStatus } from '@/types/models';
+import { getErrorMessage } from '@/utils/errors';
 import { quoteApi } from '@/services/api';
 
 // GOAL/TRACE: GOAL-QUOT-001 | VS-QUOT-001 | US-QUOT-001,US-QUOT-002 | SC-QUOT-001
 
 const { Option } = Select;
 
-const formatCurrency = (value?: number | null) =>
-  value === null || value === undefined ? '-' : `¥${Number(value).toLocaleString()}`;
+interface QuoteFormValues {
+  customer_id: string;
+  title: string;
+  description?: string;
+  total_amount?: number;
+}
+
+interface CompareRow {
+  field: string;
+  current: string;
+  other: string;
+}
 
 export default function QuoteList() {
   const [detailQuoteId, setDetailQuoteId] = useState<string | null>(null);
@@ -49,7 +60,7 @@ export default function QuoteList() {
   const [shareLink, setShareLink] = useState('');
   const [shareLoading, setShareLoading] = useState(false);
   const [compareVisible, setCompareVisible] = useState(false);
-  const [compareRows, setCompareRows] = useState<any[]>([]);
+  const [compareRows, setCompareRows] = useState<CompareRow[]>([]);
   const [compareTitle, setCompareTitle] = useState('');
   const [versionCreating, setVersionCreating] = useState(false);
   const [form] = Form.useForm();
@@ -78,9 +89,7 @@ export default function QuoteList() {
     return { draftCount, pendingCount, approvedCount, totalAmount };
   }, [quotes]);
 
-  const errorMessage = error
-    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载失败'
-    : '';
+  const errorMessage = error ? getErrorMessage(error, '加载失败') : '';
 
   const downloadBlob = (blob: Blob, filename: string) => {
     const url = window.URL.createObjectURL(blob);
@@ -91,7 +100,7 @@ export default function QuoteList() {
     window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
   };
 
-  const handleCreate = async (values: any) => {
+  const handleCreate = async (values: QuoteFormValues) => {
     try {
       const cust = customers.find((c: Customer) => c.id === values.customer_id);
       await createQuote.mutateAsync({
@@ -107,8 +116,8 @@ export default function QuoteList() {
       message.success('报价创建成功');
       setCreateVisible(false);
       form.resetFields();
-    } catch (err: any) {
-      message.error('创建失败: ' + (err.response?.data?.detail || err.message));
+    } catch (err) {
+      message.error('创建失败: ' + getErrorMessage(err, '创建失败'));
     }
   };
 
@@ -172,8 +181,8 @@ export default function QuoteList() {
     }
   };
 
-  const buildCompareRows = (current: Quote, other: Quote) => {
-    const formatItems = (items: any[]) =>
+  const buildCompareRows = (current: Quote, other: Quote): CompareRow[] => {
+    const formatItems = (items: QuoteItem[]) =>
       items && items.length > 0
         ? items.map((it) => `${it.name} x ${it.quantity}${it.unit || ''}`).join('；')
         : '-';
@@ -249,7 +258,7 @@ export default function QuoteList() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: Quote) => (
+      render: (_: string, record: Quote) => (
         <Space>
           <Button type="link" icon={<EyeOutlined />} size="small" onClick={() => setDetailQuoteId(record.id)}>
             查看
@@ -351,7 +360,7 @@ export default function QuoteList() {
                   pagination={false}
                   columns={[
                     { title: '名称', dataIndex: 'name', key: 'name' },
-                    { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: any) => `${v} ${r.unit || ''}` },
+                    { title: '数量', dataIndex: 'quantity', key: 'qty', render: (v: number, r: QuoteItem) => `${v} ${r.unit || ''}` },
                     { title: '单价', dataIndex: 'unit_price', key: 'price', render: (v: number) => formatCurrency(v) },
                     { title: '小计', dataIndex: 'total', key: 'total', render: (v: number) => formatCurrency(v) },
                   ]}
@@ -384,7 +393,7 @@ export default function QuoteList() {
                 {
                   title: '操作',
                   key: 'action',
-                  render: (_: any, record: Quote) => (
+                  render: (_: string, record: Quote) => (
                     <Button type="link" size="small" onClick={() => handleCompare(record)}>
                       对比
                     </Button>

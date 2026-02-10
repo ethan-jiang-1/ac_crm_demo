@@ -2,18 +2,35 @@
 import { useEffect, useState } from 'react';
 import { Card, Row, Col, Statistic, Tag, Spin, message } from 'antd';
 import { funnelApi } from '../../services/api';
+import { formatCurrency } from '../../types/constants';
+import { unwrapApi } from '../../utils/api';
+import { getErrorMessage } from '../../utils/errors';
+
+interface PredictionResponse {
+  predicted_month?: number;
+  predicted_quarter?: number;
+  confidence?: number;
+  confidence_interval?: {
+    lower?: number;
+    upper?: number;
+  };
+  data_sufficient?: boolean;
+  message?: string;
+  pipeline_value?: number;
+  actual_value?: number;
+}
 
 export default function PredictionView() {
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<PredictionResponse | null>(null);
 
   const fetchPrediction = async () => {
     setLoading(true);
     try {
       const res = await funnelApi.predictions();
-      setData(res.data?.data || res.data);
-    } catch {
-      message.error('加载预测数据失败');
+      setData(unwrapApi<PredictionResponse>(res));
+    } catch (err) {
+      message.error(getErrorMessage(err, '加载预测数据失败'));
     } finally {
       setLoading(false);
     }
@@ -51,9 +68,9 @@ export default function PredictionView() {
           <Col span={12}>
             <Card title="预测区间" size="small">
               <p style={{ margin: 0 }}>
-                {data?.confidence_interval?.lower ? `¥${data.confidence_interval.lower}` : '¥0'}
+                {formatCurrency(data?.confidence_interval?.lower || 0)}
                 {' '} - {' '}
-                {data?.confidence_interval?.upper ? `¥${data.confidence_interval.upper}` : '¥0'}
+                {formatCurrency(data?.confidence_interval?.upper || 0)}
               </p>
               <Tag color={data?.data_sufficient ? 'green' : 'orange'} style={{ marginTop: 8 }}>
                 {data?.message || '数据评估中'}
@@ -62,8 +79,8 @@ export default function PredictionView() {
           </Col>
           <Col span={12}>
             <Card title="漏斗贡献" size="small">
-              <p style={{ margin: 0 }}>当前漏斗贡献：¥{data?.pipeline_value || 0}</p>
-              <p style={{ margin: '8px 0 0' }}>已成交金额：¥{data?.actual_value || 0}</p>
+              <p style={{ margin: 0 }}>当前漏斗贡献：{formatCurrency(data?.pipeline_value || 0)}</p>
+              <p style={{ margin: '8px 0 0' }}>已成交金额：{formatCurrency(data?.actual_value || 0)}</p>
             </Card>
           </Col>
         </Row>

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Card, Badge, Button, List, Tag, Typography, Space, Alert, Collapse, Tooltip } from 'antd';
+import type { BadgeProps } from 'antd';
 import { CheckCircleOutlined, ExclamationCircleOutlined, SyncOutlined, DownloadOutlined, ClearOutlined, CodeOutlined } from '@ant-design/icons';
 import { diagnostic, useDiagnostic, LogLevel } from '../services/diagnostic';
+import type { LogEntry } from '../services/diagnostic';
 
 const { Text, Paragraph } = Typography;
 const { Panel } = Collapse;
@@ -15,10 +17,10 @@ export default function DiagnosticPanel() {
     checking: boolean;
   }>({ checked: false, checking: false });
   
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<LogEntry[]>([]);
   const [showLogs, setShowLogs] = useState(false);
   const [filter, setFilter] = useState<LogLevel | null>(null);
-  const [selectedLog, setSelectedLog] = useState<any>(null);
+  const [selectedLog, setSelectedLog] = useState<LogEntry | null>(null);
   const diagnosticService = useDiagnostic();
 
   const checkHealth = async () => {
@@ -65,7 +67,7 @@ export default function DiagnosticPanel() {
     };
   }, [filter]);
 
-  const getStatusColor = () => {
+  const getStatusColor = (): BadgeProps['status'] => {
     if (!health.checked) return 'default';
     return health.healthy ? 'success' : 'error';
   };
@@ -76,7 +78,7 @@ export default function DiagnosticPanel() {
     return health.healthy ? <CheckCircleOutlined /> : <ExclamationCircleOutlined />;
   };
 
-  const getLogSummary = (log: any) => {
+  const getLogSummary = (log: LogEntry) => {
     if (log.request && log.response) {
       return `${log.request.method} ${log.request.url} → ${log.response.status} (${log.response.latency}ms)`;
     }
@@ -96,7 +98,7 @@ export default function DiagnosticPanel() {
         <Space>
           <span>系统状态</span>
           <Badge 
-            status={getStatusColor() as any} 
+            status={getStatusColor()} 
             text={
               <Space>
                 {getStatusIcon()}
@@ -204,7 +206,7 @@ export default function DiagnosticPanel() {
                 padding: '8px',
                 borderRadius: '4px'
               }}
-              renderItem={(log: any) => (
+              renderItem={(log: LogEntry) => (
                 <List.Item 
                   style={{ 
                     padding: '8px 12px', 

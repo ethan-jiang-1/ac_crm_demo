@@ -10,6 +10,7 @@ interface StatCard {
   suffix?: string;
   precision?: number;
   color?: string;
+  extra?: ReactNode;
 }
 
 interface StatsRowProps {
@@ -36,6 +37,7 @@ export default function StatsRow({ items, loading }: StatsRowProps) {
                 precision={item.precision}
                 valueStyle={item.color ? { color: item.color } : undefined}
               />
+              {item.extra}
             </Card>
           )}
         </Col>

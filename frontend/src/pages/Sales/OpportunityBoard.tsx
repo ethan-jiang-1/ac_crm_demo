@@ -18,11 +18,14 @@ import { ArrowRightOutlined, BellOutlined, CloseCircleOutlined, PlusOutlined } f
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
 import PageHeader from '@/components/PageHeader';
+import StatsRow from '@/components/StatsRow';
 import { useAdvanceOpportunity, useMarkOpportunityLost, useOpportunities } from '@/hooks/useQueries';
 import { usePagination } from '@/hooks/usePagination';
-import { OPPORTUNITY_STAGE, statusTag } from '@/types/constants';
+import { OPPORTUNITY_STAGE, formatCurrency, statusTag } from '@/types/constants';
 import type { Opportunity, OpportunityStage } from '@/types/models';
 import { funnelApi } from '@/services/api';
+import { unwrapApi } from '@/utils/api';
+import { getErrorMessage } from '@/utils/errors';
 
 // TRACE: FE-MODERN-001
 
@@ -31,8 +34,9 @@ interface FunnelReminder {
   customer_name?: string;
   message?: string;
 }
-
-const unwrap = <T,>(payload: any): T => payload?.data?.data ?? payload?.data ?? payload;
+interface FunnelReminderResponse {
+  reminders?: FunnelReminder[];
+}
 
 export default function OpportunityBoard() {
   const [lostModalOpen, setLostModalOpen] = useState(false);
@@ -46,22 +50,20 @@ export default function OpportunityBoard() {
 
   const remindersQuery = useQuery({
     queryKey: ['funnel-reminders'],
-    queryFn: () => funnelApi.reminders().then(unwrap<any>),
+    queryFn: () => funnelApi.reminders().then(unwrapApi<FunnelReminderResponse>),
   });
 
   const opportunities = data?.items ?? [];
   const reminders = remindersQuery.data?.reminders || [];
 
-  const errorMessage = error
-    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载商机数据失败'
-    : '';
+  const errorMessage = error ? getErrorMessage(error, '加载商机数据失败') : '';
 
   const handleAdvance = async (id: string) => {
     try {
       await advanceMutation.mutateAsync(id);
       message.success('阶段推进成功');
-    } catch (err: any) {
-      message.error(err?.response?.data?.detail || '推进失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '推进失败'));
     }
   };
 
@@ -77,8 +79,8 @@ export default function OpportunityBoard() {
       await markLostMutation.mutateAsync({ id: lostOppId, lost_reason: lostReason });
       message.success('已记录丢单原因');
       setLostModalOpen(false);
-    } catch (err: any) {
-      message.error(err?.response?.data?.detail || '丢单记录失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '丢单记录失败'));
     }
   };
 
@@ -99,7 +101,7 @@ export default function OpportunityBoard() {
       title: '预计金额',
       dataIndex: 'expected_amount',
       key: 'amount',
-      render: (v: number) => `¥${(v || 0).toLocaleString()}`
+      render: (v: number) => formatCurrency(v)
     },
     {
       title: '成交概率',
@@ -110,7 +112,7 @@ export default function OpportunityBoard() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: Opportunity) => (
+      render: (_: string, record: Opportunity) => (
         <Space>
           <Button
             size="small"
@@ -136,6 +138,19 @@ export default function OpportunityBoard() {
 
   const reminderItems = useMemo(() => reminders as FunnelReminder[], [reminders]);
 
+  const stats = useMemo(() => {
+    const total = opportunities.length;
+    const negotiation = opportunities.filter((o) => o.stage === 'negotiation').length;
+    const won = opportunities.filter((o) => o.stage === 'won').length;
+    const expected = opportunities.reduce((sum, o) => sum + (o.expected_amount || 0), 0);
+    return [
+      { title: '商机总数', value: total, suffix: '个' },
+      { title: '谈判中', value: negotiation, color: '#faad14' },
+      { title: '已签约', value: won, color: '#52c41a' },
+      { title: '预计总额', value: expected, prefix: '¥', precision: 0 },
+    ];
+  }, [opportunities]);
+
   return (
     <div style={{ padding: 24 }}>
       <PageHeader
@@ -151,6 +166,8 @@ export default function OpportunityBoard() {
       {errorMessage && (
         <ErrorAlert message={errorMessage} onRetry={refetch} />
       )}
+
+      <StatsRow items={stats} loading={isLoading} />
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} lg={8}>

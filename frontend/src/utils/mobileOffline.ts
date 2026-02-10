@@ -59,11 +59,11 @@ export const getOfflineRecords = () =>
 export const removeOfflineRecord = (recordId: string) =>
   withStore(STORE_RECORDS, 'readwrite', (store) => store.delete(recordId));
 
-export const saveCustomerCache = (customers: Array<Record<string, any>>) =>
+export const saveCustomerCache = <T extends { id: string }>(customers: T[]) =>
   withStore(STORE_CUSTOMERS, 'readwrite', (store) => {
     customers.forEach((customer) => store.put({ ...customer, id: customer.id }));
     return store.getAll();
   });
 
-export const getCustomerCache = () =>
-  withStore<Record<string, any>[]>(STORE_CUSTOMERS, 'readonly', (store) => store.getAll());
+export const getCustomerCache = <T extends { id: string }>() =>
+  withStore<T[]>(STORE_CUSTOMERS, 'readonly', (store) => store.getAll());

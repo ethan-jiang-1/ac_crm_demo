@@ -19,6 +19,16 @@ interface ModuleStatus {
   tests?: string;
 }
 
+interface TestAsset {
+  key: string;
+  layer: string;
+  scope: string;
+  total: number;
+  passed: number;
+  tool: string;
+  note: string;
+}
+
 const moduleData: ModuleStatus[] = [
   // Phase 1: Core Features
   {
@@ -107,7 +117,7 @@ const moduleData: ModuleStatus[] = [
 ];
 
 const testRunSummary = {
-  lastRunAt: '2026-02-10 00:51',
+  lastRunAt: '2026-02-11 01:19',
   backend: {
     total: 245,
     passed: 245,
@@ -116,8 +126,8 @@ const testRunSummary = {
     coverage: '73%',
   },
   frontend: {
-    total: 8,
-    passed: 8,
+    total: 9,
+    passed: 9,
     failed: 0,
     duration: '2.84s',
   },
@@ -166,8 +176,8 @@ const testAssetRows = [
     key: 'frontend-vitest',
     layer: '前端 Vitest',
     scope: 'Smoke + 工具函数',
-    total: 8,
-    passed: 8,
+    total: 9,
+    passed: 9,
     tool: 'vitest',
     note: '关键页面渲染与基础工具',
   },
@@ -191,9 +201,8 @@ const testAssetColumns = [
     title: '通过率',
     key: 'passRate',
     width: 90,
-    render: (_: any, row: any) => (
-      row.total > 0 ? `${Math.round((row.passed / row.total) * 100)}%` : '—'
-    ),
+    render: (_: string, row: TestAsset) =>
+      row.total > 0 ? `${Math.round((row.passed / row.total) * 100)}%` : '—',
   },
   { title: '工具', dataIndex: 'tool', key: 'tool', width: 90 },
   { title: '说明', dataIndex: 'note', key: 'note' },

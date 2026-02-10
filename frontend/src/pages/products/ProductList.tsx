@@ -16,9 +16,11 @@ import {
   PRODUCT_STATUS,
   PRODUCT_TYPE_ICONS,
   PRODUCT_TYPE_LABELS,
+  formatCurrency,
   statusTag,
 } from '@/types/constants';
 import type { Product, ProductStatus } from '@/types/models';
+import { getErrorMessage } from '@/utils/errors';
 
 // TRACE: FE-MODERN-001
 
@@ -42,9 +44,7 @@ export default function ProductList() {
     };
   }, [products, categories]);
 
-  const errorMessage = error
-    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载失败'
-    : '';
+  const errorMessage = error ? getErrorMessage(error, '加载失败') : '';
 
   const handleToggleStatus = async (record: Product) => {
     if (!record?.id) return;
@@ -52,8 +52,8 @@ export default function ProductList() {
     try {
       await updateStatus.mutateAsync({ id: record.id, status: nextStatus });
       message.success(nextStatus === 'active' ? '产品已上架' : '产品已下架');
-    } catch (err: any) {
-      message.error(err?.response?.data?.detail || err?.message || '状态更新失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '状态更新失败'));
     }
   };
 
@@ -102,7 +102,7 @@ export default function ProductList() {
       key: 'price',
       render: (price: number) => (
         <span style={{ fontWeight: 500, color: '#f5222d' }}>
-          ¥{price?.toLocaleString() || 0}
+          {formatCurrency(price)}
         </span>
       ),
     },
@@ -118,7 +118,7 @@ export default function ProductList() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: Product) => (
+      render: (_: string, record: Product) => (
         <Button
           type="link"
           size="small"

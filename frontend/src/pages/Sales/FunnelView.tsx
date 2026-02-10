@@ -1,22 +1,47 @@
 // GOAL/TRACE: GOAL-SALE-001 | VS-SALE-001 | US-SALE-001,US-SALE-002,US-SALE-003 | SC-SALE-001
 import { useEffect, useState } from 'react';
-import { Card, Table, Progress, Row, Col, Statistic, Spin, message } from 'antd';
+import { Card, Table, Progress, Spin, message } from 'antd';
+import StatsRow from '@/components/StatsRow';
+import { formatCurrency } from '@/types/constants';
 import { funnelApi } from '../../services/api';
+import { unwrapApi } from '../../utils/api';
+import { getErrorMessage } from '../../utils/errors';
+
+interface FunnelStageRow {
+  stage?: string;
+  name?: string;
+  count?: number;
+  amount?: number;
+  conversion_rate?: number;
+  avg_days_in_stage?: number;
+}
+
+interface FunnelSummary {
+  total_opportunities?: number;
+  open_opportunities?: number;
+  total_amount?: number;
+  open_amount?: number;
+}
+
+interface FunnelOverviewResponse {
+  funnel?: FunnelStageRow[];
+  summary?: FunnelSummary;
+}
 
 export default function FunnelView() {
   const [loading, setLoading] = useState(false);
-  const [funnel, setFunnel] = useState<any[]>([]);
-  const [summary, setSummary] = useState<any>({});
+  const [funnel, setFunnel] = useState<FunnelStageRow[]>([]);
+  const [summary, setSummary] = useState<FunnelSummary>({});
 
   const fetchOverview = async () => {
     setLoading(true);
     try {
       const res = await funnelApi.overview();
-      const data = res.data?.data || res.data;
+      const data = unwrapApi<FunnelOverviewResponse>(res);
       setFunnel(data?.funnel || []);
       setSummary(data?.summary || {});
-    } catch {
-      message.error('加载漏斗数据失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '加载漏斗数据失败'));
     } finally {
       setLoading(false);
     }
@@ -27,7 +52,7 @@ export default function FunnelView() {
   const columns = [
     { title: '阶段', dataIndex: 'name', key: 'name' },
     { title: '商机数量', dataIndex: 'count', key: 'count' },
-    { title: '金额', dataIndex: 'amount', key: 'amount', render: (v: number) => `¥${(v || 0).toLocaleString()}` },
+    { title: '金额', dataIndex: 'amount', key: 'amount', render: (v: number) => formatCurrency(v || 0) },
     {
       title: '转化率',
       dataIndex: 'conversion_rate',
@@ -56,12 +81,15 @@ export default function FunnelView() {
       </div>
 
       <Spin spinning={loading}>
-        <Row gutter={16} style={{ marginBottom: 24 }}>
-          <Col span={6}><Card><Statistic title="总商机" value={summary.total_opportunities || 0} /></Card></Col>
-          <Col span={6}><Card><Statistic title="进行中" value={summary.open_opportunities || 0} /></Card></Col>
-          <Col span={6}><Card><Statistic title="漏斗金额" value={summary.total_amount || 0} prefix="¥" precision={0} /></Card></Col>
-          <Col span={6}><Card><Statistic title="在跟金额" value={summary.open_amount || 0} prefix="¥" precision={0} /></Card></Col>
-        </Row>
+        <StatsRow
+          loading={loading}
+          items={[
+            { title: '总商机', value: summary.total_opportunities || 0 },
+            { title: '进行中', value: summary.open_opportunities || 0 },
+            { title: '漏斗金额', value: summary.total_amount || 0, prefix: '¥', precision: 0 },
+            { title: '在跟金额', value: summary.open_amount || 0, prefix: '¥', precision: 0 },
+          ]}
+        />
 
         <Card title="漏斗阶段统计" size="small">
           <Table

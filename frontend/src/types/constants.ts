@@ -121,6 +121,31 @@ export const HEALTH_LEVEL = {
   high_risk: { label: '高风险', color: '#ff4d4f' },
 } as const;
 
+export const FUNNEL_STAGE = {
+  leads: { label: '线索', color: 'blue' },
+  followed: { label: '跟进', color: 'cyan' },
+  quoted: { label: '已报价', color: 'geekblue' },
+  accepted: { label: '已接受', color: 'purple' },
+  ordered: { label: '已下单', color: 'orange' },
+  completed: { label: '已完成', color: 'green' },
+} as const;
+
+export const DASHBOARD_KPI_COLORS = {
+  primary: '#1890ff',
+  success: '#52c41a',
+  warning: '#faad14',
+  purple: '#722ed1',
+} as const;
+
+export const formatCurrency = (value?: number | null, precision = 0) => (
+  value == null
+    ? '-'
+    : `¥${Number(value).toLocaleString(undefined, {
+      minimumFractionDigits: precision,
+      maximumFractionDigits: precision,
+    })}`
+);
+
 export function statusTag<T extends string>(
   map: Record<T, { label: string; color: string }>,
   value: T

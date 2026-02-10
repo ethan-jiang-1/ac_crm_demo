@@ -12,11 +12,11 @@ describe('Progress page', () => {
     expect(screen.getByRole('heading', { name: /CRM/ })).toBeInTheDocument()
     const eightOfNine = screen.getAllByText(/8\/9/)
     expect(eightOfNine.length).toBeGreaterThanOrEqual(2)
-    const testTotals = screen.getAllByText(/259 tests/)
+    const testTotals = screen.getAllByText(/260 tests/)
     expect(testTotals.length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText(/245\/245/)).toBeInTheDocument()
 
-    expect(screen.getByText(/8\/8/)).toBeInTheDocument()
+    expect(screen.getByText(/9\/9/)).toBeInTheDocument()
     expect(screen.getByText(/6\/6/)).toBeInTheDocument()
 
     expect(screen.getByText('WS04')).toBeInTheDocument()

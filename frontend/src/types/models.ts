@@ -18,7 +18,7 @@ export interface ListParams {
   offset?: number;
   search?: string;
   status?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export type CustomerStatus = 'potential' | 'following' | 'quoted' | 'negotiating' | 'signed' | 'lost';
@@ -90,7 +90,7 @@ export interface Product {
   pricing_model?: PricingModel;
   base_price?: number;
   currency?: string;
-  attributes?: string | Record<string, any> | null;
+  attributes?: string | Record<string, unknown> | null;
   version?: string;
   status?: ProductStatus;
   created_at?: string;
@@ -165,8 +165,14 @@ export interface ReceivableAgingBucket {
   range?: string;
 }
 
+export interface ReceivableAgingSummary {
+  total_outstanding?: number;
+  total_overdue?: number;
+  [key: string]: number | undefined;
+}
+
 export interface ReceivableAgingResponse {
-  summary?: Record<string, any>;
+  summary?: ReceivableAgingSummary;
   aging_buckets?: Record<string, number>;
   aging_percentages?: Record<string, number>;
   total_receivable?: number;
@@ -266,7 +272,7 @@ export interface QuoteItem {
   subtotal?: number;
   total: number;
   sort_order?: number;
-  product_snapshot?: Record<string, any> | null;
+  product_snapshot?: Record<string, unknown> | null;
   created_at?: string;
 }
 
@@ -324,7 +330,7 @@ export interface OrderItem {
   total: number;
   delivered_quantity?: number;
   sort_order?: number;
-  product_snapshot?: Record<string, any> | null;
+  product_snapshot?: Record<string, unknown> | null;
   created_at?: string;
 }
 

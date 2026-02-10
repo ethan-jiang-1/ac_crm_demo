@@ -1,6 +1,6 @@
 // GOAL/TRACE: GOAL-REPT-001 | VS-REPT-001 | US-REPT-001,US-REPT-002 | SC-REPT-001
 import { useMemo } from 'react';
-import { Card, Row, Col, Statistic, Table, Tag, Button, Space, Progress, Spin, List } from 'antd';
+import { Card, Row, Col, Table, Tag, Button, Space, Progress, Spin, List } from 'antd';
 import {
   TeamOutlined,
   DownloadOutlined,
@@ -12,13 +12,14 @@ import { useQuery } from '@tanstack/react-query';
 import { analyticsApi } from '@/services/api';
 import { EmptyState, ErrorAlert } from '@/components/PageStatus';
 import PageHeader from '@/components/PageHeader';
+import StatsRow from '@/components/StatsRow';
+import { FUNNEL_STAGE, formatCurrency, statusTag } from '@/types/constants';
+import { unwrapApi } from '@/utils/api';
+import { getErrorMessage } from '@/utils/errors';
 
 // TRACE: FE-MODERN-001
 
-const statusColors: Record<string, string> = {
-  leads: 'blue', followed: 'cyan', quoted: 'geekblue',
-  accepted: 'purple', ordered: 'orange', completed: 'green',
-};
+// funnel stage colors provided by constants
 
 interface ExecutiveMetric {
   current?: number;
@@ -95,32 +96,30 @@ interface DashboardResponse {
   insights?: InsightItem[];
 }
 
-const unwrap = <T,>(payload: any): T => payload?.data?.data ?? payload?.data ?? payload;
-
 export default function AnalyticsDashboard() {
   const dashboardQuery = useQuery({
     queryKey: ['analytics-dashboard'],
-    queryFn: () => analyticsApi.getDashboard().then(unwrap<DashboardResponse>),
+    queryFn: () => analyticsApi.getDashboard().then(unwrapApi<DashboardResponse>),
   });
 
   const customerDistQuery = useQuery({
     queryKey: ['analytics-customer-dist'],
-    queryFn: () => analyticsApi.getCustomerDistribution().then(unwrap<CustomerDistribution>),
+    queryFn: () => analyticsApi.getCustomerDistribution().then(unwrapApi<CustomerDistribution>),
   });
 
   const productPerfQuery = useQuery({
     queryKey: ['analytics-product-performance'],
-    queryFn: () => analyticsApi.getProductPerformance().then(unwrap<any>),
+    queryFn: () => analyticsApi.getProductPerformance().then(unwrapApi<unknown>),
   });
 
   const leaderboardQuery = useQuery({
     queryKey: ['analytics-sales-leaderboard'],
-    queryFn: () => analyticsApi.getSalesLeaderboard().then(unwrap<SalesLeaderboard>),
+    queryFn: () => analyticsApi.getSalesLeaderboard().then(unwrapApi<SalesLeaderboard>),
   });
 
   const abilityQuery = useQuery({
     queryKey: ['analytics-sales-ability'],
-    queryFn: () => analyticsApi.getSalesAbility().then(unwrap<SalesAbility>),
+    queryFn: () => analyticsApi.getSalesAbility().then(unwrapApi<SalesAbility>),
   });
 
   const isLoading = [dashboardQuery, customerDistQuery, productPerfQuery, leaderboardQuery, abilityQuery]
@@ -129,9 +128,7 @@ export default function AnalyticsDashboard() {
     .some(query => query.isFetching);
 
   const error = dashboardQuery.error || customerDistQuery.error || productPerfQuery.error || leaderboardQuery.error || abilityQuery.error;
-  const errorMessage = error
-    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载分析数据失败'
-    : '';
+  const errorMessage = error ? getErrorMessage(error, '加载分析数据失败') : '';
 
   const dashboard = dashboardQuery.data || {};
   const funnel = dashboard.funnel || [];
@@ -143,12 +140,15 @@ export default function AnalyticsDashboard() {
 
   const customerDist = customerDistQuery.data || null;
 
-  const productPerf = useMemo(() => {
-    const data = productPerfQuery.data;
-    if (!data) return [] as ProductPerformance[];
+  const productPerf = useMemo<ProductPerformance[]>(() => {
+    const data = productPerfQuery.data as unknown;
+    if (!data) return [];
     if (Array.isArray(data)) return data as ProductPerformance[];
-    if (Array.isArray(data?.items)) return data.items as ProductPerformance[];
-    return [] as ProductPerformance[];
+    if (typeof data === 'object' && data && 'items' in data) {
+      const items = (data as { items?: unknown }).items;
+      return Array.isArray(items) ? (items as ProductPerformance[]) : [];
+    }
+    return [];
   }, [productPerfQuery.data]);
 
   const leaderboard = leaderboardQuery.data || {};
@@ -173,9 +173,10 @@ export default function AnalyticsDashboard() {
       title: '阶段',
       dataIndex: 'name',
       key: 'name',
-      render: (text: string, record: FunnelStage) => (
-        <Tag color={statusColors[record.stage || ''] || 'default'}>{text}</Tag>
-      ),
+      render: (text: string, record: FunnelStage) => {
+        const meta = statusTag(FUNNEL_STAGE, (record.stage || '') as keyof typeof FUNNEL_STAGE);
+        return <Tag color={meta.color}>{text}</Tag>;
+      },
     },
     {
       title: '数量',
@@ -200,15 +201,23 @@ export default function AnalyticsDashboard() {
 
   const productColumns = [
     { title: '产品', dataIndex: 'name', key: 'name', ellipsis: true },
-    { title: '销售额', dataIndex: 'revenue', key: 'revenue',
-      render: (v: number) => v ? `¥${v.toLocaleString()}` : '-' },
+    {
+      title: '销售额',
+      dataIndex: 'revenue',
+      key: 'revenue',
+      render: (v: number) => formatCurrency(v),
+    },
     { title: '订单数', dataIndex: 'order_count', key: 'orders' },
-    { title: '趋势', dataIndex: 'trend', key: 'trend',
+    {
+      title: '趋势',
+      dataIndex: 'trend',
+      key: 'trend',
       render: (v: number) => v ? (
         <span style={{ color: v > 0 ? '#52c41a' : '#ff4d4f' }}>
           {v > 0 ? <RiseOutlined /> : <FallOutlined />} {Math.abs(v)}%
         </span>
-      ) : '-' },
+      ) : '-',
+    },
   ];
 
   const insightColors: Record<string, string> = {
@@ -234,7 +243,7 @@ export default function AnalyticsDashboard() {
       title: '排名',
       key: 'rank',
       width: 60,
-      render: (_: any, __: any, index: number) => index + 1,
+      render: (_: string, __: LeaderboardEntry, index: number) => index + 1,
     },
     {
       title: '销售',
@@ -246,7 +255,7 @@ export default function AnalyticsDashboard() {
       title: '签约额',
       dataIndex: 'signed_amount',
       key: 'signed_amount',
-      render: (v: number) => `¥${(v || 0).toLocaleString()}`,
+      render: (v: number) => formatCurrency(v),
     },
     {
       title: '同比',
@@ -261,7 +270,7 @@ export default function AnalyticsDashboard() {
       title: '排名',
       key: 'rank',
       width: 60,
-      render: (_: any, __: any, index: number) => index + 1,
+      render: (_: string, __: LeaderboardEntry, index: number) => index + 1,
     },
     {
       title: '销售',
@@ -273,7 +282,7 @@ export default function AnalyticsDashboard() {
       title: '回款额',
       dataIndex: 'collected_amount',
       key: 'collected_amount',
-      render: (v: number) => `¥${(v || 0).toLocaleString()}`,
+      render: (v: number) => formatCurrency(v),
     },
     {
       title: '同比',
@@ -306,66 +315,54 @@ export default function AnalyticsDashboard() {
 
       <Spin spinning={isLoading}>
         {/* Executive KPIs */}
-        <Row gutter={16} style={{ marginBottom: 24 }}>
-          <Col xs={12} sm={12} md={6}>
-            <Card size="small">
-              <Statistic
-                title="本月签约额"
-                value={executive?.signed_amount?.current || 0}
-                prefix="¥"
-                precision={0}
-                valueStyle={{ color: '#1890ff' }}
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                {renderDelta('环比', executive?.signed_amount?.mom_change)}
-                {renderDelta('同比', executive?.signed_amount?.yoy_change)}
-              </div>
-            </Card>
-          </Col>
-          <Col xs={12} sm={12} md={6}>
-            <Card size="small">
-              <Statistic
-                title="本月回款额"
-                value={executive?.collected_amount?.current || 0}
-                prefix="¥"
-                precision={0}
-                valueStyle={{ color: '#52c41a' }}
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                {renderDelta('环比', executive?.collected_amount?.mom_change)}
-                {renderDelta('同比', executive?.collected_amount?.yoy_change)}
-              </div>
-            </Card>
-          </Col>
-          <Col xs={12} sm={12} md={6}>
-            <Card size="small">
-              <Statistic
-                title="本月毛利"
-                value={executive?.gross_margin?.current || 0}
-                prefix="¥"
-                precision={0}
-                valueStyle={{ color: '#faad14' }}
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                {renderDelta('环比', executive?.gross_margin?.mom_change)}
-                {renderDelta('同比', executive?.gross_margin?.yoy_change)}
-              </div>
-            </Card>
-          </Col>
-          <Col xs={12} sm={12} md={6}>
-            <Card size="small">
-              <Statistic
-                title="新增客户数"
-                value={executive?.new_customers?.current || 0}
-                valueStyle={{ color: '#722ed1' }}
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                {renderDelta('环比', executive?.new_customers?.mom_change)}
-                {renderDelta('同比', executive?.new_customers?.yoy_change)}
-              </div>
-            </Card>
-          </Col>
-        </Row>
+        <StatsRow
+          loading={isLoading}
+          items={[
+            {
+              title: '本月签约额',
+              value: executive?.signed_amount?.current || 0,
+              prefix: '¥',
+              extra: (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  {renderDelta('环比', executive?.signed_amount?.mom_change)}
+                  {renderDelta('同比', executive?.signed_amount?.yoy_change)}
+                </div>
+              ),
+            },
+            {
+              title: '本月回款额',
+              value: executive?.collected_amount?.current || 0,
+              prefix: '¥',
+              extra: (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  {renderDelta('环比', executive?.collected_amount?.mom_change)}
+                  {renderDelta('同比', executive?.collected_amount?.yoy_change)}
+                </div>
+              ),
+            },
+            {
+              title: '本月毛利',
+              value: executive?.gross_margin?.current || 0,
+              prefix: '¥',
+              extra: (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  {renderDelta('环比', executive?.gross_margin?.mom_change)}
+                  {renderDelta('同比', executive?.gross_margin?.yoy_change)}
+                </div>
+              ),
+            },
+            {
+              title: '新增客户数',
+              value: executive?.new_customers?.current || 0,
+              extra: (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  {renderDelta('环比', executive?.new_customers?.mom_change)}
+                  {renderDelta('同比', executive?.new_customers?.yoy_change)}
+                </div>
+              ),
+            },
+          ]}
+        />
 
         {/* AI Insights + Leaderboard */}
         <Row gutter={16} style={{ marginBottom: 24 }}>

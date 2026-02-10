@@ -13,6 +13,8 @@ import PageHeader from '@/components/PageHeader';
 import { ErrorAlert } from '@/components/PageStatus';
 import { customerApi, orderApi, productApi } from '@/services/api';
 import DiagnosticPanel from '@/components/DiagnosticPanel';
+import { DASHBOARD_KPI_COLORS } from '@/types/constants';
+import { getErrorMessage } from '@/utils/errors';
 import type { Order } from '@/types/models';
 
 // TRACE: FE-MODERN-001
@@ -59,15 +61,13 @@ export default function Home() {
   const stats = data || emptyStats;
 
   const statItems = useMemo(() => ([
-    { title: '客户总数', value: stats.customers, prefix: <UserOutlined />, color: '#1890ff' },
-    { title: '产品数量', value: stats.products, prefix: <ShoppingOutlined />, color: '#52c41a' },
-    { title: '订单数量', value: stats.orders, prefix: <FileTextOutlined />, color: '#faad14' },
-    { title: '已收金额', value: stats.revenue, prefix: <DollarOutlined />, precision: 2, color: '#722ed1' },
+    { title: '客户总数', value: stats.customers, prefix: <UserOutlined />, color: DASHBOARD_KPI_COLORS.primary },
+    { title: '产品数量', value: stats.products, prefix: <ShoppingOutlined />, color: DASHBOARD_KPI_COLORS.success },
+    { title: '订单数量', value: stats.orders, prefix: <FileTextOutlined />, color: DASHBOARD_KPI_COLORS.warning },
+    { title: '已收金额', value: stats.revenue, prefix: <DollarOutlined />, precision: 2, color: DASHBOARD_KPI_COLORS.purple },
   ]), [stats]);
 
-  const errorMessage = error
-    ? (error as any)?.response?.data?.detail || (error as Error).message || '加载失败'
-    : '';
+  const errorMessage = error ? getErrorMessage(error, '加载失败') : '';
 
   return (
     <div style={{ padding: 24 }}>
