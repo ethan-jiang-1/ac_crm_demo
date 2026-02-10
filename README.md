@@ -25,8 +25,9 @@
 │       └── test/        # vitest 测试
 ├── spec/            # 规范文档 (ASF 框架)
 ├── docker-compose.yml  # PostgreSQL 16 + Redis 7
-├── start_all.sh     # 一键启动 (支持 --dev 跳过认证)
-└── start_dev.sh     # 一键启动 (自动选择端口)
+└── scripts/
+    ├── start_all.sh     # 一键启动 (支持 --dev 跳过认证)
+    └── start_dev.sh     # 一键启动 (自动选择端口)
 ```
 
 ## 技术栈
@@ -71,12 +72,12 @@ python scripts/seed_complete.py       # 幂等种子数据 (可重复执行)
 
 ```bash
 # 开发模式 — 跳过认证，推荐日常开发使用
-./start_all.sh --dev
+./scripts/start_all.sh --dev
 # 或
-./start_dev.sh
+./scripts/start_dev.sh
 
 # 正常模式 — 需要 SMS 登录
-./start_all.sh
+./scripts/start_all.sh
 
 # 手动启动
 cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
@@ -87,7 +88,7 @@ cd frontend && npm run dev   # 默认 3000，端口占用会自动递增
 
 ```bash
 # 停止所有服务
-./stop_all.sh
+./scripts/stop_all.sh
 ```
 
 ### 日志

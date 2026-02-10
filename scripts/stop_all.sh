@@ -1,8 +1,9 @@
 #!/bin/bash
 # CRM System Stop Script
-# Stops both backend and frontend services regardless of which ports they're on
+# Location: scripts/stop_all.sh
+# Purpose: Stop backend + frontend using .pids and fallback process matching.
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 PROJECT_ROOT=$(pwd)
 PIDS_FILE="$PROJECT_ROOT/.pids"
 

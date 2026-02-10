@@ -10,9 +10,9 @@
 - `scripts/`, `logs/`: seed/diagnostic scripts and runtime logs.
 
 ## Build, Test, and Development Commands
-- `./start_all.sh --dev`: start backend + frontend with `SKIP_AUTH=true` (auto ports).
-- `./start_all.sh`: start both services with auth enabled.
-- `./stop_all.sh`: stop processes using `.pids`.
+- `./scripts/start_all.sh --dev`: start backend + frontend with `SKIP_AUTH=true` (auto ports).
+- `./scripts/start_all.sh`: start both services with auth enabled.
+- `./scripts/stop_all.sh`: stop processes using `.pids`.
 - `cd backend && python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt`
 - `cd frontend && npm install`
 - `cd backend && uvicorn app.main:app --reload --port 8000`

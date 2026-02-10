@@ -18,12 +18,12 @@ cd frontend && npm install
 
 # 启动服务 (自动选择空闲端口，写入 .pids 文件，日志在 logs/ 目录)
 # 后端端口范围 8000-8100，前端端口范围 3000-3100，启动后终端显示实际端口
-./start_all.sh --dev              # 前后端一起启动，跳过认证 (SKIP_AUTH=true)
-./start_all.sh                    # 前后端一起启动，需要登录
-./start_dev.sh                    # 等同于 ./start_all.sh --dev
+./scripts/start_all.sh --dev      # 前后端一起启动，跳过认证 (SKIP_AUTH=true)
+./scripts/start_all.sh            # 前后端一起启动，需要登录
+./scripts/start_dev.sh            # 等同于 ./scripts/start_all.sh --dev
 
 # 停止服务 (读 .pids 精确停止，兜底扫描端口范围)
-./stop_all.sh
+./scripts/stop_all.sh
 
 # 日志
 # logs/backend_console.log   — 后端 uvicorn 输出

@@ -1,13 +1,14 @@
 #!/bin/bash
 # CRM System Startup Script
-#
+# Location: scripts/start_all.sh
+# Purpose: Start backend + frontend with optional dev mode and detach mode.
 # Usage:
-#   ./start_all.sh          - 正常启动（需要登录）
-#   ./start_all.sh --dev    - 开发模式（跳过认证）
+#   ./scripts/start_all.sh          - 正常启动（需要登录）
+#   ./scripts/start_all.sh --dev    - 开发模式（跳过认证）
 
 set -e
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 PROJECT_ROOT=$(pwd)
 LOGS_DIR="$PROJECT_ROOT/logs"
 PIDS_FILE="$PROJECT_ROOT/.pids"
@@ -283,7 +284,7 @@ else
 fi
 echo ""
 echo "  Logs: $LOGS_DIR/"
-echo "  Stop: ./stop_all.sh or Ctrl+C"
+echo "  Stop: ./scripts/stop_all.sh or Ctrl+C"
 echo "========================================"
 
 if [ "$DETACH_MODE" = true ]; then
