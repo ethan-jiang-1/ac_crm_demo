@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Skeleton } from 'antd';
 import Layout from './components/layout/Layout';
+import ErrorBoundary from './components/ErrorBoundary';
 
 const Home = lazy(() => import('./pages/dashboard/Home'));
 const Progress = lazy(() => import('./pages/progress/Progress'));
@@ -74,9 +75,10 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 function App() {
   return (
     <BrowserRouter>
-      <Layout>
-        <Suspense fallback={<PageSkeleton />}>
-          <Routes>
+      <ErrorBoundary>
+        <Layout>
+          <Suspense fallback={<PageSkeleton />}>
+            <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/progress" element={<Progress />} />
             <Route path="/login" element={<Login />} />
@@ -177,9 +179,10 @@ function App() {
                 </ProtectedRoute>
               }
             />
-          </Routes>
-        </Suspense>
-      </Layout>
+            </Routes>
+          </Suspense>
+        </Layout>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

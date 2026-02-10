@@ -3,6 +3,7 @@
  * 
  * Provides detailed logging of all API requests and responses.
  */
+import { errorReporter } from './errorReporter';
 
 const getApiBase = () =>
   localStorage.getItem('apiBaseOverride')
@@ -140,6 +141,23 @@ class DiagnosticService {
     }
     if (entry.error) {
       console.error('Error:', entry.error);
+    }
+
+    if (level === 'warn' || level === 'error') {
+      try {
+        errorReporter.report({
+          timestamp: entry.timestamp,
+          level,
+          component,
+          message,
+          request_id: entry.requestId,
+          error_name: entry.error?.name,
+          error_message: entry.error?.message,
+          error_stack: entry.error?.stack,
+        });
+      } catch {
+        // silent
+      }
     }
     
     return entry;

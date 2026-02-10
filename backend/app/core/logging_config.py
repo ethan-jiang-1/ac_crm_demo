@@ -20,6 +20,7 @@ LOGS_DIR.mkdir(exist_ok=True)
 API_LOG_FILE = LOGS_DIR / "api.log"
 ERROR_LOG_FILE = LOGS_DIR / "error.log"
 DB_LOG_FILE = LOGS_DIR / "database.log"
+FRONTEND_LOG_FILE = LOGS_DIR / "frontend.log"
 
 
 def setup_logging():
@@ -68,6 +69,22 @@ def setup_logging():
     api_logger.setLevel(logging.DEBUG)
     api_logger.addHandler(api_handler)
     api_logger.addHandler(error_handler)
+
+    # Frontend log file handler (rotating)
+    frontend_handler = logging.handlers.RotatingFileHandler(
+        FRONTEND_LOG_FILE,
+        maxBytes=10*1024*1024,  # 10MB
+        backupCount=5,
+        encoding='utf-8'
+    )
+    frontend_handler.setLevel(logging.DEBUG)
+    frontend_handler.setFormatter(api_format)
+
+    # Frontend logger
+    frontend_logger = logging.getLogger("crm.frontend")
+    frontend_logger.setLevel(logging.DEBUG)
+    frontend_logger.addHandler(frontend_handler)
+    frontend_logger.addHandler(error_handler)
     
     # Database logger
     db_handler = logging.handlers.RotatingFileHandler(
@@ -94,6 +111,7 @@ def setup_logging():
     api_logger.info(f"API log: {API_LOG_FILE}")
     api_logger.info(f"Error log: {ERROR_LOG_FILE}")
     api_logger.info(f"DB log: {DB_LOG_FILE}")
+    api_logger.info(f"Frontend log: {FRONTEND_LOG_FILE}")
     api_logger.info("=" * 60)
     
     return api_logger
