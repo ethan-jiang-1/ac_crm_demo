@@ -63,8 +63,7 @@ class TestCustomerCRUD:
         assert data["data"]["tier"] == "C"  # Default tier
         assert data["data"]["status"] == "potential"  # Default status
         
-        # Save customer_id for later tests
-        return data["data"]["id"]
+        assert data["data"]["id"]
     
     def test_create_customer_unauthorized(self):
         """Test creating customer without auth."""

@@ -24,9 +24,10 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy import select
 
 from app.core.config import settings
+from app.core.time import utcnow
 
 DATABASE_URL = settings.DATABASE_URL.replace('postgresql://', 'postgresql+asyncpg://')
-NOW = datetime.utcnow()
+NOW = utcnow()
 
 
 async def check_migration_version(engine):

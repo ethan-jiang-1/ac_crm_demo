@@ -25,6 +25,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy import select
 
 from app.core.config import settings
+from app.core.time import utcnow
 from app.models.customer.models import Customer, FollowUpRecord, CustomerStatus, CustomerTier
 from app.models.product.models import ProductCategory, Product, ProductVersion, ProductStatus, PricingModel
 from app.models.quoting.models import Quote, QuoteItem, QuoteTemplate, QuoteStatus
@@ -369,7 +370,7 @@ class EnhancedDataSeeder:
                 tags=tags,
                 owner_id=data["sales_id"],
                 team_id=team_id,
-                last_contact_at=datetime.utcnow() - timedelta(days=days_ago),
+                last_contact_at=utcnow() - timedelta(days=days_ago),
                 rfm_recency=max(0, 100 - days_ago * 2),
                 rfm_frequency=60 + data["score"] // 5,
                 rfm_monetary=data["score"],
@@ -406,7 +407,7 @@ class EnhancedDataSeeder:
         ]
         
         count = 0
-        now = datetime.utcnow()
+        now = utcnow()
         for i, customer_id in enumerate(self.customer_ids):
             num_followups = 2 + (i % 5)  # 2-6 follow-ups per customer
 
@@ -529,7 +530,7 @@ class EnhancedDataSeeder:
             print("   ⚠️  Skipping quotes: missing customers or products")
             return
 
-        now = datetime.utcnow()
+        now = utcnow()
         sales_name_map = {u["id"]: u["name"] for u in self.sales_users}
         products_by_code = {p["code"]: p for p in self.product_records if p.get("code")}
         templates_by_code = {t["code"]: t["id"] for t in self.template_records}
@@ -711,7 +712,7 @@ class EnhancedDataSeeder:
             print("   ⚠️  Skipping orders: missing customers or products")
             return
 
-        now = datetime.utcnow()
+        now = utcnow()
         sales_name_map = {u["id"]: u["name"] for u in self.sales_users}
         customer_map = {c["id"]: c for c in self.customer_records}
         products_by_code = {p["code"]: p for p in self.product_records if p.get("code")}
@@ -889,7 +890,7 @@ class EnhancedDataSeeder:
             print("   ⚠️  Skipping opportunities: missing customers")
             return
 
-        now = datetime.utcnow()
+        now = utcnow()
         stage_sequences = {
             OpportunityStage.LEAD.value: [OpportunityStage.LEAD.value],
             OpportunityStage.NEEDS.value: [OpportunityStage.LEAD.value, OpportunityStage.NEEDS.value],
@@ -1103,11 +1104,11 @@ class EnhancedDataSeeder:
                 amount_collected=0,
                 status=status,
                 priority=priority,
-                due_date=datetime.utcnow() + timedelta(days=30 - (idx % 5) * 3),
-                next_follow_up_date=datetime.utcnow() + timedelta(days=5 + idx % 4),
+                due_date=utcnow() + timedelta(days=30 - (idx % 5) * 3),
+                next_follow_up_date=utcnow() + timedelta(days=5 + idx % 4),
                 follow_up_count=idx % 3,
                 notes=f"[STORY:{story}] 系统自动生成的催收任务",
-                created_at=datetime.utcnow() - timedelta(days=idx * 4),
+                created_at=utcnow() - timedelta(days=idx * 4),
             )
             session.add(task)
             created_tasks.append(task)
@@ -1121,7 +1122,7 @@ class EnhancedDataSeeder:
                 reminder_type="due_soon" if idx % 2 == 0 else "overdue",
                 days_until_due=7 - idx,
                 message=f"催收任务提醒：客户{task.customer_id}，金额¥{task.amount_due}",
-                created_at=datetime.utcnow() - timedelta(days=idx),
+                created_at=utcnow() - timedelta(days=idx),
             )
             session.add(reminder)
 
@@ -1192,7 +1193,7 @@ class EnhancedDataSeeder:
                 health_level=level,
                 positive_factors=positive_factors,
                 risk_factors=risk_factors,
-                calculated_at=datetime.utcnow() - timedelta(days=idx % 7),
+                calculated_at=utcnow() - timedelta(days=idx % 7),
             )
             session.add(score)
 
@@ -1232,7 +1233,7 @@ class EnhancedDataSeeder:
                 suggested_action="联系客户了解具体情况，制定解决方案。",
                 status=AlertStatus.ACTIVE.value,
                 assigned_to=customer["sales_id"],
-                created_at=datetime.utcnow() - timedelta(days=days_ago),
+                created_at=utcnow() - timedelta(days=days_ago),
             )
             session.add(alert)
             created += 1
@@ -1261,7 +1262,7 @@ class EnhancedDataSeeder:
                 status=AlertStatus.ACTIVE.value,
                 assigned_to=order.sales_id,
                 related_order_id=order.id,
-                created_at=datetime.utcnow() - timedelta(days=10 + idx),
+                created_at=utcnow() - timedelta(days=10 + idx),
             )
             session.add(alert)
             created += 1

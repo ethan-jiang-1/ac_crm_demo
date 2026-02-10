@@ -534,7 +534,7 @@ def test_summary():
         methods = [m for m in dir(cls) if m.startswith("test_")]
         print(f"  {cls.__name__}: {len(methods)} tests")
     
-    return total_tests
+    assert total_tests > 0
 
 
 if __name__ == "__main__":

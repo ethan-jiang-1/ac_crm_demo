@@ -25,6 +25,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy import select
 
 from app.core.config import settings
+from app.core.time import utcnow
 
 # Database URL
 DATABASE_URL = settings.DATABASE_URL.replace('postgresql://', 'postgresql+asyncpg://')
@@ -127,7 +128,7 @@ class Seeder:
         ]
         
         for data in categories:
-            data.update({"is_active": True, "created_at": datetime.utcnow(), "updated_at": datetime.utcnow()})
+            data.update({"is_active": True, "created_at": utcnow(), "updated_at": utcnow()})
             await self._create(session, ProductCategory, data)
             
         self.log(f"  Categories: {len(categories)} processed")
@@ -167,7 +168,7 @@ class Seeder:
         
         for data in products:
             data.update({"version": "1.0.0", "currency": "CNY", "display_order": 0, 
-                        "created_at": datetime.utcnow(), "updated_at": datetime.utcnow()})
+                        "created_at": utcnow(), "updated_at": utcnow()})
             await self._create(session, Product, data)
             
         self.log(f"  Products: {len(products)} processed")
@@ -258,9 +259,9 @@ class Seeder:
         
         for data in customers:
             data.update({
-                "created_at": datetime.utcnow() - timedelta(days=30),
-                "updated_at": datetime.utcnow(),
-                "last_contact_at": datetime.utcnow() - timedelta(days=7)
+                "created_at": utcnow() - timedelta(days=30),
+                "updated_at": utcnow(),
+                "last_contact_at": utcnow() - timedelta(days=7)
             })
             await self._create(session, Customer, data)
             
@@ -292,7 +293,7 @@ class Seeder:
         ]
         
         for i, data in enumerate(follow_ups):
-            data["created_at"] = datetime.utcnow() - timedelta(days=i*3+5)
+            data["created_at"] = utcnow() - timedelta(days=i*3+5)
             await self._create(session, FollowUpRecord, data)
             
         self.log(f"  Follow-ups: {len(follow_ups)} processed")
@@ -313,7 +314,7 @@ class Seeder:
         ]
         
         for data in templates:
-            data["created_at"] = datetime.utcnow()
+            data["created_at"] = utcnow()
             await self._create(session, QuoteTemplate, data)
 
     async def _seed_quotes(self, session: AsyncSession):
@@ -334,9 +335,9 @@ class Seeder:
         
         for data in quotes:
             data.update({
-                "valid_until": datetime.utcnow() + timedelta(days=30),
-                "created_at": datetime.utcnow() - timedelta(days=30),
-                "updated_at": datetime.utcnow()
+                "valid_until": utcnow() + timedelta(days=30),
+                "created_at": utcnow() - timedelta(days=30),
+                "updated_at": utcnow()
             })
             await self._create(session, Quote, data)
 
@@ -360,8 +361,8 @@ class Seeder:
         ]
         
         for data in orders:
-            data["created_at"] = datetime.utcnow() - timedelta(days=45)
-            data["updated_at"] = datetime.utcnow()
+            data["created_at"] = utcnow() - timedelta(days=45)
+            data["updated_at"] = utcnow()
             await self._create(session, Order, data)
 
     async def _seed_payments(self, session: AsyncSession):
@@ -371,10 +372,10 @@ class Seeder:
         payments = [
             {"id": "pay-001", "order_id": "ord-001", "payment_number": "PAY-202502-0001",
              "amount": 62500, "method": "bank_transfer", "status": "completed",
-             "is_deposit": True, "paid_at": datetime.utcnow() - timedelta(days=40)},
+             "is_deposit": True, "paid_at": utcnow() - timedelta(days=40)},
             {"id": "pay-002", "order_id": "ord-001", "payment_number": "PAY-202502-0002",
              "amount": 62500, "method": "bank_transfer", "status": "completed",
-             "is_final": True, "paid_at": datetime.utcnow() - timedelta(days=15)},
+             "is_final": True, "paid_at": utcnow() - timedelta(days=15)},
         ]
         
         for data in payments:
@@ -392,9 +393,9 @@ class Seeder:
         ]
         
         for data in tasks:
-            data["due_date"] = datetime.utcnow() + timedelta(days=30)
-            data["created_at"] = datetime.utcnow() - timedelta(days=30)
-            data["updated_at"] = datetime.utcnow()
+            data["due_date"] = utcnow() + timedelta(days=30)
+            data["created_at"] = utcnow() - timedelta(days=30)
+            data["updated_at"] = utcnow()
             await self._create(session, CollectionTask, data)
 
     async def _seed_health_scores(self, session: AsyncSession):
@@ -409,7 +410,7 @@ class Seeder:
         ]
         
         for data in scores:
-            data["calculated_at"] = datetime.utcnow()
+            data["calculated_at"] = utcnow()
             await self._create(session, CustomerHealthScore, data)
 
     async def _seed_risk_alerts(self, session: AsyncSession):
@@ -425,7 +426,7 @@ class Seeder:
         ]
         
         for data in alerts:
-            data["created_at"] = datetime.utcnow() - timedelta(days=30)
+            data["created_at"] = utcnow() - timedelta(days=30)
             await self._create(session, RiskAlert, data)
 
     async def close(self):

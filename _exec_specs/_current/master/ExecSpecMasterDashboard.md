@@ -3,7 +3,7 @@
 ## Progress Snapshot（唯一实时更新区）
 
 ### Current Status — Phase C completed
-Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 237/237 passed (2026-02-09); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 completed (integration tests + report `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`); WS11 INTEGRATION_FINAL completed (full regression + E2E, report `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`, coverage 71% ≥ 70 target); 2026-02-10 补齐 AUTH/CUST/PROD/FIN/RISK exec evidence + PROD AC + 风控/财务前端测试; RISK 17/17 & FIN 21/21 backend tests (2026-02-10); 清理 datetime.utcnow + Pydantic Config 警告并复跑相关用例
+Evidence: Phase A (WS00-WS03) completed; WS04 QUOT completed (PDF/分享/版本对比 + tests, evidence report in `_exec_specs/_current/_reports/WS04_QUOT_evidence.md`); backend tests 245/245 passed (2026-02-10); WS02/WS03 async test infra resolved; WS05 SALE completed (tests + report `_exec_specs/_current/_reports/WS05_SALE_test_evidence_2026-02-08.md`); WS08 REPT completed (tests + report `_exec_specs/_current/_reports/WS08_REPT_test_evidence_2026-02-08.md`); WS09 MOBILE completed (tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md`); WS10 INTEGRATION_PHASE1 completed (integration tests + report `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`); WS11 INTEGRATION_FINAL completed (full regression + E2E, report `_exec_specs/_current/_reports/WS11_INTEGRATION_FINAL_evidence_2026-02-08.md`, coverage 71% ≥ 70 target); 2026-02-10 补齐 AUTH/CUST/PROD/FIN/RISK exec evidence + PROD AC + 风控/财务前端测试; RISK 17/17 & FIN 21/21 backend tests (2026-02-10); 清理 datetime.utcnow + Pydantic Config 警告并复跑相关用例
 Blocker: N/A; Next: Handoff / Ops
 
 ## Inspection Summary
@@ -71,7 +71,7 @@ Policy Actions Table:
 | GOAL-MOBILE-001 | `_subplans_slices/VS-MOBILE-001/` | completed ✅ | Tests + report `_exec_specs/_current/_reports/WS09_MOBILE_test_evidence_2026-02-08.md` |
 
 ## Verification Assets / Metrics（可选扩展）
-- Tests ready: backend 237/237 passed (2026-02-09); AUTH 20/20; QUOT 17/17; WS05 10/10; WS08 5/5; RISK 17/17 (2026-02-10); FIN 21/21 (2026-02-10); FE risk/finance 2/2 (2026-02-10); WS11 E2E + workflows
+- Tests ready: backend 245/245 passed (2026-02-10); AUTH 20/20; QUOT 17/17; WS05 10/10; WS08 5/5; RISK 17/17 (2026-02-10); FIN 21/21 (2026-02-10); FE risk/finance 2/2 (2026-02-10); WS11 E2E + workflows
 - Coverage trend: overall 71% (meets 70 target)
 - Evidence pointer: See Progress Snapshot
 - Tech debt: NONE (async 测试基础设施已修复，CUST/PROD)
@@ -310,4 +310,5 @@ Blocker: None; Next: Proceed: ExecSpecSubPlan_10_INTEGRATION_PHASE1.md (Round 1)
 - 2026-02-09 — WS10_INTEGRATION_PHASE1 完结：集成测试 + API契约校验 (Report: `_exec_specs/_current/_reports/WS10_INTEGRATION_PHASE1_evidence_2026-02-09.md`)
 - 2026-02-09 — Backend 全量回归重跑：229/229 passed，Coverage 65% (仍低于70%)
 - 2026-02-09 — Coverage uplift 完成：新增 Finance/Risk 服务层测试；Backend 237/237 passed，Coverage 71%
+- 2026-02-10 — 全量后端测试 245/245 passed；清理 PytestReturnNotNone warning
 - 2026-02-10 — 补齐 PROD AC 文档 + AUTH/CUST/PROD exec_evidence；新增 FinanceDashboard 前端测试；Login 生物识别模拟；产品列表显示版本
