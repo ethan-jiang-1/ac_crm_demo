@@ -12,6 +12,8 @@
 ## Build, Test, and Development Commands
 - `./scripts/start_all.sh --dev`: start backend + frontend with `SKIP_AUTH=true` (auto ports).
 - `./scripts/start_all.sh`: start both services with auth enabled.
+- `./scripts/start_all_tmux.sh --dev`: start services in tmux (persistent background).
+- `./scripts/stop_all_tmux.sh`: stop tmux-managed services.
 - `./scripts/stop_all.sh`: stop processes using `.pids`.
 - `cd backend && python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt`
 - `cd frontend && npm install`
@@ -21,6 +23,8 @@
 - If `python` is not on PATH, use `backend/venv/bin/python` (for example: `backend/venv/bin/python -m pytest backend/tests/test_quote_utils.py -q`).
 - `cd frontend && npm run test`
 - `cd frontend && npm run lint && npm run type-check`
+- Seed data (rich scenario): `cd backend && source venv/bin/activate && python scripts/seed_enhanced.py`
+- Seed data (basic, idempotent): `cd backend && source venv/bin/activate && python scripts/seed_data.py seed`
 
 ## Coding Style & Naming Conventions
 - Python: 4-space indentation, type hints encouraged, async SQLAlchemy via `AsyncSession`.
@@ -41,4 +45,5 @@
 
 ## Configuration & Logs
 - Backend settings live in `backend/.env` (`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `SKIP_AUTH`).
-- Logs are written under `logs/` (API, error, backend, frontend console).
+- Frontend error reporting endpoint: `POST /api/v1/logs/frontend` (warn/error batches).
+- Logs are written under `logs/` (`api.log`, `error.log`, `database.log`, `frontend.log`, `backend_console.log`, `frontend_console.log`).

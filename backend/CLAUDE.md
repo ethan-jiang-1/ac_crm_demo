@@ -4,31 +4,38 @@
 
 ```
 app/
-├── main.py              # FastAPI app assembly, CORS, router mounting (无额外前缀)
+├── main.py              # FastAPI app assembly, CORS, 12 routers mounted (无额外前缀)
 ├── api/v1/              # Route handlers (thin layer, delegates to services)
 │   ├── customer.py      # /api/v1/customers CRUD + follow-ups
 │   ├── product.py       # /api/v1/products CRUD + categories
-│   ├── quoting.py       # /api/v1/quotes CRUD + workflow (submit/approve/reject/send/accept/decline)
-│   ├── order.py         # /api/v1/orders CRUD + workflow (confirm→approve→process→ship→deliver→complete)
-│   ├── finance.py       # /api/v1/finance receivables + collections
-│   ├── risk.py          # /api/v1/risk health scores + alerts
-│   └── analytics.py     # /api/v1/analytics sales/customer/product metrics + reports
+│   ├── quoting.py       # /api/v1/quotes CRUD + workflow (submit/approve/reject/send/accept/decline) + PDF + share + versioning
+│   ├── order.py         # /api/v1/orders CRUD + workflow (confirm→approve→process→ship→deliver→complete) + payments
+│   ├── finance.py       # /api/v1/finance receivables + collections + aging + dashboard
+│   ├── risk.py          # /api/v1/risk health scores + alerts + rules + detection
+│   ├── analytics.py     # /api/v1/analytics sales/customer/product metrics + reports + executive insights
+│   ├── opportunity.py   # /api/v1/opportunities CRUD + stage advance + mark lost
+│   └── funnel.py        # /api/v1/funnel overview + predictions + reminders
 ├── api/routes.py        # Protected RBAC test routes (/api/v1/me, /api/v1/admin/dashboard)
 ├── services/            # Business logic (class-based, takes AsyncSession)
 │   ├── customer_service.py
 │   ├── product_service.py
 │   ├── quote_service.py
 │   ├── order_service.py
+│   ├── opportunity_service.py
+│   ├── funnel_service.py
+│   ├── pricing_engine.py
+│   ├── quote_pdf_service.py
 │   ├── finance/              # receivable_service.py, collection_service.py
 │   ├── risk/                 # alert_service.py, health_score_service.py
-│   └── analytics/            # sales_funnel.py, customer_analytics.py, product_analytics.py, reports.py
+│   └── analytics/            # sales_funnel.py, customer_analytics.py, product_analytics.py, executive_insights.py, reports.py
 ├── models/              # SQLAlchemy ORM, each in subdirectory with models.py + __init__.py
 │   ├── customer/        # Customer (status: potential/following/quoted/negotiating/signed/lost), FollowUpRecord
 │   ├── product/         # Product, ProductCategory (materialized path), ProductVersion
 │   ├── quoting/         # Quote, QuoteItem, QuoteTemplate, QuoteApproval (QuoteStatus: 9 states)
 │   ├── order/           # Order, OrderItem, Payment (OrderStatus enum)
 │   ├── finance/         # ReceivableAging, CollectionTask, CollectionReminder
-│   └── risk/            # CustomerHealthScore, RiskAlert, RiskRule
+│   ├── risk/            # CustomerHealthScore, RiskAlert, RiskRule
+│   └── opportunity.py   # Opportunity (stage: lead→needs_confirmation→proposal→quote→negotiation→won/lost)
 ├── auth/
 │   ├── models.py        # User (Pydantic model, NOT ORM), UserRole enum, Permission
 │   ├── service.py       # SMS code gen/verify, JWT create/decode, in-memory user store
@@ -39,8 +46,10 @@ app/
 │   ├── database.py      # async engine (asyncpg), AsyncSessionLocal, get_db(), init_db()
 │   ├── security.py      # phone/password validation, audit logging (NOT JWT — JWT is in auth/service.py)
 │   └── logging_config.py # rotating file handlers (api.log, error.log, database.log)
-└── middleware/
-    └── logging.py       # Request/response logging with sensitive data redaction
+├── middleware/
+│   └── logging.py       # Request/response logging with sensitive data redaction, X-Request-ID tracking
+└── integration/
+    └── routes.py        # Integration endpoints
 ```
 
 ## Router Prefix Convention
@@ -78,13 +87,29 @@ Route handler 中通过 `Depends(get_db)` 注入 session，然后实例化 servi
 
 - Customer → FollowUpRecord (one-to-many)
 - Customer → Quote (one-to-many, via customer_id)
-- Quote → QuoteItem (one-to-many, cascade delete)
-- Quote → QuoteApproval (one-to-many)
-- Order → OrderItem (one-to-many, cascade delete)
-- Order → Payment (one-to-many)
-- Product → ProductCategory (many-to-one)
+- Customer → Order (one-to-many, via customer_id)
 - Customer → CustomerHealthScore (one-to-many)
 - Customer → RiskAlert (one-to-many)
+- Customer → Opportunity (one-to-many, via customer_id)
+- Quote → QuoteItem (one-to-many, cascade delete)
+- Quote → QuoteApproval (one-to-many)
+- Quote → Order (one-to-one, via quote_id)
+- Quote → Quote (self-ref, parent_quote_id for versioning)
+- Order → OrderItem (one-to-many, cascade delete)
+- Order → Payment (one-to-many)
+- Order → ReceivableAging (one-to-many)
+- Order → CollectionTask (one-to-many)
+- Product → ProductCategory (many-to-one)
+- Product → ProductVersion (one-to-many)
+- CollectionTask → CollectionReminder (one-to-many)
+
+## Logging & Observability
+
+- `logs/api.log` — 全部 API 请求/响应，含 X-Request-ID、IP、延迟
+- `logs/error.log` — 仅 ERROR 级别（后端异常 + 前端上报的 error 级别日志）
+- `logs/database.log` — 数据库操作日志
+- `logs/frontend.log` — 前端 warn/error 上报日志（`/api/v1/logs/frontend`）
+- **X-Request-ID 贯穿前后端**：前端 axios interceptor 生成 → 请求头传递 → 后端 middleware 记录。同一 ID 可跨前后端关联同一请求
 
 ## Remaining Issues
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-面向软件集成商的 B2B CRM 系统，支持全国分布式销售团队管理。单体 FastAPI 后端 + React 前端。规范文档使用 ASF (Agentic Spec Forge) 框架，spec 已完成，实现约 60%。
+面向软件集成商的 B2B CRM 系统，支持全国分布式销售团队管理。单体 FastAPI 后端 + React 前端。规范文档使用 ASF (Agentic Spec Forge) 框架。后端功能完整，前端已完成现代化改造（TanStack Query + 类型系统 + 通用组件）并接入错误上报链路。
 
 ## Commands
 
@@ -54,7 +54,7 @@ cd backend && source venv/bin/activate && python scripts/seed_complete.py   # �
 ## Architecture
 
 ```
-Frontend (React 18 + TypeScript 5.3 + Ant Design 5.12 + Vite 5)
+Frontend (React 18 + TypeScript 5.3 + Ant Design 5.12 + Vite 5 + TanStack Query 5)
   ↓ HTTP/REST (axios, baseURL=/api/v1, vite proxy /api → backend)
 Backend (FastAPI + Pydantic 2.x + Python 3.11+)
   ↓ SQLAlchemy 2.0 async (asyncpg driver)
@@ -63,28 +63,27 @@ PostgreSQL 16 + Redis 7 (本地安装)
 
 后端分层: `api/v1/ routers` → `services/` (class, 接收 AsyncSession) → `models/` (SQLAlchemy ORM) → `core/` (config, database, security)
 
+前端分层: `pages/` → `hooks/useQueries.ts` (TanStack Query) → `services/api.ts` (typed axios) → `types/` (models + constants)
+
 路由前缀: 各 router 自带 `/api/v1/xxx` 前缀，`main.py` 中 `include_router` 不再加前缀。
 
-## Spec vs Implementation Gaps
+## Current Status
 
-- **Opportunity/商机 model** — spec 定义了但完全未实现，sales pipeline 缺失
-- **Alembic migrations** — `alembic/versions/` 为空，schema 靠 `Base.metadata.create_all()` 创建
-- **Frontend tests** — 仅 2 个 smoke test，几乎无覆盖
-- **缺失的前端页面** — 无 finance/collections、risk alerts、sales pipeline 页面
-- **非功能按钮** — ProductList 新建/上下架、QuoteList/OrderList 查看/新建 均无实际功能
-- **Zustand** — 已安装但未使用，无全局状态管理
-- **ESLint config** — 有依赖但无配置文件
-- **TypeScript 类型** — 页面组件大量使用 `any`，缺少共享 interface 定义
+后端功能完整。前端已完成现代化改造与错误上报链路（ErrorBoundary + global handlers + sendBeacon 上报到 `/api/v1/logs/frontend`）。
 
 ## Key Patterns
 
 - **Traceability**: 代码文件包含 `TRACE` 注释链接到需求，git commit 引用 SubPlan ID
 - **Auth**: SMS 验证码登录 → JWT (HS256)，RBAC 权限控制。`SKIP_AUTH=true` 环境变量可跳过认证（仅 dev）
 - **Auth user**: `get_current_user` 返回 `dict`（含 `sub`, `role`, `permissions`, `phone`, `team_id`），不是 ORM model
+- **Frontend data fetching**: 全部通过 `src/hooks/useQueries.ts` 的自定义 hooks（基于 TanStack Query），不要直接在页面里写 useState + useEffect + api 调用
+- **Frontend types**: 所有领域模型在 `src/types/models.ts`，状态/颜色映射在 `src/types/constants.ts`，API 返回类型在 `api.ts` 的泛型参数里。新增字段时前后端类型要同步
+- **X-Request-ID**: 前端 axios interceptor 生成 `req-{timestamp}-{random}`，通过请求头传递，后端 middleware 记录到 api.log，可跨前后端关联同一请求
+- **Frontend error reporting**: 前端 warn/error 批量上报到 `/api/v1/logs/frontend`，写入 `logs/frontend.log`，error 级别同时进入 `logs/error.log`
 - **Test markers**: `@pytest.mark.unit`, `@pytest.mark.integration`, `@pytest.mark.e2e`, `@pytest.mark.slow`
 - **Env config**: `backend/.env` 配置 `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ENV`, `SKIP_AUTH`
 
 ## Subdirectory CLAUDE.md
 
 - `backend/CLAUDE.md` — 后端详细指南（模块结构、模型关系、服务层 pattern、已知问题）
-- `frontend/CLAUDE.md` — 前端详细指南（页面完成度、API 调用、组件、已知问题）
+- `frontend/CLAUDE.md` — 前端详细指南（模块结构、组件体系、hooks、类型系统、已知问题）
